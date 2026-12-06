@@ -6,7 +6,8 @@
 --
 -- A suggested key is the US-layout position of the key chosen in the module's options; Custom
 -- Hotkeys leaves an action unbound when its suggestion collides with a binding the active preset
--- already has. Holds start unassigned because their module defaults use bare modifiers.
+-- already has. An action registered there is owned there: the module stops polling its own key,
+-- so a cleared binding leaves the action without one.
 
 local labels = require("editor.action_labels")
 
@@ -65,17 +66,21 @@ local function register(hotkeys, id, label, context, default, callback, fallback
   return false
 end
 
--- An optional binding alongside the module's own key setting.
-function M.hold(id)
+---A hold key with one owner, as a function that tells whether it is held. Custom Hotkeys owns it,
+---suggesting the module's key, unless that key is Ctrl, Shift, Alt, Space or Tab: those it cannot
+---hold without taking them from the game, so the module keeps polling them.
+---@param key string|nil the module's key choice, nil when off
+---@param ownKey fun(): boolean polls the module's key
+function M.hold(id, key, ownKey)
+  local hotkeys = (key == nil or M.SCAN_CODES[key] ~= nil) and M.provider() or nil
   local held = false
-  local hotkeys = M.provider()
-  if hotkeys ~= nil then
-    register(hotkeys, id, labels[id], { kind = "editor" }, false, function()
+  if hotkeys ~= nil and register(hotkeys, id, labels[id], { kind = "editor" }, M.suggest(key), function()
       held = true
       return true
-    end, "the tool keeps its own key", function() held = false end)
+    end, "the tool keeps its own key", function() held = false end) then
+    return function() return held end
   end
-  return function() return held end
+  return ownKey
 end
 
 ---The resource grid's toggle: in the map editor, and in games when the grid may show there. Both

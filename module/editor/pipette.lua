@@ -337,11 +337,11 @@ function C.pipette(G, O, data, added, guarded, places, button)
     return true
   end
 
-  local anyTileHeld = actions.hold("pipette-any-tile")
-  local readHeld = actions.hold("pipette-read")
+  local anyTileHeld = actions.hold("pipette-any-tile", S.anyKey, function() return down(anyKey) end)
+  local readHeld = actions.hold("pipette-read", S.readKey, function() return down(readKey) end)
 
   local function apply(x, y)
-    local any = anyTileHeld() or (S.anyKeyOn and down(anyKey))
+    local any = anyTileHeld()
     local changed = false
     local tiles = brushTiles(x, y, rd32(T + R.brushField))
     if O.undo ~= nil then O.undo.beginEdit() end
@@ -400,15 +400,16 @@ function C.pipette(G, O, data, added, guarded, places, button)
 
   -- With Custom Hotkeys the select key is an action there (editor/actions.lua) and the tick leaves
   -- the key alone. Its context is the whole map editor; the pipette is a landscape tool, so the
-  -- action does nothing unless the landscape menu is shown, and nothing before the pipette and the
-  -- menu are in (data.pipette is set last below, data.installed once the menu is).
+  -- action does nothing unless the landscape menu is shown, nor before the pipette and the menu
+  -- are in (data.pipette is set last below, data.installed once the menu is). Then it passes the
+  -- key on to the game, which the module's own key never takes either.
   local selectByAction = false
   local hotkeys = actions.provider()
   if hotkeys ~= nil then
     selectByAction = actions.pipette(hotkeys, S.selectKeyOn and S.selectKey or nil, function()
       if data.pipette == nil or not data.installed or not editor() or typing()
           or rd32(G.activeTab - K.MENU_VIEW_BEFORE_TAB) ~= K.LANDSCAPE_VIEW then
-        return false
+        return "pass"
       end
       selectPipette()
       return true
@@ -431,7 +432,7 @@ function C.pipette(G, O, data, added, guarded, places, button)
       return
     end
     wr32(activeFlag, 1)
-    P.reading = readHeld() or (S.readKeyOn and down(readKey))
+    P.reading = readHeld()
     -- One tile in the brush preview while taking a tile, and for objects (placed one at a time).
     -- (a tree's own tool too: placed one per tile like the game's tree tool, whatever the brush)
     local oneTile = K.NO_TOOL

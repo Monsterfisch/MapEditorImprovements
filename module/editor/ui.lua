@@ -44,6 +44,7 @@ local FELLED_PICTURE_BASE = layout.FELLED_PICTURE_BASE
 local SHRUB_PALETTES = layout.SHRUB_PALETTES
 local SHRUB_PICTURE = layout.SHRUB_PICTURE
 local FELLED_PALETTE = layout.FELLED_PALETTE
+local PANEL_BOTTOM = layout.PANEL_BOTTOM
 local PANEL_PADDING = layout.PANEL_PADDING
 local PANEL_GAP = layout.PANEL_GAP
 local PANEL_MARGIN = layout.PANEL_MARGIN
@@ -229,7 +230,7 @@ local function drawTooltipOnTop(data)
   end
 end
 
--- Draws a row of buttons above the panel, where editor/lane.lua places it (squeezed together
+-- Draws a row of buttons above the panel, centred on the screen (squeezed together
 -- when wider than the screen), on the map surface like the description line, and lays out the row's items to
 -- match. Every frame while the panel is shown; the panel item hides the items otherwise.
 -- The variant locks, shared by the castle panels and the pipette: the building variant the
@@ -416,15 +417,16 @@ local function makePanel(G, O, data, panel, entries)
     end
     local total = sum + gap * (#list - 1)
     local menuX = rd32(G.menu + MENU_X)
-    -- The panel's box in the band: the entries (or the line above them, when wider: the pipette's),
-    -- PANEL_GAP around them and the room above. The entries sit in its middle.
+    -- Centred on the screen, moved by the panel's shift, kept on the screen.
     local above = list.rectAbove or 0
-    local inside = math.max(math.ceil(total), list.aboveWidth or 0)
-    local boxLeft, boxTop = lane.spot(G, data, panel, inside + 2 * PANEL_GAP, height + 2 * PANEL_GAP + above)
-    local top = boxTop + above + PANEL_GAP
-    local bottom = top + height
-    local x = boxLeft + PANEL_GAP + (inside - total) / 2
+    local bottom = PANEL_BOTTOM
+    local top = bottom - height
+    local x = math.max((screen - total) / 2 + (list.shift or 0), PANEL_MARGIN + PANEL_GAP) - menuX
     local left = math.floor(x + 0.5)
+    -- Its box in the band, with the room above and the line there (the pipette's) when wider.
+    local inside = math.max(math.ceil(total), list.aboveWidth or 0)
+    lane.claim(data, panel, math.floor(x + (total - inside) / 2 + 0.5) - PANEL_GAP, top - PANEL_GAP - above,
+      inside + 2 * PANEL_GAP, height + 2 * PANEL_GAP + above)
     for _, entry in ipairs(list) do
       entry.x = math.floor(x + 0.5)
       wr32(entry.item + ITEM_X, entry.x)

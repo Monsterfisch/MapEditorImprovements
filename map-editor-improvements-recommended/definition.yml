@@ -14,3 +14,4 @@ dependencies:
   framework: '>=3.0.7'
   frontend: '>=1.0.17 <2.0.0'
   map-editor-improvements: ^1.0.85
+  custom-hotkeys: ^0.3.2

@@ -378,6 +378,7 @@ function C.makeEntries(G, panel, rows)
             if picture then list[i].image, list[i].picture = nil, picture end   -- false: the menu's
           end
         end
+        list.shift = row.shift or panel.shift
         return list
       end
     end

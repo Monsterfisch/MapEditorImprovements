@@ -57,7 +57,7 @@ heights_max_height_tooltip: Elige «Max Height» junto a Altura mínima para ele
 heights_tool_options: Controles del pincel de altura
 heights_tool_options_tooltip: Elige una herramienta de Alturas para ajustar rango, fuerza, protección del terreno y rocas sobre el menú.
 heights_invert_key: Mantener para invertir Igualar
-heights_invert_key_tooltip: Con Igualar seleccionado, mantén pulsada esta tecla para volver rugoso el terreno y suéltala para volver a alisarlo.
+heights_invert_key_tooltip: Con Igualar seleccionado, mantén pulsada esta tecla para volver rugoso el terreno y suéltala para volver a alisarlo. Con Custom Hotkeys, una letra o tecla F se cambia en Opciones > Teclas personalizadas.
 castle_building_counts: Contadores de edificios sobre el minimapa
 castle_building_counts_tooltip: Lee los contadores de edificios sobre el minimapa en modo Castillo. El texto flotante se aparta por defecto.
 castle_tower_ruins: Ruinas de torres
@@ -107,7 +107,7 @@ pipette_enabled_tooltip: Haz clic en el cuentagotas sobre el tamaño del pincel,
 pipette_select_key: Atajo del cuentagotas
 pipette_select_key_tooltip: Pulsa de nuevo esta tecla para cambiar de modo, o asigna Cuentagotas en Opciones > Teclas personalizadas.
 pipette_read_key: Mantener para muestrear otra casilla
-pipette_read_key_tooltip: Mantén pulsada esta tecla al hacer clic en una nueva casilla origen con el cuentagotas.
+pipette_read_key_tooltip: Mantén pulsada esta tecla al hacer clic en una nueva casilla origen con el cuentagotas. Con Custom Hotkeys, una letra o tecla F se cambia en Opciones > Teclas personalizadas.
 key_letter_a: A
 key_letter_b: B
 key_letter_c: C

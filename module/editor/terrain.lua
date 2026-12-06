@@ -570,7 +570,7 @@ function C.heightsMenu(M)
     -- equalize tool is chosen: its invert key (inverts while held, unless Invert is ticked).
     local settle = C.rockSettler(G, R, H)
     local key = O.invertKey ~= nil and keyCode(O.invertKey) or nil
-    local invertHeld = actions.hold("equalize-invert")
+    local invertHeld = actions.hold("equalize-invert", O.invertKey, function() return down(key) end)
     local tick = added.heightTick
     wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
     wr32(tick + ITEM_ACTION, C.assemble("heightTick", {
@@ -578,7 +578,7 @@ function C.heightsMenu(M)
       PAD = C.luaPad(function()
         if rd32(H.count) ~= 0 then settle() end
         local held = rd32(G.subtype) == K.EQUALIZE_TOOL and rd32(R.menuGuard) == -1
-          and (invertHeld() or (key ~= nil and down(key)))
+          and invertHeld()
         if held and not H.keyInvert and rd32(H.invert) == 0 then
           wr32(H.invert, 1)
           H.keyInvert = true

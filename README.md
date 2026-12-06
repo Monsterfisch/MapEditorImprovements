@@ -209,7 +209,7 @@ What the module does, in plain English, is in `module/locale/description-en.md`.
   menu (MapEditorProperties) and the Load dialog get one item each by copying whatever table the
   constructor pushes now (autosave extends the Load dialog first); locked maps stay in the list
   when mapNames_filterMapsIfMapLock's `cmp [lock], 0 / jne` is answered "keep".
-* **Panels above the menu never overlap.** Every floating panel (the picture rows of both menus, the herd and height panels, the wall height slider) is placed by `module/editor/lane.lua`: at the lowest free spot over the menu, clear of the menu's own items above its top (measured like the module measures buttons), of the game's description line and the row above it, of the building counts, and of the panels the menu draws before it in the same frame (the pipette panel before a Vegetation panel, a wall panel before its slider). When nothing along that line is wide enough, the panel moves up. `cd bench && python test_layout.py` checks every panel kind on both executables' menus at screen widths from 800 to 2560, and walks through the tabs frame by frame: panels left up on another tab don't count, panels up at once never overlap and nothing moves between frames.
+* **Panels above the menu.** The picture rows of both menus sit centred on the screen at the bottom of the band, the castle ones moved left by their tab's shift (`K.PANEL_SHIFT`, the siege tents by `K.TENTS_SHIFT`), and stay on the screen. The herd and height panels and the wall height slider are placed by `module/editor/lane.lua`: at the lowest free spot over the menu, clear of the menu's own items above its top (measured like the module measures buttons), of the game's description line and the row above it, of the building counts, and of the boxes the menu draws before them in the same frame (a wall panel before its slider). When nothing along that line is wide enough, the box moves up.
 * **The map drawing's patch site.** After `renderMap`'s one call and the floater pass come two
   loads (`mov eax,[..]`, `mov ecx,[..]`). `module/editor/frame.lua` puts one jump in their place
   that calls the resource grid's routine and then the editor's own frame work (tree preview,
@@ -238,7 +238,8 @@ What the module does, in plain English, is in `module/locale/description-en.md`.
   |---|---|---|---|
   | `ext.map-editor-improvements.grid-toggle` | map editor | Alt + the grid key (G) | shows or hides the grid |
   | `ext.map-editor-improvements.grid-toggle-game` | games, while the grid may show there | Alt + the grid key (G) | the same in games |
-  | `ext.map-editor-improvements.pipette` | map editor (does nothing in the build menu) | the pipette key (P), if on | chooses the pipette, then its next kind |
+  | `ext.map-editor-improvements.pipette` | map editor (passes the key on outside the landscape menu) | the pipette key (P), if on | chooses the pipette, then its next kind |
+  | `ext.map-editor-improvements.pipette-read` / `.pipette-any-tile` / `.equalize-invert` | map editor | the hold key, if on | held: samples another tile, paints any tile, reverses Equalize |
   | `ext.map-editor-improvements.undo` / `.redo` | map editor | none (the buttons have no key) | a click on the undo or redo button |
 
   Without that API, or when it refuses the grid's editor action or the pipette action, the
@@ -247,9 +248,11 @@ What the module does, in plain English, is in `module/locale/description-en.md`.
   and in games; the pipette key through its key poll. The API registers the grid's two actions
   one at a time; should it take the editor one and refuse the game one, the grid toggles in the
   editor only, and the log says so.
-  Custom Hotkeys also offers unassigned hold actions for sampling another tile, painting any
-  tile and reversing Equalize. The module's configured keys still work. The game handles Alt + E
-  for land animals and Alt + comma for opening and closing Map Settings.
+  A registered action has one owner: the module stops polling its own key, so a cleared action
+  has no key. A hold whose key is Ctrl, Shift, Alt, Space or Tab is not registered and keeps the
+  module's key, since Custom Hotkeys cannot hold those without taking them from the game.
+  Alt + E (land animals) and Alt + comma (Map Settings) are the game's own keys, which Custom
+  Hotkeys 0.3.4 lists in its Map Editor group.
   Leaving the map puts the grid away: `requestScreenChange` is redirected after
   the pending screen is stored, past every byte Resolution Based Zoom's pattern on that function
   reads.

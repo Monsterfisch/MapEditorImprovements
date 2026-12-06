@@ -57,7 +57,7 @@ heights_max_height_tooltip: Choose Max Height beside Min Height to raise the gro
 heights_tool_options: Height brush controls
 heights_tool_options_tooltip: Choose a Heights tool to adjust brush range, strength, terrain protection and rock handling above the menu.
 heights_invert_key: Hold to reverse Equalize
-heights_invert_key_tooltip: With Equalize selected, hold this key to roughen the ground and release it to smooth again.
+heights_invert_key_tooltip: With Equalize selected, hold this key to roughen the ground and release it to smooth again. With Custom Hotkeys, change a letter or F key under Options → Custom Hotkeys.
 castle_building_counts: Building counts above the minimap
 castle_building_counts_tooltip: Read building counts above the minimap in Castle mode. Hover text moves aside by default.
 castle_tower_ruins: Tower ruins
@@ -107,7 +107,7 @@ pipette_enabled_tooltip: Click the pipette above brush size, choose Heights, Tex
 pipette_select_key: Pipette shortcut
 pipette_select_key_tooltip: Press this key again to cycle modes, or bind Pipette under Options → Custom Hotkeys.
 pipette_read_key: Hold to sample another tile
-pipette_read_key_tooltip: Hold this key while clicking a new source tile with the pipette.
+pipette_read_key_tooltip: Hold this key while clicking a new source tile with the pipette. With Custom Hotkeys, change a letter or F key under Options → Custom Hotkeys.
 key_letter_a: A
 key_letter_b: B
 key_letter_c: C

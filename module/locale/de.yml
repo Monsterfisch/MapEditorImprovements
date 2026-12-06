@@ -57,7 +57,7 @@ heights_max_height_tooltip: Wähle „Max Height“ neben „Min. Höhe“, um d
 heights_tool_options: Höhenpinsel-Regler
 heights_tool_options_tooltip: Wähle ein Höhenwerkzeug, um Pinselbereich, Stärke, Geländeschutz und Felsenbehandlung über dem Menü einzustellen.
 heights_invert_key: „Ebnen“ per Tastendruck umkehren
-heights_invert_key_tooltip: Wähle „Ebnen“. Halte die Taste gedrückt, um den Boden aufzurauen, und lass sie los, um wieder zu glätten.
+heights_invert_key_tooltip: Wähle „Ebnen“. Halte die Taste gedrückt, um den Boden aufzurauen, und lass sie los, um wieder zu glätten. Mit Custom Hotkeys änderst du Buchstaben- und F-Tasten unter Optionen > Eigene Tastenkürzel.
 castle_building_counts: Gebäudezähler über der Minikarte
 castle_building_counts_tooltip: Lies die Gebäudezahlen im Burgmodus über der Minikarte ab. Hinweise unter dem Mauszeiger weichen standardmäßig zur Seite aus.
 castle_tower_ruins: Turmruinen
@@ -107,7 +107,7 @@ pipette_enabled_tooltip: Klicke auf die Pipette über der Pinselgröße, wähle 
 pipette_select_key: Pipetten-Tastenkürzel
 pipette_select_key_tooltip: Erneut drücken wechselt den Modus, oder belege Pipette unter Optionen > Eigene Tastenkürzel.
 pipette_read_key: Halten, um ein anderes Feld aufzunehmen
-pipette_read_key_tooltip: Halte diese Taste gedrückt, während du mit der Pipette ein neues Quellfeld anklickst.
+pipette_read_key_tooltip: Halte diese Taste gedrückt, während du mit der Pipette ein neues Quellfeld anklickst. Mit Custom Hotkeys änderst du Buchstaben- und F-Tasten unter Optionen > Eigene Tastenkürzel.
 key_letter_a: A
 key_letter_b: B
 key_letter_c: C

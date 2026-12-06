@@ -106,7 +106,7 @@ function C.build(G, B, O, barrierGM)
       row[i] = { command = ruin, image = lookup(K.TAB_TOWERS, K.FIRST_TOWER + i - 1), label = K.RUIN_LABEL }
       if okThumbs then row[i].compose = function() return thumb(ruin) end end
     end
-    panels[#panels + 1] = { tab = K.TAB_TOWERS, rows = { row } }
+    panels[#panels + 1] = { tab = K.TAB_TOWERS, rows = { row }, shift = K.PANEL_SHIFT[K.TAB_TOWERS] }
   end
   if O.armyExtras then
     -- The tunnel entrance as the map shows it, composed from its tiles like a rock.
@@ -119,7 +119,7 @@ function C.build(G, B, O, barrierGM)
     local tilePicture = makeRockPictures(G)
     local tunnel = { when = K.TUNNEL_WHEN, { command = K.TUNNEL_COMMAND, label = K.TUNNEL_LABEL,
       compose = function() return tilePicture(K.TUNNEL_SIZE, tunnelBase, 0, tunnelGm, true) end } }
-    local tents = { when = K.TENTS_WHEN }
+    local tents = { when = K.TENTS_WHEN, shift = K.TENTS_SHIFT }
     for i, tent in ipairs(K.TENTS) do
       tents[i] = { command = tent, image = lookup(K.TAB_UNIT_COMMANDS, tent) }
     end
@@ -159,7 +159,7 @@ function C.build(G, B, O, barrierGM)
         rows[#rows + 1] = row
         resets[#resets + 1] = { tab, first, lock }
       end
-      panels[#panels + 1] = { tab = tab, rows = rows, lock = lock }
+      panels[#panels + 1] = { tab = tab, rows = rows, shift = K.PANEL_SHIFT[tab], lock = lock }
     end
     -- The hovel: one of its seven variants every time, instead of the player's next one.
     local hovelLock = C.locks().hovel
@@ -171,13 +171,13 @@ function C.build(G, B, O, barrierGM)
     end
     row.when = { [K.HOVEL_TOOL] = true }
     resets[#resets + 1] = { K.TAB_TOWN, K.HOVEL_TOOL, hovelLock }
-    panels[#panels + 1] = { tab = K.TAB_TOWN, rows = { row } }
+    panels[#panels + 1] = { tab = K.TAB_TOWN, rows = { row }, shift = K.PANEL_SHIFT[K.TAB_TOWN] }
   elseif O.statues then
     local row = {}
     for i, statue in ipairs(K.STATUES) do
       row[i] = { command = statue[1], image = lookup(K.TAB_GOOD, statue[2]), label = statue[3] }
     end
-    panels[#panels + 1] = { tab = K.TAB_GOOD, rows = { row } }
+    panels[#panels + 1] = { tab = K.TAB_GOOD, rows = { row }, shift = K.PANEL_SHIFT[K.TAB_GOOD] }
   end
   data.keepMode = core.allocate(4, true)
   data.damagedWalls = core.allocate(4, true)
@@ -191,7 +191,7 @@ function C.build(G, B, O, barrierGM)
     for _, choice in ipairs(labels) do
       row[#row + 1] = { images = images, label = choice[2], flag = flag, value = choice[1] }
     end
-    panels[#panels + 1] = { tab = tab, rows = { row } }
+    panels[#panels + 1] = { tab = tab, rows = { row }, shift = K.PANEL_SHIFT[tab] }
   end
   if O.keepParts then
     choices(K.TAB_KEEPS, K.KEEPS, data.keepMode, { { K.KEEP_ONLY, K.KEEP_LABELS[K.KEEP_ONLY] },
@@ -236,7 +236,7 @@ function C.build(G, B, O, barrierGM)
         value = kind, minWidth = K.MOAT_ENTRY_WIDTH }
     end
     resets[#resets + 1] = { K.TAB_GATEHOUSES, K.MOAT_BUTTON, data.moatMode }
-    panels[#panels + 1] = { tab = K.TAB_GATEHOUSES, rows = { row } }
+    panels[#panels + 1] = { tab = K.TAB_GATEHOUSES, rows = { row }, shift = K.PANEL_SHIFT[K.TAB_GATEHOUSES] }
   end
   for p, panel in ipairs(panels) do
     local most = 0

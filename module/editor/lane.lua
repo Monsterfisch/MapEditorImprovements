@@ -1,6 +1,6 @@
--- The band above an editor menu where the module's floating panels go: the picture rows (tree,
--- rock, castle variants, ruins, ...), the herd and height panels and the wall height slider.
--- One placement for all of them, so none covers anything else drawn there:
+-- The band above an editor menu where the module's floating panels go. The picture rows (tree,
+-- rock, castle variants, ruins, ...) sit at fixed spots and are claimed here (M.claim); the herd
+-- and height panels and the wall height slider are placed here, so none covers anything else:
 --
 --   * the menu's own items above its top edge (in both menus two buttons sit at y 410), measured
 --     the way the module measures buttons (their size, else their picture's);
@@ -245,30 +245,40 @@ local function anyShown(items)
   return false
 end
 
+---Marks the owner's items as floating and records where the menu draws it: the block and the
+---place of its first item in the table.
+local function register(data, owner)
+  if owner.laneRegistered then return end
+  owner.laneOrder = math.huge
+  for _, address in ipairs(owner.items) do
+    data.floating[address] = true
+    local place = data.laneOrder ~= nil and data.laneOrder[address] or nil
+    if place ~= nil and place < owner.laneOrder then
+      owner.laneOrder, owner.laneBlock = place, data.laneBlockOf[address]
+    end
+  end
+  owner.laneRegistered = true
+end
+
+---Records the box of an owner that places itself, so the owners placed after it keep clear of it.
+function M.claim(data, owner, left, top, width, height)
+  register(data, owner)
+  data.lanePlaced = data.lanePlaced or {}
+  data.lanePlaced[owner] = { x = left, y = top, w = width, h = height }
+end
+
 ---The spot for a floating box of this menu: centred over the menu, as low as it can sit at its
 ---preferred bottom (PANEL_BOTTOM unless given) without covering anything in the band, within the
 ---menu's width when it fits there. `owner` is what places it (a panel): its `items` are the
 ---floating ones it moves. Its box also stays clear of the boxes of the owners the menu draws
----before it in the same frame (the pipette panel, in the block every tab shows, before a
----Vegetation panel; a wall panel before its slider): those shown, of the block every tab shows or
----of the tab shown. An owner the menu draws later keeps clear of this one instead, so neither
+---before it in the same frame (a wall panel before its slider): those shown, of the block every
+---tab shows or of the tab shown. An owner the menu draws later keeps clear of this one instead, so neither
 ---depends on the other's last frame, and a panel left up on another tab does not count.
 ---@param extra table[]|nil more rects to keep clear of (the panel a slider stands on)
 ---@return number left, number top
 function M.spot(G, data, owner, width, height, bottom, extra)
   local rd32 = core.readInteger
-  if not owner.laneRegistered then
-    -- Where the menu draws it: the block and the place of its first item in the table.
-    owner.laneOrder = math.huge
-    for _, address in ipairs(owner.items) do
-      data.floating[address] = true
-      local place = data.laneOrder ~= nil and data.laneOrder[address] or nil
-      if place ~= nil and place < owner.laneOrder then
-        owner.laneOrder, owner.laneBlock = place, data.laneBlockOf[address]
-      end
-    end
-    owner.laneRegistered = true
-  end
+  register(data, owner)
   -- Menu coordinates to the screen: the menu's x less its scroll, as the menu draws its items.
   local menuX = rd32(G.menu + MENU_X) - rd32(G.menu + MENU_SCROLL)
   local screen = rd32(G.screenWidth)

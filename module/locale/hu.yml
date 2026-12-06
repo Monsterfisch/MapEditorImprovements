@@ -57,7 +57,7 @@ heights_max_height_tooltip: Válaszd a „Max Height” gombot a Min. magasság 
 heights_tool_options: Magasságecset vezérlői
 heights_tool_options_tooltip: Válassz egy Magasságok eszközt a tartomány, erősség, terepvédelem és sziklakezelés beállításához a menü felett.
 heights_invert_key: Lenyomva tartva megfordítja a Kiegyenlítést
-heights_invert_key_tooltip: A Kiegyenlítés eszköznél tartsd lenyomva ezt a billentyűt a terep érdesítéséhez, majd engedd fel, ha ismét simítani szeretnél.
+heights_invert_key_tooltip: A Kiegyenlítés eszköznél tartsd lenyomva ezt a billentyűt a terep érdesítéséhez, majd engedd fel, ha ismét simítani szeretnél. A Custom Hotkeys modullal a betű- és F-billentyűt a Beállítások > Egyéni gyorsbillentyűk alatt módosíthatod.
 castle_building_counts: Épületszámlálók a minitérkép felett
 castle_building_counts_tooltip: Vár módban mutatja az épületszámlálókat a minitérkép felett. A lebegő szöveg alapértelmezésben félreáll.
 castle_tower_ruins: Toronyromok
@@ -107,7 +107,7 @@ pipette_enabled_tooltip: Kattints az ecsetméret feletti pipettára, válassz Ma
 pipette_select_key: Pipetta gyorsbillentyűje
 pipette_select_key_tooltip: Újra megnyomva módot vált, vagy rendeld hozzá a Pipettát a Beállítások > Egyéni gyorsbillentyűk alatt.
 pipette_read_key: Lenyomva tartva másik mezőről vesz mintát
-pipette_read_key_tooltip: Tartsd lenyomva ezt a billentyűt, amikor a pipettával új forrásmezőre kattintasz.
+pipette_read_key_tooltip: Tartsd lenyomva ezt a billentyűt, amikor a pipettával új forrásmezőre kattintasz. A Custom Hotkeys modullal a betű- és F-billentyűt a Beállítások > Egyéni gyorsbillentyűk alatt módosíthatod.
 key_letter_a: A
 key_letter_b: B
 key_letter_c: C

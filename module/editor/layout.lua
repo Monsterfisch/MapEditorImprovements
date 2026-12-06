@@ -305,6 +305,7 @@ K.ENGINEERS_GUILD, K.TUNNELERS_GUILD = 88, 89
 K.TUNNEL_COMMAND, K.TUNNEL_LABEL = 57, "Tunnel"
 K.TUNNEL_WHEN = { [89] = true, [57] = true }
 K.TENTS = { 190, 191, 192, 193, 194, 358 }
+K.TENTS_SHIFT = -200
 K.TENTS_WHEN = { [88] = true, [190] = true, [191] = true, [192] = true, [193] = true, [194] = true, [358] = true }
 K.STATUES = { { 320, 313, "2x2" }, { 321, 318, "2x2" }, { 322, 318, "1x1" } }   -- command, picture of, label
 K.FIRST_RUIN = 248
@@ -355,6 +356,8 @@ K.BUILDING_SIZE_START = 7
 K.AOB_BUILDING_SPRITES = "E8 ? ? ? ? 8B 04 85 ? ? ? ? 89 86 ? ? ? ? 0F BF C3 50 B9 ? ? ? ? E8"
 K.BUILDING_SPRITES = { gms = 8, sprite = 0x1B }
 K.TUNNEL_SIZE = 3
+-- Panels moved left of the screen's middle.
+K.PANEL_SHIFT = { [11] = -150, [12] = -100, [13] = -50, [15] = -100, [30] = -100, [33] = -100 }
 -- The row kept free above the game's description line (editor/lane.lua): a check box row with its
 -- padding, where controls that belong to the description go.
 K.DESCRIPTION_ROW = K.CHECK_BOX_SIZE + 12
@@ -1162,7 +1165,7 @@ local SHRUB_PALETTES = { [5] = 0, [6] = 3, [7] = 4, [8] = 7, [9] = 8 }
 local SHRUB_PICTURE = 1
 local FELLED_PALETTE = 0
 
--- The panels above the menus: placed by editor/lane.lua, squeezed together when wider than the screen.
+-- The panels above the menus: centred on the screen, squeezed together when wider than it.
 local PANEL_BOTTOM = 444
 local PANEL_PADDING, PANEL_GAP, PANEL_MARGIN = 4, 2, 4
 -- The present function, where it reads the screen size: mov edx,[width] / mov edi,[height].

@@ -57,7 +57,7 @@ heights_max_height_tooltip: 在“最小高度”旁选择“Max Height”，将
 heights_tool_options: 高度画笔控件
 heights_tool_options_tooltip: 选择任一“高度”工具，在菜单上方调节画笔范围、强度、地形保护与岩石处理。
 heights_invert_key: 按住以反转“平滑”工具
-heights_invert_key_tooltip: 选中“平滑”时，按住此键可使地面变崎岖，松开即恢复平滑。
+heights_invert_key_tooltip: 选中“平滑”时，按住此键可使地面变崎岖，松开即恢复平滑。启用 Custom Hotkeys 后，字母键和 F 键在“选项 > 自定义快捷键”中更改。
 castle_building_counts: 在小地图上方显示建筑数量
 castle_building_counts_tooltip: 在城堡模式的小地图上方查看建筑数量；悬停提示默认移至一旁。
 castle_tower_ruins: 塔楼废墟
@@ -107,7 +107,7 @@ pipette_enabled_tooltip: 点击画笔大小上方的吸管，选择高度、贴�
 pipette_select_key: 吸管快捷键
 pipette_select_key_tooltip: 再次按下此键切换模式，或在“选项 > 自定义快捷键”中绑定吸管。
 pipette_read_key: 按住以重新采样地块
-pipette_read_key_tooltip: 使用吸管时按住此键并点击新的来源地块。
+pipette_read_key_tooltip: 使用吸管时按住此键并点击新的来源地块。启用 Custom Hotkeys 后，字母键和 F 键在“选项 > 自定义快捷键”中更改。
 key_letter_a: A
 key_letter_b: B
 key_letter_c: C

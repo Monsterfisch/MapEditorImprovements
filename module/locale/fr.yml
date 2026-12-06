@@ -57,7 +57,7 @@ heights_max_height_tooltip: Choisissez « Max Height » à côté de Hauteur min
 heights_tool_options: Réglages du pinceau de relief
 heights_tool_options_tooltip: Choisissez un outil de Reliefs pour régler portée, force, protection du terrain et gestion des rochers au-dessus du menu.
 heights_invert_key: Maintenir pour inverser Égaliser
-heights_invert_key_tooltip: Avec Égaliser actif, maintenez cette touche pour rendre le sol irrégulier et relâchez pour lisser.
+heights_invert_key_tooltip: Avec Égaliser actif, maintenez cette touche pour rendre le sol irrégulier et relâchez pour lisser. Avec Custom Hotkeys, une lettre ou une touche F se change dans Options > Raccourcis personnalisés.
 castle_building_counts: Compteurs de bâtiments au-dessus de la minicarte
 castle_building_counts_tooltip: Affiche le nombre de bâtiments au-dessus de la minicarte en mode Château. L’infobulle s’écarte par défaut.
 castle_tower_ruins: Ruines de tours
@@ -107,7 +107,7 @@ pipette_enabled_tooltip: Cliquez sur la pipette au-dessus du sélecteur de taill
 pipette_select_key: Raccourci de la pipette
 pipette_select_key_tooltip: Appuyez encore sur cette touche pour changer de mode, ou attribuez Pipette dans Options > Raccourcis personnalisés.
 pipette_read_key: Maintenir pour prélever une autre case
-pipette_read_key_tooltip: Maintenez cette touche en cliquant sur une nouvelle case source avec la pipette.
+pipette_read_key_tooltip: Maintenez cette touche en cliquant sur une nouvelle case source avec la pipette. Avec Custom Hotkeys, une lettre ou une touche F se change dans Options > Raccourcis personnalisés.
 key_letter_a: A
 key_letter_b: B
 key_letter_c: C

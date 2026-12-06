@@ -57,7 +57,7 @@ heights_max_height_tooltip: Fırça altındaki zemini en yüksek seviyeye çıka
 heights_tool_options: Yükseklik fırçası kontrolleri
 heights_tool_options_tooltip: Menü üstünde fırça aralığı, gücü, arazi koruması ve kaya işlemesini ayarlamak için bir Yükseklikler aracı seçin.
 heights_invert_key: Düzleştirmeyi ters çevirmek için basılı tut
-heights_invert_key_tooltip: Düzleştir seçiliyken zemini pürüzlü yapmak için bu tuşu basılı tutun; tekrar düzleştirmek için bırakın.
+heights_invert_key_tooltip: Düzleştir seçiliyken zemini pürüzlü yapmak için bu tuşu basılı tutun; tekrar düzleştirmek için bırakın. Custom Hotkeys ile harf ve F tuşları Seçenekler > Özel Kısayollar altından değiştirilir.
 castle_building_counts: Mini harita üzerinde bina sayaçları
 castle_building_counts_tooltip: Kale modunda mini harita üzerindeki bina sayılarını görün. Üzerine gelme metni varsayılan olarak kenara çekilir.
 castle_tower_ruins: Kule yıkıntıları
@@ -107,7 +107,7 @@ pipette_enabled_tooltip: Fırça boyutunun üstündeki damlalığa tıklayın; Y
 pipette_select_key: Damlalık kısayolu
 pipette_select_key_tooltip: Modlar arasında geçmek için bu tuşa tekrar basın veya Seçenekler > Özel Kısayollar altında Damlalık atayın.
 pipette_read_key: Başka bir kareden örnek almak için basılı tut
-pipette_read_key_tooltip: Damlalıkla yeni bir kaynak kareye tıklarken bu tuşu basılı tutun.
+pipette_read_key_tooltip: Damlalıkla yeni bir kaynak kareye tıklarken bu tuşu basılı tutun. Custom Hotkeys ile harf ve F tuşları Seçenekler > Özel Kısayollar altından değiştirilir.
 key_letter_a: A
 key_letter_b: B
 key_letter_c: C
