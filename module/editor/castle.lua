@@ -371,9 +371,11 @@ function C.buildingRotation(self, G, B, data, head, options)
   local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
   local text = core.allocate(64, true)
   local open = false
+  local closing = false                    -- a choice closed the list while the button is down
   local editorRotation = false
   local choice = 1
   local rect = C.takeRect(data)            -- clicks on the list do not reach the map
+  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
   local function location()
     if rd32(R.flatView) ~= 0 then flatSetup(R.viewport) else mouseSetup(R.viewport) end
     local x, y = rd32(R.mouseX), rd32(R.mouseY)
@@ -413,7 +415,9 @@ function C.buildingRotation(self, G, B, data, head, options)
       return
     end
     wr32(head + ITEM_WIDTH, box.width)
-    local listHeight = open and #K.ROTATIONS * box.option or 0
+    -- The list's area stays off the map until the button that chose an entry is let go.
+    if closing and (asyncKey(K.LEFT_BUTTON) & 0x8000) == 0 then closing = false end
+    local listHeight = (open or closing) and #K.ROTATIONS * box.option or 0
     C.markRect(rect, box.x, box.y - listHeight, box.width, box.height + listHeight)
     for _, o in ipairs(options) do wr16(o + ITEM_HIDDEN, open and 0 or 1) end
     local tool = rd32(chosenTool)
@@ -467,6 +471,7 @@ function C.buildingRotation(self, G, B, data, head, options)
     C.luaItem(o, box.x, box.y - (#K.ROTATIONS - i + 1) * box.option, box.width, box.option, function()
       choice = i
       open = false
+      closing = true
     end, nil, "the rotation list")
     wr16(o + ITEM_HIDDEN, 1)
   end

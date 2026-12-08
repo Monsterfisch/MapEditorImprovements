@@ -163,6 +163,7 @@ local function makeTreeEntries(G, O, data, panel)
         local shown = math.max(treeStage, K.SMALLEST_FELLED_STAGE)   -- see stageFromBrush
         return FELLED_PICTURE_BASE[math.min(shown, 4)] - logs
       end
+      list.lift = K.FELLED_PANEL_LIFT
       add({ image = panel.images[command], param = 0 })   -- the standing tree
       list[1].chosen = felledLogs == 0 or felledCommand ~= command
       if O.randomMix and treeStage >= 1 and treeStage <= K.MOST_RANDOM_STAGE then
@@ -433,9 +434,9 @@ local function makePanel(G, O, data, panel, entries)
     end
     local total = sum + gap * (#list - 1)
     local menuX = rd32(G.menu + MENU_X)
-    -- Centred on the screen, moved by the panel's shift, kept on the screen.
+    -- Centred on the screen, moved by the panel's shift and lift, kept on the screen.
     local above = list.rectAbove or 0
-    local bottom = PANEL_BOTTOM
+    local bottom = PANEL_BOTTOM - (list.lift or 0)
     local top = bottom - height
     local x = math.max((screen - total) / 2 + (list.shift or 0), PANEL_MARGIN + PANEL_GAP) - menuX
     local left = math.floor(x + 0.5)

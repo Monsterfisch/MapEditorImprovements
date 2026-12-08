@@ -1,7 +1,7 @@
 name: map-editor-improvements-vanilla
 display-name: Map Editor Improvements Vanilla
 author: Monsterfish, Heroesflorian
-version: 1.0.1
+version: 1.0.98
 type: plugin
 game:
 - SHC==1.41
@@ -17,4 +17,4 @@ meta:
 dependencies:
   framework: '>=3.0.7'
   frontend: '>=1.0.17 <2.0.0'
-  map-editor-improvements: ^1.0.85
+  map-editor-improvements: ^1.0.98

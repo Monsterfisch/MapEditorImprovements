@@ -481,6 +481,7 @@ function C.keepCrests(G, B, data, at)
   local renderGM = core.exposeCode(G.renderGM, 5, 1)
   local blit = core.exposeCode(G.blit, 3, 0)
   local inside = core.exposeCode(G.isMouseInside, 5, 1)
+  local scaleAt = modules["map-render"]:binding().scale   -- map picture pixels per screen pixel (16.16)
   local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
   local zero = buttonPictures("shield0")
   local first = B.buildings + K.BUILDING.first
@@ -620,6 +621,7 @@ function C.keepCrests(G, B, data, at)
     wasDown = down
     local menuX, menuY = rd32(B.menu + MENU_X), rd32(B.menu + MENU_Y)
     local camX, camY = rd32(G.cameraX), rd32(G.cameraY)
+    local scale = rd32(scaleAt)
     local screenWidth, screenHeight = rd32(G.screenWidth), rd32(G.screenHeight)
     local t = G.textures
     local mode, target = rd32(t + TEXTURES_MODE), rd32(G.pencil + PENCIL_TARGET)
@@ -638,7 +640,11 @@ function C.keepCrests(G, B, data, at)
         if drawX ~= nil then
           local active = rd32(entry(p, 0)) == keep.id
           local w, h = zero.width, zero.height
-          local sx, sy = drawX + K.TILE_WIDTH // 2 - w // 2, drawY - K.CREST.lift - h
+          -- The menu draws after a zoom module enlarged the map picture from the camera corner:
+          -- the crest's foot goes where the enlarged picture shows that point.
+          local footX = camX + (drawX + K.TILE_WIDTH // 2 - camX) * 0x10000 // scale
+          local footY = camY + (drawY - K.CREST.lift - camY) * 0x10000 // scale
+          local sx, sy = footX - w // 2, footY - h
           local screenX, screenY = sx - camX, sy - camY
           -- A crest outside the viewport can wrap on the map surface.
           if screenX >= screenWidth or screenY >= screenHeight or screenX + w <= 0 or screenY + h <= 0 then
