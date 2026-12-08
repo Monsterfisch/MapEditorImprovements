@@ -18,6 +18,10 @@ trees_obstacles: Trees next to obstacles
 trees_obstacles_tooltip: Tick the upper box on the right of Vegetation to plant trees beside obstacles.
 trees_rocks_and_water: Vegetation on rocks and water
 trees_rocks_and_water_tooltip: Tick the lower box on the right of Vegetation to plant on rocks and water.
+trees_plant_variants: "Shrub colours and cactus pictures"
+trees_plant_variants_tooltip: "Choosing a shrub or cactus in Vegetation shows a row with all 10 colours of the shrub or every picture of the cactus, and Random."
+trees_plant_colours: "Colour row for trees and cacti"
+trees_plant_colours_tooltip: "Choosing a tree or cactus in Vegetation shows a row above it: Default (the game's colour), colour 1 to 10 or Random."
 trees_preview: Preview vegetation under the cursor
 trees_preview_tooltip: At normal zoom, point at the map to preview the selected tree or shrub.
 trees_no_stacking: Prevent stacked vegetation
@@ -105,6 +109,10 @@ castle_moat_on_marsh: Allow moats on marsh
 castle_moat_on_marsh_tooltip: Place moats on marsh. Filling a moat restores the marsh underneath.
 castle_moat_removal_keeps_ground: Keep terrain when removing moats
 castle_moat_removal_keeps_ground_tooltip: Removing a moat brings back the ground underneath.
+castle_moat_any_height: "Permanent moat on any height"
+castle_moat_any_height_tooltip: "Needs \"Choose the moat type\". Permanent moat can be placed on raised ground too; the ground goes 8 lower (at least to 0) instead of to 0."
+castle_moat_dug_keep_ground: "Dug moat that keeps the ground"
+castle_moat_dug_keep_ground_tooltip: "Needs \"Choose the moat type\". A \"Dug (keep ground)\" button above Dug digs moat without clearing the ground textures underneath."
 herds_group: Herds
 herds_group_descr: Manage herds and birds in Landscape mode.
 herds_panel: Herd size and behavior
@@ -225,6 +233,8 @@ map_settings_show_locked: Show locked maps in Load
 map_settings_show_locked_tooltip: Tick Show locked maps below the file list in the editor’s Load dialog.
 map_settings_menu: Expanded Map Settings
 map_settings_menu_tooltip: Press Alt+, in the editor. Drag the Map size slider and release to apply the size. The Map Settings button above To Map is on by default.
+map_settings_extreme_maps: "Extreme and regular maps"
+map_settings_extreme_maps_tooltip: "In Crusader Extreme, the editor's Save Map dialog gets \"Save (Non-Extreme)\" above Save (now \"Save (Extreme)\"): it saves the map so regular Crusader can load it. Units and objects that do not fit are left out after a warning. In regular Crusader, loading an Extreme map asks first and then converts it while loading; the file stays as it is."
 eraser_group: Eraser
 eraser_group_descr: Choose what the landscape eraser clears.
 map_settings_group: Map settings

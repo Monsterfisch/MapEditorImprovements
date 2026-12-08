@@ -18,6 +18,10 @@ trees_obstacles: Fák akadályok mellé
 trees_obstacles_tooltip: Pipáld be a felső négyzetet a Növényzet jobb oldalán, hogy akadályok mellé is ültethess fákat.
 trees_rocks_and_water: Növényzet sziklákra és vízre
 trees_rocks_and_water_tooltip: Pipáld be az alsó négyzetet a Növényzet jobb oldalán sziklákra és vízre ültetéshez.
+trees_plant_variants: "Cserjeszínek és kaktuszképek"
+trees_plant_variants_tooltip: "Cserje vagy kaktusz kiválasztásakor a Növényzetben megjelenik egy sor a cserje mind a 10 színével vagy a kaktusz minden képével, és Véletlen."
+trees_plant_colours: "Színsor fákhoz és kaktuszokhoz"
+trees_plant_colours_tooltip: "Fa vagy kaktusz kiválasztásakor a Növényzetben fölötte megjelenik egy sor: Alapértelmezett (a játék színe), 1–10. szín vagy Véletlen."
 trees_preview: Növényzet előnézete a kurzor alatt
 trees_preview_tooltip: Normál nagyításnál mutass a térképre a választott fa vagy bokor előnézetéhez.
 trees_no_stacking: Egymásra rakott növényzet megakadályozása
@@ -105,6 +109,10 @@ castle_moat_on_marsh: Várárok engedélyezése mocsáron
 castle_moat_on_marsh_tooltip: Helyezz várárkot mocsárra. A feltöltése visszaállítja alatta a mocsarat.
 castle_moat_removal_keeps_ground: Talaj megőrzése várárok törlésekor
 castle_moat_removal_keeps_ground_tooltip: A várárok eltávolítása visszaadja az alatta lévő eredeti talajt.
+castle_moat_any_height: "Állandó várárok bármilyen magasságon"
+castle_moat_any_height_tooltip: "A „Várárok típusának választása” kell hozzá. Az állandó várárok emelt talajra is tehető; a talaj 8-cal lejjebb kerül (legalább 0-ig) 0 helyett."
+castle_moat_dug_keep_ground: "Ásott várárok a talaj megtartásával"
+castle_moat_dug_keep_ground_tooltip: "A „Várárok típusának választása” kell hozzá. A Dug fölötti „Dug (keep ground)” gomb úgy ás vizesárkot, hogy az alatta lévő talajtextúrák megmaradnak."
 herds_group: Csordák
 herds_group_descr: Csordák és madarak kezelése Táj módban.
 herds_panel: Csordaméret és viselkedés
@@ -220,6 +228,8 @@ map_settings_show_locked: Zárolt térképek megjelenítése a Betöltésnél
 map_settings_show_locked_tooltip: Pipáld be a „Show locked maps” négyzetet a fájllista alatt a szerkesztő Betöltés ablakában.
 map_settings_menu: Bővített térképbeállítások
 map_settings_menu_tooltip: Nyomd meg az „Alt+,” billentyűkombinációt. Húzd a „Map size” csúszkát, majd engedd el a méret alkalmazásához. A „Map Settings” gomb a „Térképre” fölött alapértelmezés szerint látható.
+map_settings_extreme_maps: "Extreme és normál térképek"
+map_settings_extreme_maps_tooltip: "A Crusader Extreme-ben a szerkesztő Térkép mentése ablaka „Mentés (nem Extreme)” gombot kap a Mentés (mostantól „Mentés (Extreme)”) fölé: a térképet úgy menti, hogy a normál Crusader betölthesse. A nem férő egységek és tárgyak figyelmeztetés után kimaradnak. A normál Crusaderben egy Extreme térkép betöltése előbb rákérdez, majd betöltéskor átalakítja; a fájl változatlan marad."
 map_settings_size_refresh: Kisebb térképek azonnali alkalmazása
 map_settings_size_refresh_tooltip: Szerkesztés közben azonnal alkalmazza a kisebb térképméretet, és rögtön látszanak az új szélek.
 map_settings_camera_edge: Teljes térképszél megjelenítése

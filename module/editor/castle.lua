@@ -963,7 +963,8 @@ function C.enable(self, O)
   try(O.allKeeps, C.patchAllKeeps, "Manor and stronghold placement on all maps is off.")
   try(O.hoverTextLeft, C.patchHoverText, "Moving building hover text away from the counts is off.")
   try(O.moatKinds and data ~= nil, C.patchMoatClick, "Choosing the moat type is off.", data)
-  try(O.moatKinds or O.moatRemoval, C.patchMoatModes, "The moat terrain and placement changes are off.", O.moatKinds, O.moatRemoval)
+  try(O.moatKinds or O.moatRemoval, C.patchMoatModes, "The moat terrain and placement changes are off.", O.moatKinds, O.moatRemoval,
+    O.moatAnyHeight, O.moatDugKeep)
   try(O.moatOnMarsh, C.patchMoatMarsh, "Placing moats on marsh is off.")
   try(O.variantPanels, C.patchVariantLocks, "Locking the chosen building variant is off.", G)
   try(data ~= nil and data.playerSelectReady, C.patchPlayerSelect, "Select Player in games is off.",

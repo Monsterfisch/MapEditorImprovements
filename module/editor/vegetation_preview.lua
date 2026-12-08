@@ -161,6 +161,7 @@ function C.makeTreePreview(G, O, data)
           stage = nextRandom(stage + 1)               -- the stage the next random choice gives
         end
         shown = picture(treeType, stage)
+        if shown then palette, shown = C.plantPreview(G, data, command, treeType, palette, shown, nextRandom) end
       end
     end
     if not shown then return end

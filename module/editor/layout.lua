@@ -9,7 +9,7 @@ local DEFAULTS = {
   menu = { always_update = false, dust_clouds = false, compass = false, compass_turn = false },
   trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
-    rocks_and_water = false },
+    rocks_and_water = false, plant_variants = false, plant_colours = false },
   textures = { gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false },
   water = { decorations = false, foam_on_sea = false },
@@ -23,13 +23,13 @@ local DEFAULTS = {
   castle = { building_counts = false, tower_ruins = false, tunnel_and_tents = false, statues_and_shrines = false,
     barrier = false, several_keeps = false, several_storage_and_recruitment = false, tower_engines_anywhere = false,
     keep_parts = false, damaged_walls = false, moat_kinds = false, moat_on_marsh = false,
-    moat_removal_keeps_ground = false, variant_panels = false, ruined_cathedral = false, all_players = false,
+    moat_removal_keeps_ground = false, moat_any_height = false, moat_dug_keep_ground = false, variant_panels = false, ruined_cathedral = false, all_players = false,
     all_keeps = false, player_zero = false, keep_crests = false, keep_ground = false, rotation = false, unit_colour = false,
     wall_tools = false, menus_in_games = false, player_select_in_games = false },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false },
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false,
-    path_views_in_games = false, editor_pause_in_games = false },
+    path_views_in_games = false, editor_pause_in_games = false, extreme_maps = false },
   heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false,
     ford_depth = false },
   grid = { enabled = false, key = "letter_g", outside_editor = false, flattened_only = false, hide_in_v_view = false,
@@ -184,6 +184,20 @@ K.MOST_RANDOM_STAGE = 4
 K.RANDOM_MULTIPLIER = 1103515245
 K.RANDOM_INCREMENT = 12345
 K.RANDOM_LABEL = "?"
+-- 60: plant colours and cactus pictures. A tree slot's colour table (palette, 0 .. 9 in every
+-- tree gm) and the random number createTree gives it (the cacti's picture is its low bits).
+K.TREE_PALETTE, K.TREE_RNG = 0x08, 0x88
+K.PLANT_COLOURS, K.RANDOM_COLOUR = 10, 11       -- colour state: 0 the game's, 1 .. 10 table 0 .. 9, 11 random
+K.PLANT_CLICK = { colour = 1, variant = 2, row = 3 }   -- param = command | value << 16 | kind << 24
+K.FIRST_PLANT_COMMAND, K.LAST_PLANT_COMMAND = 130, 156
+K.SHRUB_TYPES = { first = 5, last = 14 }        -- tree_shrub1 and tree_shrub2
+K.COLOUR_SHRUBS = { [130] = true, [135] = true }  -- shrub1 (types 5 .. 9 differ by colour only), shrub2
+K.CACTUS_TYPES = { first = 16, last = 19, eight = 16 }
+-- the cacti: pictures first .. first + count - 1, chosen by random number & (count > 4 and 7 or 3)
+K.CACTI = { [153] = { first = 10, count = 8 }, [154] = { first = 1, count = 3 }, [155] = { first = 4, count = 3 },
+  [156] = { first = 7, count = 3 } }
+K.COLOUR_ROW_LABELS = { [0] = "Default", [K.RANDOM_COLOUR] = "?" }
+K.COLOUR_ROW_WIDTH, K.COLOUR_ROW_DEFAULT_WIDTH, K.COLOUR_ROW_HEIGHT = 22, 56, 14
 
 -- Invisible rocks: placeRock's `push edx / mov ecx, LandscapeState / call createRock / xor
 -- edi,edi / add eax, 2000 / mov [esp+0x20],eax` (the rock number the tiles get: 2000 + slot,
@@ -410,6 +424,8 @@ K.AOB_HOVEL_PREVIEW = "69 C9 F4 39 00 00 8B 91 ? ? ? ? 8B 04 95 ? ? ? ? 89 44 24
 K.HOVEL_PREVIEW = { site = 6, size = 6 }
 K.HOVEL_PICTURES = 15                    -- in K.AOB_HOVEL_PREVIEW: the variants' first pictures
 K.MOAT_ENTRY_WIDTH = 76                  -- room for "Permanent" under its picture
+K.MOAT_KEEP_WIDTH = 120                  -- and for "Dug (keep ground)"
+K.PANEL_ROW_SPACE = 2                    -- between a panel and a row above it
 -- Panels the module draws mark where they are (menu coordinates) each frame they are drawn; the
 -- guard keeps clicks there off the map. A rect: active, x, y, width, height; -1 ends the list.
 K.GUARD_RECTS, K.RECT_SIZE = 64, 20
@@ -650,7 +666,7 @@ K.RUIN_PARTS = 169                       -- the ruin's pictures, one per tile of
 K.TAB_GATEHOUSES = 12
 K.MOAT_BUTTON, K.MOAT_TOOL = 106, 0x2D
 K.MOAT_DUG, K.MOAT_PLANNED, K.MOAT_PERMANENT = 0, 1, 2     -- the panel's choices
-K.MOAT_LABELS = { [0] = "Dug", [1] = "Planned", [2] = "Permanent" }
+K.MOAT_LABELS = { [0] = "Dug", [1] = "Planned", [2] = "Permanent", [3] = "Dug (keep ground)" }
 K.MOAT_PERMANENT_MODE = 4
 K.MOAT_FLAGS, K.MOAT_DUG_FLAG = 0x40004000, 0x40000000      -- planned or dug, dug
 K.GROUND_HEIGHT = 8                                         -- what removeMoat gives a filled tile
@@ -665,7 +681,14 @@ K.MOAT_CLICK_SIZE = 8
 -- the mode 0 code ends with a jmp to the branch's end; the mode 2/3 code writes the decoration
 -- byte at NEXT+0x80.
 K.AOB_MOAT_MODE = "8B 55 E0 03 55 0C 0F B6 82 ? ? ? ? 83 F8 0C 7E 05 E9 ? ? ? ? 83 7D 1C 00 75 52"
-K.MOAT_MODE = { site = 23, size = 6, height = 9, logic = 9, clear = 0x46, done = 0x4D, decoration = 0x80 }
+K.MOAT_MODE = { site = 23, size = 6, height = 9, logic = 9, clear = 0x46, done = 0x4D, decoration = 0x80,
+  addEntry = 0x9E, heightTest = 13, heightTestSize = 10 }
+-- Mode 5: dug moat that keeps the ground under it (the plain flag and the decoration byte, which
+-- mode 2 clears). Permanent moat on any height goes PERMANENT_DROP lower (at least 0).
+K.MOAT_DUG_KEEP, K.MOAT_DUG_KEEP_MODE = 3, 5
+K.MOAT_PERMANENT_DROP = 8
+K.MOAT_PLANNED_FLAG = 0x4000
+K.MOAT_PANEL_LEFT = 585                   -- the moat panel this much further left than the tab's others
 -- The same branch's marsh test: `mov eax,[edx+ecx*4+LOGIC] / and eax,0x20000000 / je +5 / jmp <skip>`.
 K.AOB_MOAT_MARSH = "8B 84 8A ? ? ? ? 25 00 00 00 20 74 05 E9"
 K.MOAT_MARSH = { site = 7, size = 5 }

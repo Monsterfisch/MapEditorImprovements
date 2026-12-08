@@ -127,6 +127,7 @@ require("editor.castle_controls")
 require("editor.walls")
 require("editor.castle_menu")
 require("editor.castle")
+require("editor.extreme_maps")
 local frame = require("editor.frame")
 local grid = require("editor.grid")
 
@@ -250,6 +251,8 @@ local function enable(self, config)
     apple = setting(config, "trees", "apple") == true,
     shrubs = setting(config, "trees", "shrubs") == true,
     felled = setting(config, "trees", "felled") == true,
+    plantVariants = setting(config, "trees", "plant_variants") == true,
+    plantColours = setting(config, "trees", "plant_colours") == true,
     obstacles = setting(config, "trees", "obstacles") == true,
     rocksAndWater = setting(config, "trees", "rocks_and_water") == true,
     sortedRows = sortedRows,
@@ -320,6 +323,8 @@ local function enable(self, config)
     moatKinds = setting(config, "castle", "moat_kinds") == true,
     moatOnMarsh = setting(config, "castle", "moat_on_marsh") == true,
     moatRemoval = setting(config, "castle", "moat_removal_keeps_ground") == true,
+    moatAnyHeight = setting(config, "castle", "moat_any_height") == true,
+    moatDugKeep = setting(config, "castle", "moat_dug_keep_ground") == true,
     undo = self.undo,
   }
   -- Fords like rivers: the flags every height change lowers (read by the patches below).
@@ -364,6 +369,13 @@ local function enable(self, config)
     local ok, problem = pcall(C.enable, self, castle)
     if not ok then
       log(ERROR, "Castle editor menu changes are off.")
+      log(WARNING, tostring(problem))
+    end
+  end
+  if setting(config, "map_settings", "extreme_maps") == true then
+    local ok, problem = pcall(C.enableExtremeMaps, self, self.landscape or {})
+    if not ok then
+      log(ERROR, "Converting Extreme maps is off.")
       log(WARNING, tostring(problem))
     end
   end

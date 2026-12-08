@@ -240,7 +240,20 @@ function C.build(G, B, O, barrierGM)
         value = kind, minWidth = K.MOAT_ENTRY_WIDTH }
     end
     resets[#resets + 1] = { K.TAB_GATEHOUSES, K.MOAT_BUTTON, data.moatMode }
-    panels[#panels + 1] = { tab = K.TAB_GATEHOUSES, rows = { row }, shift = K.PANEL_SHIFT[K.TAB_GATEHOUSES] }
+    local shift = K.PANEL_SHIFT[K.TAB_GATEHOUSES] - K.MOAT_PANEL_LEFT
+    local moatPanel = { tab = K.TAB_GATEHOUSES, rows = { row }, shift = shift }
+    panels[#panels + 1] = moatPanel
+    if O.moatDugKeep then
+      -- Dug (keep ground): a row of its own above Dug, centred over it.
+      local dug = K.MOAT_ENTRY_WIDTH
+      local three = 3 * dug + 2 * layout.PANEL_GAP
+      local above = { when = { [K.MOAT_TOOL] = true }, { images = images, tool = K.MOAT_BUTTON,
+        label = K.MOAT_LABELS[K.MOAT_DUG_KEEP], flag = data.moatMode, value = K.MOAT_DUG_KEEP,
+        minWidth = K.MOAT_KEEP_WIDTH } }
+      above.shift = shift + (dug - three) // 2
+      above.onTopOf = moatPanel
+      panels[#panels + 1] = { tab = K.TAB_GATEHOUSES, rows = { above }, shift = above.shift }
+    end
   end
   for p, panel in ipairs(panels) do
     local most = 0

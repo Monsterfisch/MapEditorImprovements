@@ -18,6 +18,10 @@ trees_obstacles: Árboles junto a obstáculos
 trees_obstacles_tooltip: Marca la casilla superior a la derecha de Vegetación para plantar árboles junto a obstáculos.
 trees_rocks_and_water: Vegetación sobre rocas y agua
 trees_rocks_and_water_tooltip: Marca la casilla inferior a la derecha de Vegetación para plantar sobre rocas y agua.
+trees_plant_variants: "Colores de arbustos e imágenes de cactus"
+trees_plant_variants_tooltip: "Al elegir un arbusto o cactus en Vegetación aparece una fila con los 10 colores del arbusto o cada imagen del cactus, y Aleatorio."
+trees_plant_colours: "Fila de colores para árboles y cactus"
+trees_plant_colours_tooltip: "Al elegir un árbol o cactus en Vegetación aparece encima una fila: Predeterminado (el color del juego), color 1 a 10 o Aleatorio."
 trees_preview: Previsualizar vegetación bajo el cursor
 trees_preview_tooltip: Con zoom normal, apunta al mapa para previsualizar el árbol o arbusto elegido.
 trees_no_stacking: Evitar vegetación apilada
@@ -105,6 +109,10 @@ castle_moat_on_marsh: Permitir fosos sobre pantano
 castle_moat_on_marsh_tooltip: Coloca fosos sobre pantano. Rellenar el foso restaura el pantano debajo.
 castle_moat_removal_keeps_ground: Conservar el terreno al quitar fosos
 castle_moat_removal_keeps_ground_tooltip: Quitar un foso devuelve el terreno original que había debajo.
+castle_moat_any_height: "Foso permanente a cualquier altura"
+castle_moat_any_height_tooltip: "Requiere \"Elegir tipo de foso\". El foso permanente también se puede colocar en terreno elevado; el suelo baja 8 (como mínimo hasta 0) en vez de a 0."
+castle_moat_dug_keep_ground: "Foso cavado que conserva el suelo"
+castle_moat_dug_keep_ground_tooltip: "Requiere \"Elegir tipo de foso\". Un botón \"Dug (keep ground)\" sobre Dug cava foso sin borrar las texturas del suelo de debajo."
 herds_group: Manadas
 herds_group_descr: Gestiona manadas y aves en el modo Paisaje.
 herds_panel: Tamaño y comportamiento de manadas
@@ -220,6 +228,8 @@ map_settings_show_locked: Mostrar mapas bloqueados en Cargar
 map_settings_show_locked_tooltip: Marca «Show locked maps» debajo de la lista en el diálogo Cargar del editor.
 map_settings_menu: Ajustes del mapa ampliados
 map_settings_menu_tooltip: Pulsa Alt+, en el editor. Arrastra el control Map size y suéltalo para aplicar el tamaño. El botón Map Settings, sobre Ir al mapa, está activo por defecto.
+map_settings_extreme_maps: "Mapas Extreme y normales"
+map_settings_extreme_maps_tooltip: "En Crusader Extreme, el diálogo Guardar mapa del editor recibe \"Guardar (no Extreme)\" sobre Guardar (ahora \"Guardar (Extreme)\"): guarda el mapa para que Crusader normal pueda cargarlo. Las unidades y objetos que no caben se descartan tras un aviso. En Crusader normal, cargar un mapa Extreme pregunta primero y luego lo convierte al cargarlo; el archivo no cambia."
 map_settings_size_refresh: Aplicar mapas más pequeños al instante
 map_settings_size_refresh_tooltip: Aplica un tamaño menor mientras editas y muestra los nuevos bordes al instante.
 map_settings_camera_edge: Mostrar el borde completo del mapa

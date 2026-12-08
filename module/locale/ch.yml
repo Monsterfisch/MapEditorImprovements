@@ -18,6 +18,10 @@ trees_obstacles: 在障碍物旁种树
 trees_obstacles_tooltip: 勾选“植被”右侧上方的复选框，即可紧挨障碍物种树。
 trees_rocks_and_water: 在岩石和水面上放置植被
 trees_rocks_and_water_tooltip: 勾选“植被”右侧下方的复选框，即可在岩石和水面上种植。
+trees_plant_variants: "灌木颜色和仙人掌图片"
+trees_plant_variants_tooltip: "在“植被”中选择灌木或仙人掌时，会显示一行：灌木的全部 10 种颜色或仙人掌的每张图片，以及随机。"
+trees_plant_colours: "树木和仙人掌的颜色行"
+trees_plant_colours_tooltip: "在“植被”中选择树木或仙人掌时，上方会显示一行：默认（游戏的颜色）、颜色 1 到 10 或随机。"
 trees_preview: 光标下预览植被
 trees_preview_tooltip: 在正常缩放下，将鼠标移到地图上即可预览所选树木或灌木。
 trees_no_stacking: 防止植被重叠堆放
@@ -105,6 +109,10 @@ castle_moat_on_marsh: 允许在沼泽上挖护城河
 castle_moat_on_marsh_tooltip: 可在沼泽上放置护城河，填平后恢复下方沼泽。
 castle_moat_removal_keeps_ground: 移除护城河时保留原地形
 castle_moat_removal_keeps_ground_tooltip: 移除护城河后会还原其下方的原有地表。
+castle_moat_any_height: "任意高度的永久护城河"
+castle_moat_any_height_tooltip: "需要“选择护城河类型”。永久护城河也可放在抬高的地面上；地面降低 8（最低为 0），而不是降到 0。"
+castle_moat_dug_keep_ground: "保留地面的已挖护城河"
+castle_moat_dug_keep_ground_tooltip: "需要“选择护城河类型”。Dug 上方的“Dug (keep ground)”按钮挖护城河时不会清除下方的地面纹理。"
 herds_group: 兽群
 herds_group_descr: 在地形模式中管理兽群与鸟类。
 herds_panel: 兽群规模与行为
@@ -220,6 +228,8 @@ map_settings_show_locked: 在“加载”中显示锁定地图
 map_settings_show_locked_tooltip: 在编辑器“加载”窗口的文件列表下方勾选“Show locked maps”。
 map_settings_menu: 扩展地图设置
 map_settings_menu_tooltip: 在编辑器中按 Alt+,。拖动“Map size”滑块并松开，即可应用新尺寸。“转到地图”上方的“Map Settings”按钮默认开启。
+map_settings_extreme_maps: "Extreme 与普通地图"
+map_settings_extreme_maps_tooltip: "在 Crusader Extreme 中，编辑器的“保存地图”对话框在“保存”（现为“保存 (Extreme)”）上方新增“保存 (非 Extreme)”：地图将以普通 Crusader 可以载入的格式保存。放不下的单位和物体会在警告后被舍弃。在普通 Crusader 中，载入 Extreme 地图前会先询问，然后在载入时转换；文件本身保持不变。"
 map_settings_size_refresh: 缩小地图时立即生效
 map_settings_size_refresh_tooltip: 编辑时应用更小的地图尺寸并立即看到新边界。
 map_settings_camera_edge: 显示完整地图边缘

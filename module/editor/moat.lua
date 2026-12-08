@@ -22,7 +22,7 @@ end
 
 -- setTerrain's moat modes: permanent moat (mode 4), and a removal (mode 3) that only touches
 -- moat tiles and leaves their ground as it is.
-function C.patchMoatModes(self, permanent, keepGround)
+function C.patchMoatModes(self, permanent, keepGround, anyHeight, dugKeep)
   local base = scan(K.AOB_MOAT_MODE, "the moat modes")
   local D = K.MOAT_MODE
   local site = base + D.site
@@ -31,8 +31,19 @@ function C.patchMoatModes(self, permanent, keepGround)
   expectBytes(plan, { 0x8B, 0x4D, 0x0C, 0x8B, 0x55, 0xE0, 0x8B, 0x84, 0x8A }, "the planned moat")
   expectBytes(nextMode + D.decoration, { 0xC6, 0x81 }, "the moat decoration")
   expectBytes(plan + D.done, { 0xE9 }, "the moat branch's end")
+  expectBytes(nextMode + D.addEntry, { 0xE8 }, "the moat list entry")
+  if permanent and anyHeight then
+    local test = base + D.heightTest
+    expectBytes(test, { 0x83, 0xF8, 0x0C, 0x7E, 0x05, 0xE9 }, "the moat height test")
+    patchJump(self, test, D.heightTestSize, core.allocateAssembly(templates.moatHeight, {
+      PERMANENT = K.MOAT_PERMANENT_MODE, SKIP = test + D.heightTestSize + rd32(test + 6), PASS = site,
+    }))
+  end
   patchJump(self, site, D.size, core.allocateAssembly(templates.moatModes, {
     PERMANENT = permanent and K.MOAT_PERMANENT_MODE or 0xFFFFFFFF, KEEP_GROUND = keepGround and 1 or 0,
+    DUG_KEEP = (permanent and dugKeep) and K.MOAT_DUG_KEEP_MODE or 0xFFFFFFFF,
+    PERMANENT_DROP = anyHeight and K.MOAT_PERMANENT_DROP or 0xFF, UNPLAN = ~K.MOAT_PLANNED_FLAG & 0xFFFFFFFF,
+    ADD_ENTRY = readCallTarget(nextMode, D.addEntry, "the moat list entry"),
     LOGIC = rd32(plan + D.logic), HEIGHT = rd32(base + D.height), DECORATION = rd32(nextMode + D.decoration + 2),
     MOAT_FLAGS = K.MOAT_FLAGS, DUG = K.MOAT_DUG_FLAG, GROUND = K.GROUND_HEIGHT,
     UNMOAT = ~K.MOAT_FLAGS & 0xFFFFFFFF, UNMOAT_PLAIN = ~(K.MOAT_FLAGS | K.PLAIN2_FLAG) & 0xFFFFFFFF,

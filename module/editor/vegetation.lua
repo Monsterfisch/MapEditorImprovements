@@ -22,6 +22,7 @@ local rd32 = memory.rd32
 local rd8 = memory.rd8
 local wr32 = memory.wr32
 local patchJump = require("editor.menu_install").patchJump
+require("editor.plant_variants")
 
 local function patchTrees(self, G, O, data)
   local randomShrubs = O.shrubs and O.randomMix
@@ -61,6 +62,14 @@ local function patchTrees(self, G, O, data)
       RANDOM_FELLED = K.RANDOM_FELLED, SEED = data.seed, RANDOM_MULTIPLIER = K.RANDOM_MULTIPLIER,
       RANDOM_INCREMENT = K.RANDOM_INCREMENT, BACK = site + PLACE_TREE.createdSize,
     }))
+  end
+  -- 60: after the felled tree hook, which it jumps on to
+  if O.plantVariants or O.plantColours then
+    local ok, problem = pcall(C.patchPlantColours, self, G, O, data)
+    if not ok then
+      log(ERROR, "Shrub colours, cactus pictures and the colour row have no effect on placed plants.")
+      log(WARNING, tostring(problem))
+    end
   end
   if O.obstacles or O.noStacking then
     local site = scan(K.AOB_OBSTACLES, "the tree placement's obstacle check")

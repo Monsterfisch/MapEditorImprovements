@@ -18,6 +18,10 @@ trees_obstacles: درخت در کنار موانع
 trees_obstacles_tooltip: کادر بالایی سمت راست پوشش گیاهی را تیک بزنید تا کنار موانع درخت بکارید.
 trees_rocks_and_water: پوشش گیاهی روی صخره و آب
 trees_rocks_and_water_tooltip: کادر پایینی سمت راست پوشش گیاهی را تیک بزنید تا روی صخره و آب بکارید.
+trees_plant_variants: "رنگ بوته‌ها و تصاویر کاکتوس"
+trees_plant_variants_tooltip: "با انتخاب بوته یا کاکتوس در پوشش گیاهی، ردیفی با هر ۱۰ رنگ بوته یا هر تصویر کاکتوس و حالت تصادفی نمایش داده می‌شود."
+trees_plant_colours: "ردیف رنگ برای درختان و کاکتوس‌ها"
+trees_plant_colours_tooltip: "با انتخاب درخت یا کاکتوس در پوشش گیاهی، ردیفی بالای آن نمایش داده می‌شود: پیش‌فرض (رنگ بازی)، رنگ ۱ تا ۱۰ یا تصادفی."
 trees_preview: پیش‌نمایش پوشش گیاهی زیر نشانگر
 trees_preview_tooltip: در بزرگ‌نمایی عادی، نشانگر را روی نقشه ببرید تا پیش‌نمایش درخت یا بوتهٔ انتخابی را ببینید.
 trees_no_stacking: جلوگیری از روی‌هم‌گذاری پوشش گیاهی
@@ -105,6 +109,10 @@ castle_moat_on_marsh: اجازهٔ خندق روی باتلاق
 castle_moat_on_marsh_tooltip: خندق را روی باتلاق بگذارید. پر کردن خندق باتلاق زیر آن را برمی‌گرداند.
 castle_moat_removal_keeps_ground: حفظ زمین هنگام حذف خندق
 castle_moat_removal_keeps_ground_tooltip: حذف خندق زمین اصلی زیر آن را بازمی‌گرداند.
+castle_moat_any_height: "خندق دائمی در هر ارتفاع"
+castle_moat_any_height_tooltip: "به «انتخاب نوع خندق» نیاز دارد. خندق دائمی روی زمین بلند هم قرار می‌گیرد؛ زمین به‌جای ۰، به اندازهٔ ۸ پایین می‌رود (حداقل تا ۰)."
+castle_moat_dug_keep_ground: "خندق کنده‌شده با حفظ زمین"
+castle_moat_dug_keep_ground_tooltip: "به «انتخاب نوع خندق» نیاز دارد. دکمهٔ «Dug (keep ground)» بالای Dug خندق را بدون پاک کردن بافت‌های زمین زیر آن می‌کند."
 herds_group: گله‌ها
 herds_group_descr: مدیریت گله‌ها و پرندگان در حالت چشم‌انداز.
 herds_panel: اندازه و رفتار گله
@@ -220,6 +228,8 @@ map_settings_show_locked: نمایش نقشه‌های قفل‌شده در با
 map_settings_show_locked_tooltip: در پنجرهٔ بارگذاری ویرایشگر، زیر فهرست فایل‌ها گزینهٔ «Show locked maps» را تیک بزنید.
 map_settings_menu: تنظیمات گستردهٔ نقشه
 map_settings_menu_tooltip: در ویرایشگر Alt+, را بزنید. لغزندهٔ «Map size» را بکشید و رها کنید تا اندازه اعمال شود. دکمهٔ «Map Settings» بالای «به نقشه» به‌طور پیش‌فرض فعال است.
+map_settings_extreme_maps: "نقشه‌های Extreme و معمولی"
+map_settings_extreme_maps_tooltip: "در Crusader Extreme، پنجرهٔ ذخیرهٔ نقشه در ویرایشگر دکمهٔ «ذخیره (غیر Extreme)» را بالای ذخیره (اکنون «ذخیره (Extreme)») می‌گیرد: نقشه طوری ذخیره می‌شود که Crusader معمولی بتواند آن را بارگذاری کند. یگان‌ها و اشیایی که جا نمی‌شوند پس از هشدار حذف می‌شوند. در Crusader معمولی، بارگذاری نقشهٔ Extreme ابتدا می‌پرسد و سپس هنگام بارگذاری آن را تبدیل می‌کند؛ فایل تغییر نمی‌کند."
 map_settings_size_refresh: اعمال فوری نقشه‌های کوچک‌تر
 map_settings_size_refresh_tooltip: اندازهٔ کوچک‌تر نقشه را هنگام ویرایش اعمال کرده و لبه‌های جدید را بی‌درنگ ببینید.
 map_settings_camera_edge: نمایش کامل لبهٔ نقشه

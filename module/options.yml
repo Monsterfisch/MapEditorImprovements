@@ -106,6 +106,22 @@ options:
       type: boolean
       value: false
     header: '{{trees_rocks_and_water}}'
+  - url: map-editor-improvements.trees.plant_variants
+    name: map-editor-improvements-trees-plant-variants
+    text: '{{trees_plant_variants_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_plant_variants}}'
+  - url: map-editor-improvements.trees.plant_colours
+    name: map-editor-improvements-trees-plant-colours
+    text: '{{trees_plant_colours_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_plant_colours}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -841,6 +857,22 @@ options:
       type: boolean
       value: false
     header: '{{castle_moat_removal_keeps_ground}}'
+  - url: map-editor-improvements.castle.moat_any_height
+    name: map-editor-improvements-castle-moat-any-height
+    text: '{{castle_moat_any_height_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_moat_any_height}}'
+  - url: map-editor-improvements.castle.moat_dug_keep_ground
+    name: map-editor-improvements-castle-moat-dug-keep-ground
+    text: '{{castle_moat_dug_keep_ground_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_moat_dug_keep_ground}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -1200,6 +1232,14 @@ options:
       type: boolean
       value: false
     header: '{{map_settings_menu}}'
+  - url: map-editor-improvements.map_settings.extreme_maps
+    name: map-editor-improvements-map-settings-extreme-maps
+    text: '{{map_settings_extreme_maps_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{map_settings_extreme_maps}}'
 - display: GroupBox
   category:
   - '{{qol}}'

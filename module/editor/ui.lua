@@ -147,6 +147,10 @@ local function makeTreeEntries(G, O, data, panel)
     return math.max(0, math.min(MAX_STAGE, rd32(G.brush) - 1))
   end
   return function(command)
+    if data.plantEntries ~= nil then             -- 60: shrub colours and cactus pictures
+      local plants = data.plantEntries(command)
+      if plants ~= nil then return plants end
+    end
     local list = {}
     if O.felled and command >= FIRST_TREE_COMMAND and command <= LAST_TREE_COMMAND then
       local treeType, treeStage = G.plantTypes[command], stage()
@@ -175,7 +179,7 @@ local function makeTreeEntries(G, O, data, panel)
         add({ gm = gm, picture = felledPicture(most), palette = FELLED_PALETTE, param = K.RANDOM_FELLED,
           label = K.RANDOM_LABEL })
       end
-    elseif O.shrubs then
+    elseif O.shrubs and command >= SHRUB_COMMANDS[1] and command <= SHRUB_COMMANDS[#SHRUB_COMMANDS] then
       local random = O.randomMix and rd8(data.randomShrub) ~= 0
       for i, shrub in ipairs(SHRUB_COMMANDS) do
         local shrubType = G.plantTypes[shrub]
@@ -392,7 +396,11 @@ local function makePanel(G, O, data, panel, entries)
   return function()
     local list = entries(rd32(G.subtype))
     for _, address in ipairs(panel.items) do wr16(address + ITEM_HIDDEN, 1) end
+    panel.top = nil
     if #list == 0 then return end
+    -- A row over another panel's (drawn before it this frame): above that one's box.
+    local onTopOf = list.onTopOf
+    if onTopOf ~= nil and onTopOf.top == nil then return end
     local tallest = 0
     for _, entry in ipairs(list) do
       if entry.gm ~= nil then
@@ -408,6 +416,8 @@ local function makePanel(G, O, data, panel, entries)
           entry.box.width = entry.button.width + K.PANEL_PICTURE_GAP + entry.button2.width
           entry.box.height = math.max(entry.button.height, entry.button2.height)
         end
+      elseif entry.text then                     -- a label only (the colour row)
+        entry.box = { x = 0, y = 0, width = 0, height = K.COLOUR_ROW_HEIGHT }
       else
         entry.box = { x = 0, y = 0, width = entry.picture.width, height = entry.picture.height }
       end
@@ -436,7 +446,9 @@ local function makePanel(G, O, data, panel, entries)
     -- Centred on the screen, moved by the panel's shift, kept on the screen.
     local above = list.rectAbove or 0
     local bottom = PANEL_BOTTOM
+    if onTopOf ~= nil then bottom = onTopOf.top - 2 * PANEL_GAP - K.PANEL_ROW_SPACE end
     local top = bottom - height
+    panel.top = top
     local x = math.max((screen - total) / 2 + (list.shift or 0), PANEL_MARGIN + PANEL_GAP) - menuX
     local left = math.floor(x + 0.5)
     -- Its box in the band, with the room above and the line there (the pipette's) when wider.
@@ -480,7 +492,7 @@ local function makePanel(G, O, data, panel, entries)
     for _, entry in ipairs(list) do
       local sx = offsetX + entry.x + entry.inset - entry.box.x
       local sy = offsetY + bottom - PANEL_PADDING - entry.box.height - entry.box.y
-      if entry.gm == nil and entry.button == nil then blit(entry.picture.address, sx, sy) end
+      if entry.gm == nil and entry.button == nil and not entry.text then blit(entry.picture.address, sx, sy) end
     end
     wr32(G.pencil + PENCIL_TARGET, target)
     for _, entry in ipairs(list) do

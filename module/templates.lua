@@ -1541,13 +1541,17 @@ jmp BACK
 ]]
 
 -- setTerrain's moat modes, replacing `cmp dword [ebp+0x1C],0 / jne NEXT` (ebp-0x20 TileMapState,
--- ebp+0xC the tile, ebp-0xC x, ebp+0x10 y). Mode PERMANENT: dug moat without a moat list entry.
+-- ebp+0xC the tile, ebp-0xC x, ebp+0x10 y). Mode PERMANENT: dug moat without a moat list entry,
+-- PERMANENT_DROP lower than before (at least 0). Mode DUG_KEEP: dug moat (with its entry) that keeps
+-- the plain flag and decoration of the ground under it.
 -- Mode 3 with KEEP_GROUND: only a planned or dug tile changes - flags and moat entry go, a dug
 -- tile gets ground height back; the decoration and the other flags stay.
 templates.moatModes = [[
 mov eax,[ebp+0x1C]
 cmp eax,PERMANENT
 je moat_permanent
+cmp eax,DUG_KEEP
+je moat_dug_keep
 cmp eax,3
 jne moat_game
 mov ecx,KEEP_GROUND
@@ -1571,7 +1575,12 @@ mov eax,[ecx+edx*4+LOGIC]
 and eax,UNMOAT_PLAIN
 or eax,DUG
 mov [ecx+edx*4+LOGIC],eax
-mov byte [ecx+edx+HEIGHT],0
+movzx eax,byte [ecx+edx+HEIGHT]
+sub eax,PERMANENT_DROP
+jge moat_permanent_height
+xor eax,eax
+moat_permanent_height:
+mov [ecx+edx+HEIGHT],al
 mov byte [ecx+edx+DECORATION],0
 moat_entry:
 push dword [ebp+0x10]
@@ -1579,10 +1588,39 @@ push dword [ebp-0x0C]
 mov ecx,[ebp-0x20]
 call CLEAR_DATA
 jmp DONE
+moat_dug_keep:
+push 1
+push dword [ebp+0x10]
+push dword [ebp-0x0C]
+push dword [ebp+0x08]
+mov ecx,[ebp-0x20]
+call ADD_ENTRY
+test eax,eax
+je DONE
+mov ecx,[ebp-0x20]
+mov edx,[ebp+0x0C]
+mov eax,[ecx+edx*4+LOGIC]
+and eax,UNPLAN
+or eax,DUG
+mov [ecx+edx*4+LOGIC],eax
+mov byte [ecx+edx+HEIGHT],0
+jmp DONE
 moat_game:
 test eax,eax
 jne NEXT
 jmp PLAN
+]]
+
+-- setTerrain's moat height test, replacing `cmp eax,12 / jle PASS / jmp SKIP` (eax: the tile's
+-- height): permanent moat goes on any height.
+templates.moatHeight = [[
+cmp dword [ebp+0x1C],PERMANENT
+je moat_height_pass
+cmp eax,0x0C
+jle moat_height_pass
+jmp SKIP
+moat_height_pass:
+jmp PASS
 ]]
 
 -- The moat branch's marsh test, replacing `and eax,0x20000000` (before `je <go on>`): in the map
@@ -3074,6 +3112,287 @@ templates.mapSize = [[
 push esi
 xor esi,esi
 jmp SIZE_CODE
+]]
+
+-- Extreme maps (58): copy and clear helpers for the conversion, cdecl (dest, source, count) and
+-- (dest, count).
+templates.copyBytes = [[
+push esi
+push edi
+mov edi,[esp+12]
+mov esi,[esp+16]
+mov ecx,[esp+20]
+cld
+rep movsb
+pop edi
+pop esi
+ret
+]]
+
+templates.zeroBytes = [[
+push edi
+mov edi,[esp+8]
+mov ecx,[esp+12]
+xor eax,eax
+cld
+rep stosb
+pop edi
+ret
+]]
+
+-- The yes/no box's renderer, replacing `mov edx, [pending] / push ebp / xor ebp, ebp`: the
+-- module's own questions are drawn by lua (box and two lines), the rest as before.
+templates.questionRender = [[
+mov edx,[PENDING]
+cmp edx,CODE_SAVE
+je question_ours
+cmp edx,CODE_LOAD
+je question_ours
+push ebp
+xor ebp,ebp
+jmp BACK
+question_ours:
+mov eax,[esp+4]
+mov [ARGS],eax
+mov eax,[esp+8]
+mov [ARGS+4],eax
+mov eax,[esp+12]
+mov [ARGS+8],eax
+mov eax,[esp+16]
+mov [ARGS+12],eax
+call PAD
+mov eax,[DONE_OBJECT]
+mov dword [eax+0x18],0
+ret
+]]
+
+-- The yes/no box's action, replacing `mov eax, [esp+4] / sub eax, 0x16`: Yes and No of the
+-- module's questions go to lua; No of any other question drops a pending regular save.
+templates.questionAction = [[
+mov eax,[esp+4]
+mov [PARAM],eax
+cmp dword [PENDING],CODE_SAVE
+je answer_ours
+cmp dword [PENDING],CODE_LOAD
+je answer_ours
+cmp eax,0x17
+jne answer_back
+mov dword [REGULAR],0
+answer_back:
+sub eax,0x16
+jmp BACK
+answer_ours:
+call PAD
+ret
+]]
+
+-- The Extreme map writer, after its prologue (`mov eax, [esp+0x24] / mov ecx, 0x96`): with a
+-- regular save asked for, lua puts regular copies of the six sections into the table first, and
+-- the writer returns through regular_after, where lua puts the table back. (Its end is detoured
+-- by Autosave and Map PNG already.)
+templates.regularWrite = [[
+cmp dword [REGULAR],0
+je regular_go
+mov eax,[esp+0x24]
+mov [TABLE],eax
+call PAD
+mov eax,[esp+0x20]
+mov [RETURN],eax
+mov dword [esp+0x20],regular_after
+regular_go:
+mov eax,[esp+0x24]
+mov ecx,0x96
+jmp BACK
+regular_after:
+push eax
+call END_PAD
+pop eax
+jmp dword [RETURN]
+]]
+
+-- The regular loader's single player load start (`push 0xE / mov ecx, manager`): lua may ask
+-- first whether an Extreme map is to be converted; then the load waits for the answer.
+templates.extremeLoadStart = [[
+call PAD
+cmp dword [BLOCK],0
+jne extreme_wait
+push 0xE
+mov ecx,MANAGER
+jmp BACK
+extreme_wait:
+jmp ASK_DONE
+]]
+
+-- The regular loader's section loop (`mov edx, [esi+0x18] / cmp edx, ebx`): while converting, the
+-- five sections that are bigger in Extreme are read into the module's buffers instead.
+templates.extremeLoadSection = [[
+cmp dword [CONVERT],0
+je section_back
+cmp dword [esi+0x18],0
+je section_back
+push edi
+mov edi,[esi+eax*4+0x4F0]
+mov edx,[BUFFERS]
+cmp edi,ID_UNITS
+je section_set
+mov edx,[BUFFERS+4]
+cmp edi,ID_ENTITIES
+je section_set
+mov edx,[BUFFERS+8]
+cmp edi,ID_TRIBES
+je section_set
+mov edx,[BUFFERS+12]
+cmp edi,ID_MAP_TIME
+je section_set
+mov edx,[BUFFERS+16]
+cmp edi,ID_HOTKEYS
+jne section_skip
+section_set:
+test edx,edx
+jz section_skip
+mov [esi+0x18],edx
+section_skip:
+pop edi
+section_back:
+mov edx,[esi+0x18]
+cmp edx,ebx
+jmp BACK
+]]
+
+-- The loop's end (`mov eax, [esi+0x10] / push eax / call free`): lua converts the sections.
+templates.extremeLoadEnd = [[
+cmp dword [CONVERT],0
+je load_end
+call PAD
+load_end:
+mov eax,[esi+0x10]
+push eax
+call FREE
+jmp BACK
+]]
+
+---------------------------------------------------------------------------------------
+-- 60: plant colours and cactus pictures
+---------------------------------------------------------------------------------------
+
+-- Action of the plant panel entries and the colour row: param = command | value << 16 | kind << 24.
+-- The colour row only sets the colour; the other entries set the colour (shrubs) or the cactus
+-- picture and then run the command's own menu action with the command as param.
+templates.plantClick = [[
+push eax
+push ecx
+push edx
+mov eax,[esp+16]
+mov ecx,eax
+shr ecx,24
+mov edx,eax
+shr edx,16
+and edx,0xFF
+and eax,0xFFFF
+cmp ecx,ROW_KIND
+jne plant_pick
+mov [COLOUR],edx
+pop edx
+pop ecx
+pop eax
+ret
+plant_pick:
+mov byte [RANDOM_SHRUB],0
+cmp ecx,VARIANT_KIND
+je plant_variant
+mov [COLOUR],edx
+jmp plant_act
+plant_variant:
+mov [VARIANT],edx
+mov [VARIANT_COMMAND],eax
+plant_act:
+mov [esp+16],eax
+mov eax,[ACTIONS+eax*4-FIRST_COMMAND*4]
+mov [TARGET],eax
+pop edx
+pop ecx
+pop eax
+jmp dword [TARGET]
+]]
+
+-- After createTree in placeTree (eax = the new tree's slot, 0 when none): the chosen colour
+-- table and cactus picture. The cactus picture comes from the slot's random number, so the
+-- type's update runs again for it. Lua adds the end: the jump on (to the felled tree hook) or
+-- the replaced `mov esi,eax / imul esi,esi,TREE_SIZE`.
+templates.plantPlaced = [[
+test eax,eax
+je plant_done
+push eax
+push ecx
+push edx
+push ebx
+mov ebx,eax
+imul ecx,eax,TREE_SIZE
+add ecx,TREES
+movsx edx,word [ecx+TREE_TYPE]
+mov eax,[COLOUR]
+test eax,eax
+je colour_done
+cmp byte [COLOUR_ALL],0
+jne colour_any
+cmp edx,FIRST_SHRUB_TYPE
+jb colour_done
+cmp edx,LAST_SHRUB_TYPE
+ja colour_done
+colour_any:
+cmp eax,RANDOM_COLOUR
+jne colour_fixed
+push edx
+push ecx
+mov eax,[SEED]
+imul eax,eax,RANDOM_MULTIPLIER
+add eax,RANDOM_INCREMENT
+mov [SEED],eax
+shr eax,16
+xor edx,edx
+mov ecx,PLANT_COLOURS
+div ecx
+pop ecx
+lea eax,[edx+1]
+pop edx
+colour_fixed:
+dec eax
+mov [ecx+TREE_PALETTE],eax
+colour_done:
+cmp edx,FIRST_CACTUS
+jb variant_done
+cmp edx,LAST_CACTUS
+ja variant_done
+mov eax,[VARIANT]
+test eax,eax
+je variant_done
+push edx
+movsx edx,word [esp+COMMAND_ON_STACK+20]
+cmp edx,[VARIANT_COMMAND]
+pop edx
+jne variant_done
+dec eax
+cmp edx,EIGHT_CACTUS
+jne three_cacti
+and dword [ecx+TREE_RNG],0xFFFFFFF8
+jmp set_variant
+three_cacti:
+and dword [ecx+TREE_RNG],0xFFFFFFFC
+set_variant:
+or [ecx+TREE_RNG],eax
+push dword [CURRENT]
+mov [CURRENT],ebx
+push dword [LANDSCAPE]
+mov dword [LANDSCAPE],0
+call dword [UPDATE_TREE+edx*4]
+pop dword [LANDSCAPE]
+pop dword [CURRENT]
+variant_done:
+pop ebx
+pop edx
+pop ecx
+pop eax
+plant_done:
 ]]
 
 return templates

@@ -18,6 +18,10 @@ trees_obstacles: Bäume neben Hindernissen
 trees_obstacles_tooltip: Setze den oberen Haken rechts bei Vegetation, um Bäume direkt neben Hindernissen zu pflanzen.
 trees_rocks_and_water: Vegetation auf Felsen und Wasser
 trees_rocks_and_water_tooltip: Setze den unteren Haken rechts bei Vegetation, um auf Felsen und Wasser zu pflanzen.
+trees_plant_variants: "Strauchfarben und Kaktusbilder"
+trees_plant_variants_tooltip: "Bei Auswahl eines Strauchs oder Kaktus in Vegetation erscheint eine Reihe mit allen 10 Farben des Strauchs bzw. jedem Bild des Kaktus und Zufall."
+trees_plant_colours: "Farbreihe für Bäume und Kakteen"
+trees_plant_colours_tooltip: "Bei Auswahl eines Baums oder Kaktus in Vegetation erscheint darüber eine Reihe: Standard (die Farbe des Spiels), Farbe 1 bis 10 oder Zufall."
 trees_preview: Vegetation als Vorschau am Mauszeiger anzeigen
 trees_preview_tooltip: Zeige bei normalem Zoom auf die Karte, um den gewählten Baum oder Strauch als Vorschau zu sehen.
 trees_no_stacking: Gestapelte Vegetation verhindern
@@ -105,6 +109,10 @@ castle_moat_on_marsh: Burggräben auf Sumpf erlauben
 castle_moat_on_marsh_tooltip: Platziere Burggräben auf Sumpf. Beim Zuschütten kehrt der Sumpf darunter zurück.
 castle_moat_removal_keeps_ground: Gelände beim Entfernen von Burggräben behalten
 castle_moat_removal_keeps_ground_tooltip: Das Entfernen eines Burggrabens stellt den Boden darunter wieder her.
+castle_moat_any_height: "Permanenter Burggraben auf jeder Höhe"
+castle_moat_any_height_tooltip: "Benötigt „Burggrabentyp wählen“. Permanenter Burggraben geht auch auf erhöhtem Boden; der Boden sinkt um 8 (höchstens bis 0) statt auf 0."
+castle_moat_dug_keep_ground: "Gegrabener Burggraben behält den Boden"
+castle_moat_dug_keep_ground_tooltip: "Benötigt „Burggrabentyp wählen“. Eine Schaltfläche „Dug (keep ground)“ über Dug gräbt Burggraben, ohne die Bodentexturen darunter zu löschen."
 herds_group: Herden
 herds_group_descr: Herden und Vögel im Landschaftsmodus verwalten.
 herds_panel: Herdengröße und -verhalten
@@ -220,6 +228,8 @@ map_settings_show_locked: Gesperrte Karten unter Laden anzeigen
 map_settings_show_locked_tooltip: Setze unter Laden im Editor den Haken bei „Show locked maps“ unterhalb der Dateiliste.
 map_settings_menu: Erweiterte Karteneinstellungen
 map_settings_menu_tooltip: Drücke im Editor „Alt+,“. Ziehe den Regler „Map size“ und lass ihn los, um die Größe zu übernehmen. Die Schaltfläche „Map Settings“ über „Zur Karte“ ist standardmäßig aktiv.
+map_settings_extreme_maps: "Extreme- und normale Karten"
+map_settings_extreme_maps_tooltip: "In Crusader Extreme bekommt der Dialog „Karte speichern“ im Editor „Speichern (Nicht-Extreme)“ über Speichern (jetzt „Speichern (Extreme)“): Die Karte wird so gespeichert, dass normales Crusader sie laden kann. Einheiten und Objekte, die nicht hineinpassen, fallen nach einer Warnung weg. In normalem Crusader fragt das Laden einer Extreme-Karte zuerst nach und wandelt sie dann beim Laden um; die Datei bleibt unverändert."
 map_settings_size_refresh: Kleinere Karten sofort anwenden
 map_settings_size_refresh_tooltip: Wendet beim Bearbeiten sofort eine kleinere Kartengröße an und zeigt die neuen Ränder direkt.
 map_settings_camera_edge: Vollen Kartenrand anzeigen

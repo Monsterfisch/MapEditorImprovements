@@ -379,6 +379,7 @@ function C.makeEntries(G, panel, rows)
           end
         end
         list.shift = row.shift or panel.shift
+        list.onTopOf = row.onTopOf
         return list
       end
     end

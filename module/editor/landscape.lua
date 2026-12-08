@@ -34,6 +34,7 @@ local function hasMenuOptions(O)
     or O.undo or O.pipette or O.treePreview or O.maxHeight or O.heightTools or O.lostRocks
     or O.textureMask or O.birdButtons or O.animalBin or O.groupWarning or O.eraserChoice or O.eraseGulls
     or O.spreadOrder or O.spreadOutlines or O.compass or O.rockPlaced or O.tileTools or O.belowObjects or O.rockGround
+    or O.plantVariants or O.plantColours
 end
 
 local function enableMenu(self, O)
@@ -69,6 +70,8 @@ local function enableMenu(self, O)
   requireBindings("shrubs", "The shrub picker", placement, plantTypes, treePictures)
   requireBindings("felled", "The felled tree panel", placement, plantTypes, treePictures)
   requireBindings("apple", "The apple tree button", placement, plantTypes)
+  requireBindings("plantVariants", "The shrub colour and cactus panels", placement, plantTypes, treePictures)
+  requireBindings("plantColours", "The vegetation colour row", placement, plantTypes, treePictures)
   requireBindings("growth", "Tree growth from the brush", placement)
   requireBindings("obstacles", "Planting near obstacles", placement)
   requireBindings("noStacking", "Preventing shrub stacking", placement, treeSlots)

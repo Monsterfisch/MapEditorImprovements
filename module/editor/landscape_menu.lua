@@ -164,7 +164,10 @@ local function buildTable(G, O, bins)
   if O.felled then
     for i = 1, felledButtons do insert(vegetationEnd, "felled" .. i) end
   end
-  if O.shrubs or O.felled then insert(vegetationEnd, "panel") end
+  local plantItems, colourItems = C.plantItemNames(O)
+  for _, kind in ipairs(plantItems) do insert(vegetationEnd, kind) end
+  if O.shrubs or O.felled or O.plantVariants then insert(vegetationEnd, "panel") end
+  for _, kind in ipairs(colourItems) do insert(vegetationEnd, kind) end
   if O.counts then insert(vegetationEnd, "numbers" .. VEGETATION) end
   if O.spreadOutlines then insert(vegetationEnd, "spreadOutline") end
   if O.textures then
@@ -767,8 +770,10 @@ local function buildTable(G, O, bins)
   end
 
   -- The shrub and felled tree panels.
-  if O.shrubs or O.felled then
+  local treePanel = nil
+  if O.shrubs or O.felled or O.plantVariants then
     local panel = { items = {}, shrubs = {}, felled = {}, images = {}, info = added.info }
+    treePanel = panel
     if O.shrubs then
       -- With random mixes, choosing a shrub (here or in the menu) ends the random shrub.
       local shrubAction = nil
@@ -814,6 +819,9 @@ local function buildTable(G, O, bins)
         panel.items[#panel.items + 1] = added["felled" .. i]
       end
     end
+    if O.plantVariants then
+      C.preparePlantPanel({ G = G, data = data, added = added, plainButton = plainButton }, panel)
+    end
     for _, address in ipairs(panel.items) do
       guarded[#guarded + 1] = address
       guarded[#guarded + 1] = VEGETATION
@@ -823,7 +831,14 @@ local function buildTable(G, O, bins)
     if O.felled then first, last = FIRST_TREE_COMMAND, LAST_TREE_COMMAND end
     local firstShrub, lastShrub = 1, 0
     if O.shrubs then firstShrub, lastShrub = SHRUB_COMMANDS[1], SHRUB_COMMANDS[#SHRUB_COMMANDS] end
+    if O.plantVariants then firstShrub, lastShrub = K.FIRST_PLANT_COMMAND, K.LAST_PLANT_COMMAND end
     panelItem(added.panel, panel.items, first, last, firstShrub, lastShrub, pad, data.felledLogs, data.felledCommand)
+  end
+
+  -- 60.3, 60.4: the colour row over the tree and cactus panels.
+  if O.plantColours then
+    C.makeColourRow({ G = G, O = O, data = data, added = added, guarded = guarded, plainButton = plainButton,
+      luaPad = luaPad, panelItem = panelItem, makePanel = makePanel }, treePanel)
   end
 
   -- The rock variant panels (one per Rocks tab), and the Rocks menu's own buttons going back

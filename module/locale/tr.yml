@@ -18,6 +18,10 @@ trees_obstacles: Engellerin yanına ağaç
 trees_obstacles_tooltip: Engellerin yanına ağaç dikmek için Bitki Örtüsü’nün sağ üst kutusunu işaretleyin.
 trees_rocks_and_water: Kayalar ve su üzerine bitki örtüsü
 trees_rocks_and_water_tooltip: Kayalar ve su üzerine dikim için Bitki Örtüsü’nün sağ alt kutusunu işaretleyin.
+trees_plant_variants: "Çalı renkleri ve kaktüs resimleri"
+trees_plant_variants_tooltip: "Bitki Örtüsü’nde bir çalı veya kaktüs seçildiğinde çalının 10 rengini ya da kaktüsün her resmini ve Rastgele’yi gösteren bir sıra çıkar."
+trees_plant_colours: "Ağaçlar ve kaktüsler için renk sırası"
+trees_plant_colours_tooltip: "Bitki Örtüsü’nde bir ağaç veya kaktüs seçildiğinde üstünde bir sıra çıkar: Varsayılan (oyunun rengi), 1–10 arası renk veya Rastgele."
 trees_preview: İmleç altında bitki örtüsü önizlemesi
 trees_preview_tooltip: Normal yakınlaştırmada haritaya işaret ederek seçili ağaç veya çalıyı önizleyin.
 trees_no_stacking: Üst üste binen bitki örtüsünü önle
@@ -105,6 +109,10 @@ castle_moat_on_marsh: Bataklıkta hendeğe izin ver
 castle_moat_on_marsh_tooltip: Bataklığa hendek yerleştirin. Hendeği doldurmak altındaki bataklığı geri getirir.
 castle_moat_removal_keeps_ground: Hendeği kaldırırken zemini koru
 castle_moat_removal_keeps_ground_tooltip: Bir hendeği kaldırmak altındaki eski zemini geri getirir.
+castle_moat_any_height: "Her yükseklikte kalıcı hendek"
+castle_moat_any_height_tooltip: "\"Hendek türünü seç\" gerekir. Kalıcı hendek yükseltilmiş zemine de konabilir; zemin 0'a değil 8 aşağıya (en az 0) iner."
+castle_moat_dug_keep_ground: "Zemini koruyan kazılmış hendek"
+castle_moat_dug_keep_ground_tooltip: "\"Hendek türünü seç\" gerekir. Dug'ın üstündeki \"Dug (keep ground)\" düğmesi, alttaki zemin dokularını silmeden hendek kazar."
 herds_group: Sürüler
 herds_group_descr: Arazi modunda sürüleri ve kuşları yönetin.
 herds_panel: Sürü boyutu ve davranışı
@@ -220,6 +228,8 @@ map_settings_show_locked: Yükle penceresinde kilitli haritaları göster
 map_settings_show_locked_tooltip: Düzenleyicinin Yükle penceresinde dosya listesinin altındaki “Show locked maps” kutusunu işaretleyin.
 map_settings_menu: Genişletilmiş Harita Ayarları
 map_settings_menu_tooltip: Düzenleyicide Alt+, tuşlarına basın. Boyutu uygulamak için “Map size” kaydırıcısını sürükleyip bırakın. “Haritaya Git” üzerindeki “Map Settings” düğmesi varsayılan olarak açıktır.
+map_settings_extreme_maps: "Extreme ve normal haritalar"
+map_settings_extreme_maps_tooltip: "Crusader Extreme'de editörün Harita Kaydet penceresi, Kaydet'in (artık \"Kaydet (Extreme)\") üstüne \"Kaydet (Extreme olmayan)\" düğmesi alır: harita, normal Crusader'ın yükleyebileceği şekilde kaydedilir. Sığmayan birimler ve nesneler bir uyarıdan sonra çıkarılır. Normal Crusader'da bir Extreme haritası yüklenirken önce sorulur, sonra yükleme sırasında dönüştürülür; dosya değişmez."
 map_settings_size_refresh: Daha küçük haritaları hemen uygula
 map_settings_size_refresh_tooltip: Düzenlerken daha küçük harita boyutunu hemen uygular ve yeni kenarları anında gösterir.
 map_settings_camera_edge: Harita kenarının tamamını göster

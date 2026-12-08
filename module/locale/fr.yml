@@ -18,6 +18,10 @@ trees_obstacles: Arbres près des obstacles
 trees_obstacles_tooltip: Cochez la case supérieure à droite de Végétation pour planter des arbres à côté des obstacles.
 trees_rocks_and_water: Végétation sur rochers et eau
 trees_rocks_and_water_tooltip: Cochez la case inférieure à droite de Végétation pour planter sur les rochers et l’eau.
+trees_plant_variants: "Couleurs des arbustes et images des cactus"
+trees_plant_variants_tooltip: "Choisir un arbuste ou un cactus dans Végétation affiche une rangée avec les 10 couleurs de l’arbuste ou chaque image du cactus, et Aléatoire."
+trees_plant_colours: "Rangée de couleurs pour arbres et cactus"
+trees_plant_colours_tooltip: "Choisir un arbre ou un cactus dans Végétation affiche une rangée au-dessus : Par défaut (la couleur du jeu), couleur 1 à 10 ou Aléatoire."
 trees_preview: Aperçu de la végétation sous le curseur
 trees_preview_tooltip: Au zoom normal, pointez la carte pour prévisualiser l’arbre ou le buisson sélectionné.
 trees_no_stacking: Empêcher l’empilement de la végétation
@@ -105,6 +109,10 @@ castle_moat_on_marsh: Autoriser les douves sur marais
 castle_moat_on_marsh_tooltip: Placez des douves sur un marais. Combler les douves restaure le marais dessous.
 castle_moat_removal_keeps_ground: Conserver le sol en retirant les douves
 castle_moat_removal_keeps_ground_tooltip: Retirer des douves rétablit le terrain d’origine en dessous.
+castle_moat_any_height: "Douve permanente à toute hauteur"
+castle_moat_any_height_tooltip: "Nécessite « Choisir le type de douves ». La douve permanente se place aussi sur un terrain surélevé ; le sol descend de 8 (au moins jusqu'à 0) au lieu de 0."
+castle_moat_dug_keep_ground: "Douve creusée qui garde le sol"
+castle_moat_dug_keep_ground_tooltip: "Nécessite « Choisir le type de douves ». Un bouton « Dug (keep ground) » au-dessus de Dug creuse la douve sans effacer les textures du sol en dessous."
 herds_group: Troupeaux
 herds_group_descr: Gérer les troupeaux et les oiseaux en mode Paysage.
 herds_panel: Taille et comportement des troupeaux
@@ -220,6 +228,8 @@ map_settings_show_locked: Afficher les cartes verrouillées dans Charger
 map_settings_show_locked_tooltip: Cochez « Show locked maps » sous la liste des fichiers dans la fenêtre Charger de l’éditeur.
 map_settings_menu: Paramètres de carte étendus
 map_settings_menu_tooltip: Appuyez sur Alt+, dans l’éditeur. Faites glisser le curseur « Map size », puis relâchez pour appliquer la taille. Le bouton « Map Settings » au-dessus de « Vers la carte » est actif par défaut.
+map_settings_extreme_maps: "Cartes Extreme et normales"
+map_settings_extreme_maps_tooltip: "Dans Crusader Extreme, la fenêtre Sauvegarder la carte de l'éditeur reçoit « Sauvegarder (non Extreme) » au-dessus de Sauvegarder (désormais « Sauvegarder (Extreme) ») : la carte est enregistrée pour que Crusader normal puisse la charger. Les unités et objets en trop sont retirés après un avertissement. Dans Crusader normal, charger une carte Extreme demande d'abord puis la convertit au chargement ; le fichier reste inchangé."
 map_settings_size_refresh: Appliquer immédiatement les cartes réduites
 map_settings_size_refresh_tooltip: Applique une taille réduite en cours d’édition et affiche aussitôt les nouveaux bords.
 map_settings_camera_edge: Afficher tout le bord de la carte

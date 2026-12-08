@@ -103,6 +103,8 @@ local function resolveSettingsDrawing()
   return S
 end
 
+C.resolveSettingsDrawing = resolveSettingsDrawing
+
 local function resolveSettings(render)
   local S = {}
   local modal = scan(K.AOB_SETTINGS_MODAL, "the Map settings menu")
