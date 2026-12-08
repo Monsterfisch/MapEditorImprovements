@@ -40,7 +40,7 @@ K.REGULAR = { units = 0x2C8E40, entities = 0xA9EC0, tribes = 0xFA3E8, mapTime = 
 K.EXTREME = { units = 0xB23900, entities = 0x153D80, tribes = 0x1FE410, mapTime = 0x82080, hotkeys = 0xC3500 }
 K.UNIT = { size = 0x490, regular = 2500, extreme = 10000, alive = 0x8C, next = 0x2A2,
   refs = { 0x2D6, 0x33E, 0x344, 0x436 } }  -- unit ids a unit keeps of other units
-K.ENTITY = { size = 0xE8, regular = 3000, extreme = 6000, alive = 0x28, next = 0x1E, tile = 0x4C, byteIds = 25 }
+K.MAP_ENTITY = { size = 0xE8, regular = 3000, extreme = 6000, alive = 0x28, next = 0x1E, tile = 0x4C, byteIds = 25 }
 K.TRIBE = { count = 1250, regular = 0x334, extreme = 0x688, head = 0x38, mask = 400, tail = 0x16C,
   regularTail = 0x1C8, extremeTail = 0x51C }
 K.MAP_TIME = { lists = 0x29F64, players = 9, tail = 0x3FEF4, tailSize = 0x2DC }
@@ -136,7 +136,7 @@ end
 
 -- Units and entities of an Extreme map that a regular one has no room for.
 local function countDropped(S)
-  local U, E = K.UNIT, K.ENTITY
+  local U, E = K.UNIT, K.MAP_ENTITY
   return countAlive(S.units, U.size, U.alive, U.regular, U.extreme),
     countAlive(S.entities, E.size, E.alive, E.regular, E.extreme)
 end
@@ -175,7 +175,7 @@ end
 -- The entity lists of the tiles built again from the tiles the kept entities stand on (as
 -- Ghost Objects Fix does).
 local function relinkEntities(T, D)
-  local E = K.ENTITY
+  local E = K.MAP_ENTITY
   T.zero(D.entityWords, K.TILES * 2)
   T.zero(D.entityBytes, K.TILES)
   for i = E.regular - 1, 1, -1 do
@@ -200,7 +200,7 @@ end
 -- D.unitHeads, D.entityWords and D.entityBytes hold the map's tile lists; they are only
 -- changed when units or entities are dropped. Returns the dropped counts.
 local function convert(T, S, D)
-  local U, E, R, M, H = K.UNIT, K.ENTITY, K.TRIBE, K.MAP_TIME, K.HOTKEYS
+  local U, E, R, M, H = K.UNIT, K.MAP_ENTITY, K.TRIBE, K.MAP_TIME, K.HOTKEYS
   local units, entities = countDropped(S)
   T.copy(D.units, S.units, K.REGULAR.units)
   T.copy(D.entities, S.entities, K.REGULAR.entities)
