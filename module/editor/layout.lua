@@ -933,6 +933,13 @@ K.MAPPER_IN_GAMES = { size = 10, firstRuin = 248, lastRuin = 260, firstUnit = 27
   firstArabian = 350, lastArabian = 357 }
 -- The toolbar's click: `mov [chosen build item],esi / mov [..],edi / call / cmp esi,0xBE`.
 K.AOB_CHOSEN_ITEM = "89 35 ? ? ? ? 89 3D ? ? ? ? E8 ? ? ? ? 81 FE BE 00 00 00"
+-- Player 1's shield record (type 0x2000003, x 719, y 462, no size or action, param -10).
+K.AOB_SHIELD_RECORD = "03 00 00 02 CF 02 00 00 CE 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F6 FF FF FF"
+-- A build category button's click: `push 0 / push 14 / mov ecx,this / mov [category],esi / call
+-- setMenuView`.
+K.AOB_OPEN_CATEGORY = "6A 00 6A 0E B9 ? ? ? ? 89 35 ? ? ? ? E8"
+K.OPEN_CATEGORY = { this = 5, category = 11, call = 15 }
+K.BUILD_VIEW, K.KEEP_FIRST_TAB, K.FIRST_CATEGORY = 14, 0x30, 10
 K.AOB_SHIELD_DRAW = "3B CB 0F 85 ? ? ? ? 83 FE 9C 7E ? B8 F7 FF FF FF 2B C6"
 K.SHIELD_DRAW = { size = 8 }
 K.AOB_SHIELD_CLICK = "39 1D ? ? ? ? 0F 85 ? ? ? ? 83 FE 9C 7E ? 89 3D"

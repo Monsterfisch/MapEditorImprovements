@@ -220,6 +220,20 @@ function C.playerSelect(M)
     end
   end
   if next(shields) == nil then error(layout.MODULE_NAME .. ": the player shields could not be found") end
+  -- The scribe's book view has its own copy of the shields (a menu table of the game's own, used
+  -- as it is): its eight records follow each other, players 1 .. 8.
+  local size = item(B.table, 1) - item(B.table, 0)
+  local tableEnd = item(B.table, B.count + 1)
+  for _, at in ipairs(memory.scanAll(K.AOB_SHIELD_RECORD, 4)) do
+    if at < B.table or at >= tableEnd then
+      for k = 0, K.PLAYERS - 1 do
+        local record = at + k * size
+        if signed(rd32(record + ITEM_PARAM)) ~= K.SHIELD_ZERO.firstParam - k then break end
+        local x, y = record + ITEM_X, record + ITEM_Y
+        placed[#placed + 1] = { x = x, y = y, editorX = rd32(x), editorY = rd32(y), player = k + 1 }
+      end
+    end
+  end
   local renderGM = core.exposeCode(G.renderGM, 5, 1)
   local blit = core.exposeCode(G.blit or core.allocateAssembly(templates.blit, {
     PENCIL = G.pencil, SETUP_SURFACE = G.setupSurface, SETUP_PENCIL = G.setupPencil,
@@ -249,7 +263,24 @@ function C.playerSelect(M)
   -- What the game makes of the clicks, logged when it changes: the player played, the menu shown
   -- and its tab, and the item chosen to place (ucp3.log, to see where a click gets stuck).
   local chosenItem = rd32(scan(K.AOB_CHOSEN_ITEM, "the chosen build item") + 2)
-  local last = ""
+  local last, lastPlayer = "", nil
+  -- 56: a player without keep and granary (player 0 too) leaves the build menu on its "place your
+  -- keep" tab, where every category is grey; switching to a player who has both opens the first
+  -- category the way its button does (`mov [category],esi / call setMenuView(this, 14, 0)`).
+  local view = scan(K.AOB_OPEN_CATEGORY, "the build category buttons")
+  local V = K.OPEN_CATEGORY
+  local menuThis, category = rd32(view + V.this), rd32(view + V.category)
+  local setMenuView = core.exposeCode(view + V.call + 5 + signed(rd32(view + V.call + 1)), 3, 1)
+  local function leaveKeepTab()
+    local now = rd32(player)
+    if now == lastPlayer then return end
+    lastPlayer = now
+    if now ~= 0 and rd32(G.activeTab - K.MENU_VIEW_BEFORE_TAB) == K.BUILD_VIEW
+        and rd32(G.activeTab) == K.KEEP_FIRST_TAB then
+      wr32(category, K.FIRST_CATEGORY)
+      setMenuView(menuThis, K.BUILD_VIEW, 0)
+    end
+  end
   local function report()
     local now = string.format("player %d, menu %d, tab %d, chosen item %d", rd32(player),
       rd32(G.activeTab - K.MENU_VIEW_BEFORE_TAB), rd32(G.activeTab), signed(rd32(chosenItem)))
@@ -262,6 +293,13 @@ function C.playerSelect(M)
   wr32(tick + ITEM_ACTION, C.luaPad(function()
     local on = shown()
     placeShields(on)
+    if on and leaveKeepTab ~= nil then
+      local ok, problem = pcall(leaveKeepTab)
+      if not ok then
+        leaveKeepTab = nil
+        log(WARNING, layout.MODULE_NAME .. ": leaving the keep tab stopped: " .. tostring(problem))
+      end
+    end
     if on and report ~= nil then
       local ok, problem = pcall(report)
       if not ok then
