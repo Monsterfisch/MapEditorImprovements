@@ -207,33 +207,16 @@ function C.playerSelect(M)
   local flag = data.playerSelect
   local modes = C.resolveModes()
   local player = rd32(scan(K.AOB_PLAYER_CHOICE, "the player shields") + K.PLAYER_CHOICE.current)
-  local shields, placed = {}, {}
+  local shields = {}
   for i = 0, B.count - 1 do
     local param = signed(rd32(item(B.table, i, ITEM_PARAM)))
     if (rd32(item(B.table, i, ITEM_TYPE)) & TYPE_GROUP_MEMBER_MASK) == TYPE_GROUP_MEMBER
         and param <= K.SHIELD_ZERO.firstParam and param > K.LAST_SHIELD_PARAM then
       local p = K.SHIELD_ZERO.firstParam + 1 - param
       shields[p] = rd32(item(B.table, i, ITEM_IMAGE)) & IMAGE_INDEX_MASK
-      local at = M.live(i)                  -- the copy the game reads (B.table is the original)
-      local x, y = at + ITEM_X, at + ITEM_Y
-      placed[#placed + 1] = { x = x, y = y, editorX = rd32(x), editorY = rd32(y), player = p }
     end
   end
   if next(shields) == nil then error(layout.MODULE_NAME .. ": the player shields could not be found") end
-  -- The scribe's book view has its own copy of the shields (a menu table of the game's own, used
-  -- as it is): its eight records follow each other, players 1 .. 8.
-  local size = item(B.table, 1) - item(B.table, 0)
-  local tableEnd = item(B.table, B.count + 1)
-  for _, at in ipairs(memory.scanAll(K.AOB_SHIELD_RECORD, 4)) do
-    if at < B.table or at >= tableEnd then
-      for k = 0, K.PLAYERS - 1 do
-        local record = at + k * size
-        if signed(rd32(record + ITEM_PARAM)) ~= K.SHIELD_ZERO.firstParam - k then break end
-        local x, y = record + ITEM_X, record + ITEM_Y
-        placed[#placed + 1] = { x = x, y = y, editorX = rd32(x), editorY = rd32(y), player = k + 1 }
-      end
-    end
-  end
   local renderGM = core.exposeCode(G.renderGM, 5, 1)
   local blit = core.exposeCode(G.blit or core.allocateAssembly(templates.blit, {
     PENCIL = G.pencil, SETUP_SURFACE = G.setupSurface, SETUP_PENCIL = G.setupPencil,
@@ -248,17 +231,53 @@ function C.playerSelect(M)
     return rd32(modes.editor) ~= K.MAP_EDITOR and C.singlePlayer()
   end
   -- In games the shields sit in a 4 x 2 grid above the minimap (players 1-4, then 5-8); the map
-  -- editor keeps its own two columns beside it.
+  -- editor keeps its own two columns beside it. Two menus carry the shields, the build menu and
+  -- the one shown with the scribe's book; each is read through the table its menu object uses
+  -- now (constructor: [menu] = table), as other modules may give a menu a copy with more items.
+  local menus = { B.menu }
+  local found, bookTable, bookMenu = pcall(function()
+    return memory.menuTable(memory.menuInitializer(K.BOOK_MENU.initializer), K.BOOK_MENU.shield,
+      K.AOB_SHIELD_RECORD, "the scribe's book menu")
+  end)
+  if found then
+    menus[2] = bookMenu
+  else
+    log(WARNING, layout.MODULE_NAME .. ": the shields of the scribe's book stay in place: " .. tostring(bookTable))
+  end
   local S = K.GAME_SHIELDS
-  local inGame
+  local homes = {}                          -- record address -> its own x, y
+  local inGame, tables
   local function placeShields(game)
-    if game == inGame then return end
-    inGame = game
-    for _, shield in ipairs(placed) do
-      local column, row = (shield.player - 1) % S.columns, (shield.player - 1) // S.columns
-      wr32(shield.x, game and S.x + column * S.stepX or shield.editorX)
-      wr32(shield.y, game and S.y + row * S.stepY or shield.editorY)
+    local now = ""
+    for _, menu in ipairs(menus) do now = now .. rd32(menu) .. "/" end
+    if game == inGame and now == tables then return end
+    inGame, tables = game, now
+    local moved = 0
+    for _, menu in ipairs(menus) do
+      local list = rd32(menu)
+      for i = 0, K.BUILD_MOST_ITEMS do
+        if list == 0 then break end
+        local record = item(list, i)
+        local kind = rd32(record + ITEM_TYPE)
+        if kind == layout.TYPE_END then break end
+        local param = signed(rd32(record + ITEM_PARAM))
+        if (kind & TYPE_GROUP_MEMBER_MASK) == TYPE_GROUP_MEMBER and param <= K.SHIELD_ZERO.firstParam
+            and param > K.SHIELD_ZERO.firstParam - K.PLAYERS then
+          local home = homes[record]
+          if home == nil then
+            home = { x = rd32(record + ITEM_X), y = rd32(record + ITEM_Y) }
+            homes[record] = home
+          end
+          local p = K.SHIELD_ZERO.firstParam + 1 - param
+          local column, row = (p - 1) % S.columns, (p - 1) // S.columns
+          wr32(record + ITEM_X, game and S.x + column * S.stepX or home.x)
+          wr32(record + ITEM_Y, game and S.y + row * S.stepY or home.y)
+          moved = moved + 1
+        end
+      end
     end
+    log(INFO, string.format("%s: %d player shields %s (menu tables %s)", layout.MODULE_NAME, moved,
+      game and "moved above the minimap" or "back beside it", now))
   end
   -- What the game makes of the clicks, logged when it changes: the player played, the menu shown
   -- and its tab, and the item chosen to place (ucp3.log, to see where a click gets stuck).
