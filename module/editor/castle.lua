@@ -967,8 +967,6 @@ function C.enable(self, O)
     O.moatAnyHeight, O.moatDugKeep)
   try(O.moatOnMarsh, C.patchMoatMarsh, "Placing moats on marsh is off.")
   try(O.variantPanels, C.patchVariantLocks, "Locking the chosen building variant is off.", G)
-  try(data ~= nil and data.playerSelectReady, C.patchPlayerSelect, "Select Player in games is off.",
-    data and data.playerSelect)
 end
 
 return true
