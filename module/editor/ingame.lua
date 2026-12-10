@@ -238,10 +238,12 @@ function C.playerSelect(M)
   local flags = rd32(choice + K.PLAYER_CHOICE.flags)
   local S = K.GAME_SHIELDS
   local copies, drawnOnce = {}, {}
-  for p = 1, K.PLAYERS do
+  local zero = buttonPictures("shield0")     -- player 0 (spectating): the white shield, top row's right end
+  for p = 0, K.PLAYERS do
     local copy = added["playerShield" .. p]
     copies[p] = copy
     local column, row = (p - 1) % S.columns, (p - 1) // S.columns
+    if p == 0 then column, row = S.columns, 0 end
     local x, y = S.x + column * S.stepX, S.y + row * S.stepY
     wr32(copy + ITEM_TYPE, TYPE_CLICKABLE)
     wr32(copy + ITEM_X, x)
@@ -253,18 +255,21 @@ function C.playerSelect(M)
     wr16(copy + ITEM_HIDDEN, 1)
     wr32(copy + ITEM_ACTION, C.luaPad(function()
       core.writeByte(flag, 1)
-      for q = 0, K.PLAYERS do wr32(flags + q * 4, -1) end
+      for q = 0, K.PLAYERS do wr32(flags + q * 4, p == 0 and 0 or -1) end   -- as the editor's own
       wr32(flags + p * 4, 1)
       wr32(player, p)
     end, "a player shield"))
     wr32(copy + ITEM_RENDER_TYPE, RENDER_SIMPLE)
     wr32(copy + ITEM_RENDER, C.luaPad(function()
-      local index = shields[p]
-      if index == nil then return end
-      local entry = G.buttonImages + index * IMAGE_SIZE
-      local gm = rd32(entry)
-      local picture = rd32(entry + 4) + (rd32(player) == p and P.chosen or 0)
-      if spriteBox(gm, picture) == nil then return end
+      local gm, picture
+      if p ~= 0 then
+        local index = shields[p]
+        if index == nil then return end
+        local entry = G.buttonImages + index * IMAGE_SIZE
+        gm = rd32(entry)
+        picture = rd32(entry + 4) + (rd32(player) == p and P.chosen or 0)
+        if spriteBox(gm, picture) == nil then return end
+      end
       -- Above the panel's top edge, so drawn on the map surface (the panel's own one ends at its
       -- edge), like the unit display crests.
       local l = rd32(B.menu + MENU_X) + rd32(G.cameraX) + x
@@ -278,7 +283,11 @@ function C.playerSelect(M)
       local textures = G.textures
       local mode = rd32(textures + layout.TEXTURES_MODE)
       wr32(textures + layout.TEXTURES_MODE, layout.MAP_LAYER)
-      renderGM(textures, gm, picture, l, t)
+      if p == 0 then
+        blit(rd32(player) == 0 and zero.chosen or zero.normal, l, t)
+      else
+        renderGM(textures, gm, picture, l, t)
+      end
       wr32(textures + layout.TEXTURES_MODE, mode)
       wr32(G.pencil + layout.PENCIL_TARGET, target)
     end, "a player shield"))
@@ -299,10 +308,10 @@ function C.playerSelect(M)
     end
     if on and not shownOnce then
       shownOnce = true
-      log(INFO, string.format("%s: %d player shields opened above the minimap", layout.MODULE_NAME, #copies))
+      log(INFO, string.format("%s: %d player shields opened above the minimap", layout.MODULE_NAME, #copies + 1))
     end
     local show = on and 0 or 1
-    for p = 1, K.PLAYERS do wr16(copies[p] + ITEM_HIDDEN, show) end
+    for p = 0, K.PLAYERS do wr16(copies[p] + ITEM_HIDDEN, show) end
   end
   -- What the game makes of the clicks, logged when it changes: the player played, the menu shown
   -- and its tab, and the item chosen to place (ucp3.log, to see where a click gets stuck).

@@ -72,7 +72,7 @@ function C.build(G, B, O, barrierGM)
   if O.playerSelect then                   -- 56: after the main buttons, drawn over the advisor
     insert(B.firstBlock, "playerTick")
     insert(B.firstBlock, "playerToggle")
-    for p = 1, K.PLAYERS do insert(B.firstBlock, "playerShield" .. p) end
+    for p = 0, K.PLAYERS do insert(B.firstBlock, "playerShield" .. p) end
   end
   local shieldGroup, shieldEnd
   if O.playerZero then
@@ -451,7 +451,7 @@ function C.build(G, B, O, barrierGM)
     else
       for i = #guarded, counts + 1, -1 do guarded[i] = nil end
       local kinds = { "playerTick", "playerToggle" }
-      for p = 1, K.PLAYERS do kinds[#kinds + 1] = "playerShield" .. p end
+      for p = 0, K.PLAYERS do kinds[#kinds + 1] = "playerShield" .. p end
       for _, kind in ipairs(kinds) do
         wr32(added[kind] + ITEM_TYPE, TYPE_CLICKABLE)
         wr32(added[kind] + ITEM_WIDTH, 0)
