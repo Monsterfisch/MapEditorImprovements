@@ -237,7 +237,7 @@ function C.playerSelect(M)
   local choice = scan(K.AOB_PLAYER_CHOICE, "the player shields")
   local flags = rd32(choice + K.PLAYER_CHOICE.flags)
   local S = K.GAME_SHIELDS
-  local copies = {}
+  local copies, drawnOnce = {}, {}
   for p = 1, K.PLAYERS do
     local copy = added["playerShield" .. p]
     copies[p] = copy
@@ -252,6 +252,7 @@ function C.playerSelect(M)
     wr16(copy + ITEM_CONTROL, -1)
     wr16(copy + ITEM_HIDDEN, 1)
     wr32(copy + ITEM_ACTION, C.luaPad(function()
+      core.writeByte(flag, 1)
       for q = 0, K.PLAYERS do wr32(flags + q * 4, -1) end
       wr32(flags + p * 4, 1)
       wr32(player, p)
@@ -264,15 +265,25 @@ function C.playerSelect(M)
       local gm = rd32(entry)
       local picture = rd32(entry + 4) + (rd32(player) == p and P.chosen or 0)
       if spriteBox(gm, picture) == nil then return end
+      local l, t = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + x, rd32(B.menu + MENU_Y) + y
+      if not drawnOnce[p] then
+        drawnOnce[p] = true
+        log(INFO, string.format("%s: player %d shield drawn at %d, %d", layout.MODULE_NAME, p, l, t))
+      end
       wr32(G.drawMode, 0)
-      renderGM(G.textures, gm, picture, rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + x,
-        rd32(B.menu + MENU_Y) + y)
+      renderGM(G.textures, gm, picture, l, t)
     end, "a player shield"))
     M.guarded[#M.guarded + 1] = copy
     M.guarded[#M.guarded + 1] = 0
   end
+  local shownOnce = false
   local function placeShields(on)
-    local show = on and rd8(flag) ~= 0 and 0 or 1
+    if on and not shownOnce then
+      shownOnce = true
+      log(INFO, string.format("%s: %d player shields shown above the minimap (items %s)", layout.MODULE_NAME,
+        #copies, string.format("0x%X", copies[1])))
+    end
+    local show = on and 0 or 1
     for p = 1, K.PLAYERS do wr16(copies[p] + ITEM_HIDDEN, show) end
   end
   -- What the game makes of the clicks, logged when it changes: the player played, the menu shown
