@@ -920,6 +920,17 @@ K.TICK_PAUSE = { size = 9 }
 K.AOB_EDITOR_TABS = "83 FE 1B 75 0E 83 F9 06 74 6D 3B CB 74 05 83 F9 06 75 37"
 K.EDITOR_TABS = { gate = 10, size = 9 }
 K.OTHER_EDITOR = 6                       -- GameMode2 that shows the editor tabs too
+-- The main buttons' renderer, greyed branch (no keep and granary yet): `lea eax,[esi-0xA] / cmp
+-- eax,0x1E / mov [clickable],ebx / mov [shaded],ebp / mov [alpha mode],ebp / mov edi,ebx / ja`;
+-- the renderGM call below reads the item's y (`mov ecx,[y]`) and x (`mov edx,[x]`), then stores
+-- edi (`mov [last picture],edi`, DONE) and returns.
+K.AOB_TAB_GREYED = "8D 46 F6 83 F8 1E 89 1D ? ? ? ? 89 2D ? ? ? ? 89 2D ? ? ? ? 8B FB 77"
+K.TAB_GREYED = { size = 6, clickable = 8, shaded = 14, alpha = 20, itemY = 0x54, itemX = 0x5F, done = 0x81 }
+K.TAB_EUROPEAN, K.TAB_ARABIAN = 26, 29
+-- isMapperAvailable(id): `mov edx,[esp+4] / cmp edx,0xB2 / je / cmp edx,0xB3 / jne / mov eax,[GameMode2]`.
+K.AOB_MAPPER_AVAILABLE = "8B 54 24 04 81 FA B2 00 00 00 74 08 81 FA B3 00 00 00 75 0F A1"
+K.MAPPER_IN_GAMES = { size = 10, firstRuin = 248, lastRuin = 260, firstUnit = 270, lastUnit = 286,
+  firstArabian = 350, lastArabian = 357 }
 K.AOB_SHIELD_DRAW = "3B CB 0F 85 ? ? ? ? 83 FE 9C 7E ? B8 F7 FF FF FF 2B C6"
 K.SHIELD_DRAW = { size = 8 }
 K.AOB_SHIELD_CLICK = "39 1D ? ? ? ? 0F 85 ? ? ? ? 83 FE 9C 7E ? 89 3D"
@@ -931,7 +942,9 @@ K.SKIRMISH_KIND = 0x63
 -- The Select Player toggle: on the advisor's hood, right of and above the minimap's top right
 -- corner (minimap 571, 465, 126 x 126); chosen: the shield picture the game shows for the
 -- chosen player (+8).
-K.PLAYER_TOGGLE = { x = 700, y = 430, width = 32, height = 32, chosen = 8 }
+K.PLAYER_TOGGLE = { x = 719, y = 462, width = 32, height = 32, chosen = 8 }   -- where shield 1 sits in the editor
+-- The player shields (32 x 33) in games: 4 x 2 above the minimap, between the lord's name and it.
+K.GAME_SHIELDS = { x = 546, y = 376, stepX = 44, stepY = 33, columns = 4 }
 -- 53: Enable tile and Disable tile, tools of the module's own (ids no game click handler knows,
 -- like the pipette's). A disabled tile has the border flag 0x10 and its on/off byte 0: the map
 -- load turns every tile with 0x10 or 0x20 off (the viewport's border tweak), so it stays off.

@@ -2695,6 +2695,66 @@ gate_go:
 pop eax
 jmp GO
 ]]
+-- 55: the unit and ruin tabs while the player has no keep and granary yet (the game draws a hand
+-- there, its "no grey picture" fallback): a grey copy of the tab's own picture instead. Replaces
+-- `lea eax,[esi-0xA] / cmp eax,0x1E` at the greyed branch of the main buttons' renderer.
+templates.tabGrey = [[
+mov eax,EUROPEAN
+cmp esi,TAB_EUROPEAN
+je tab_grey
+mov eax,RUINS
+cmp esi,TAB_RUINS
+je tab_grey
+mov eax,ARABIAN
+cmp esi,TAB_ARABIAN
+je tab_grey
+lea eax,[esi-0xA]
+cmp eax,0x1E
+jmp BACK
+tab_grey:
+mov [CLICKABLE],ebx
+mov [SHADED],ebp
+mov [ALPHA_MODE],ebp
+push dword [PENCIL+PENCIL_TARGET]
+mov dword [PENCIL+PENCIL_TARGET],0
+push dword [ITEM_Y]
+push dword [ITEM_X]
+push eax
+call BLIT
+add esp,12
+pop dword [PENCIL+PENCIL_TARGET]
+mov edi,ebx
+jmp DONE
+]]
+-- 55: isMapperAvailable in single player games: the editor's units (FIRST_UNIT .. LAST_UNIT,
+-- FIRST_ARABIAN .. +ARABIAN_SPAN) and ruins (FIRST_RUIN ..) are always available; the map's own
+-- table only lists buildings. Replaces `mov edx,[esp+4] / cmp edx,0xB2` (10 bytes).
+templates.mapperInGames = [[
+mov edx,[esp+4]
+cmp dword [EDITOR],MAP_EDITOR
+je mapper_own
+mov eax,[GAME_MODE]
+test eax,eax
+je mapper_check
+cmp eax,SKIRMISH
+jne mapper_own
+mapper_check:
+lea eax,[edx-FIRST_RUIN]
+cmp eax,RUIN_SPAN
+jbe mapper_yes
+lea eax,[edx-FIRST_UNIT]
+cmp eax,UNIT_SPAN
+jbe mapper_yes
+lea eax,[edx-FIRST_ARABIAN]
+cmp eax,ARABIAN_SPAN
+jbe mapper_yes
+mapper_own:
+cmp edx,0xB2
+jmp BACK
+mapper_yes:
+mov eax,1
+ret 4
+]]
 -- The same for the player shields (param in esi): in games only params above LAST_SHIELD.
 templates.shieldGate = [[
 push eax

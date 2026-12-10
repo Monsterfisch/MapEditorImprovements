@@ -34,7 +34,9 @@ local wr32 = memory.wr32
 local wr16 = memory.wr16
 local makeSpriteBoxes = require("editor.sprites").makeSpriteBoxes
 local patchJump = require("editor.menu_install").patchJump
-local buttonPictures = require("editor.images").buttonPictures
+local images = require("editor.images")
+local buttonPictures = images.buttonPictures
+local native = require("editor.native")
 
 ---------------------------------------------------------------------------------------
 -- 52, 55, 56, 57: editor tools in single player games
@@ -110,6 +112,64 @@ function C.patchEditorTabs(self)
   local site = scan(K.AOB_EDITOR_TABS, "the editor tab buttons") + K.EDITOR_TABS.gate
   local after = site + K.EDITOR_TABS.size
   gate(self, site, K.EDITOR_TABS.size, after, after + (rd8(after - 1) & 0xFF), alwaysOn(), K.OTHER_EDITOR)
+  local ok, problem = pcall(C.patchTabPictures, self)
+  if not ok then
+    log(WARNING, "The grey unit and ruin tabs are off (the game's hand shows instead): " .. tostring(problem))
+  end
+  C.patchMapperInGames(self)
+end
+
+local function expect(at, bytes, what)
+  for i, b in ipairs(bytes) do
+    if rd8(at + i - 1) & 0xFF ~= b then error(layout.MODULE_NAME .. ": " .. what .. " is not the code this module knows") end
+  end
+end
+
+-- 55: while the player has no keep and granary, the main buttons' renderer draws picture 1 of the
+-- button's gm (a hand) for buttons without a grey picture of their own; the unit and ruin tabs get
+-- grey copies of their pictures (images/tab_*_grey.png) instead.
+function C.patchTabPictures(self)
+  local site = scan(K.AOB_TAB_GREYED, "the greyed main buttons")
+  local T = K.TAB_GREYED
+  expect(site + T.itemY - 2, { 0x8B, 0x0D }, "the greyed main buttons")
+  expect(site + T.itemX - 2, { 0x8B, 0x15 }, "the greyed main buttons")
+  expect(site + T.done, { 0x89, 0x3D }, "the greyed main buttons")
+  local G = self.landscape
+  if G == nil then
+    G = {}
+    native.resolveMenu(G)
+    native.resolveDrawing(G)
+  end
+  local blit = G.blit or core.allocateAssembly(templates.blit, {
+    PENCIL = G.pencil, SETUP_SURFACE = G.setupSurface, SETUP_PENCIL = G.setupPencil,
+    SCRATCH = core.allocate(32, true), PIXEL_FORMAT = G.pixelFormat,
+  })
+  local function grey(name)
+    local picture = images.loadPicture(name)
+    return images.storePicture(picture, picture.width, picture.height)
+  end
+  patchJump(self, site, T.size, C.assemble("tabGrey", {
+    EUROPEAN = grey("tab_european_grey"), RUINS = grey("tab_ruins_grey"), ARABIAN = grey("tab_arabian_grey"),
+    TAB_EUROPEAN = K.TAB_EUROPEAN, TAB_RUINS = K.TAB_RUINS, TAB_ARABIAN = K.TAB_ARABIAN,
+    CLICKABLE = rd32(site + T.clickable), SHADED = rd32(site + T.shaded), ALPHA_MODE = rd32(site + T.alpha),
+    PENCIL = G.pencil, PENCIL_TARGET = layout.PENCIL_TARGET, ITEM_X = rd32(site + T.itemX),
+    ITEM_Y = rd32(site + T.itemY), BLIT = blit, BACK = site + T.size, DONE = site + T.done,
+  }))
+end
+
+-- 55: the build menu offers a unit or ruin only when isMapperAvailable says so; in games that
+-- reads the map's own table, which has no units or ruins.
+function C.patchMapperInGames(self)
+  local site = scan(K.AOB_MAPPER_AVAILABLE, "the build menu's availability test")
+  local M = C.resolveModes()
+  local R = K.MAPPER_IN_GAMES
+  patchJump(self, site, R.size, C.assemble("mapperInGames", {
+    EDITOR = M.editor, MAP_EDITOR = K.MAP_EDITOR, GAME_MODE = M.game, SKIRMISH = K.SKIRMISH_KIND,
+    FIRST_RUIN = R.firstRuin, RUIN_SPAN = R.lastRuin - R.firstRuin,
+    FIRST_UNIT = R.firstUnit, UNIT_SPAN = R.lastUnit - R.firstUnit,
+    FIRST_ARABIAN = R.firstArabian, ARABIAN_SPAN = R.lastArabian - R.firstArabian,
+    BACK = site + R.size,
+  }))
 end
 
 -- 56: the player shields beside the minimap, drawn and clicked in games too while the Select
@@ -147,12 +207,15 @@ function C.playerSelect(M)
   local flag = data.playerSelect
   local modes = C.resolveModes()
   local player = rd32(scan(K.AOB_PLAYER_CHOICE, "the player shields") + K.PLAYER_CHOICE.current)
-  local shields = {}
+  local shields, placed = {}, {}
   for i = 0, B.count - 1 do
     local param = signed(rd32(item(B.table, i, ITEM_PARAM)))
     if (rd32(item(B.table, i, ITEM_TYPE)) & TYPE_GROUP_MEMBER_MASK) == TYPE_GROUP_MEMBER
         and param <= K.SHIELD_ZERO.firstParam and param > K.LAST_SHIELD_PARAM then
-      shields[K.SHIELD_ZERO.firstParam + 1 - param] = rd32(item(B.table, i, ITEM_IMAGE)) & IMAGE_INDEX_MASK
+      local p = K.SHIELD_ZERO.firstParam + 1 - param
+      shields[p] = rd32(item(B.table, i, ITEM_IMAGE)) & IMAGE_INDEX_MASK
+      local x, y = item(B.table, i, ITEM_X), item(B.table, i, ITEM_Y)
+      placed[#placed + 1] = { x = x, y = y, editorX = rd32(x), editorY = rd32(y), player = p }
     end
   end
   if next(shields) == nil then error(layout.MODULE_NAME .. ": the player shields could not be found") end
@@ -169,9 +232,23 @@ function C.playerSelect(M)
   local function shown()
     return rd32(modes.editor) ~= K.MAP_EDITOR and C.singlePlayer()
   end
+  -- In games the shields sit in a 4 x 2 grid above the minimap (players 1-4, then 5-8); the map
+  -- editor keeps its own two columns beside it.
+  local S = K.GAME_SHIELDS
+  local inGame
+  local function placeShields(game)
+    if game == inGame then return end
+    inGame = game
+    for _, shield in ipairs(placed) do
+      local column, row = (shield.player - 1) % S.columns, (shield.player - 1) // S.columns
+      wr32(shield.x, game and S.x + column * S.stepX or shield.editorX)
+      wr32(shield.y, game and S.y + row * S.stepY or shield.editorY)
+    end
+  end
   wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
   wr32(tick + ITEM_ACTION, C.luaPad(function()
     local on = shown()
+    placeShields(on)
     wr16(toggle + ITEM_HIDDEN, on and 0 or 1)
     if not on and rd32(modes.editor) ~= K.MAP_EDITOR then core.writeByte(flag, 0) end
   end, "the Select Player toggle"))
