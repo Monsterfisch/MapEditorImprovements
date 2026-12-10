@@ -246,38 +246,54 @@ function C.playerSelect(M)
   end
   local S = K.GAME_SHIELDS
   local homes = {}                          -- record address -> its own x, y
-  local inGame, tables
+  local found = {}                          -- table address -> its shield records
+  local wasInGame
+  local resets = 0
+  -- Every frame: a menu table another module builds again from the game's own puts the shields
+  -- back, so they are checked (one compare each) and moved again.
   local function placeShields(game)
-    local now = ""
-    for _, menu in ipairs(menus) do now = now .. rd32(menu) .. "/" end
-    if game == inGame and now == tables then return end
-    inGame, tables = game, now
-    local moved = 0
+    local moved, tables = 0, {}
     for _, menu in ipairs(menus) do
       local list = rd32(menu)
-      for i = 0, K.BUILD_MOST_ITEMS do
-        if list == 0 then break end
-        local record = item(list, i)
-        local kind = rd32(record + ITEM_TYPE)
-        if kind == layout.TYPE_END then break end
-        local param = signed(rd32(record + ITEM_PARAM))
-        if (kind & TYPE_GROUP_MEMBER_MASK) == TYPE_GROUP_MEMBER and param <= K.SHIELD_ZERO.firstParam
-            and param > K.SHIELD_ZERO.firstParam - K.PLAYERS then
-          local home = homes[record]
-          if home == nil then
-            home = { x = rd32(record + ITEM_X), y = rd32(record + ITEM_Y) }
-            homes[record] = home
+      if list ~= 0 then
+        local records = found[list]
+        if records == nil then
+          records = {}
+          for i = 0, K.BUILD_MOST_ITEMS do
+            local record = item(list, i)
+            local kind = rd32(record + ITEM_TYPE)
+            if kind == layout.TYPE_END then break end
+            local param = signed(rd32(record + ITEM_PARAM))
+            if (kind & TYPE_GROUP_MEMBER_MASK) == TYPE_GROUP_MEMBER and param <= K.SHIELD_ZERO.firstParam
+                and param > K.SHIELD_ZERO.firstParam - K.PLAYERS then
+              records[#records + 1] = { at = record, player = K.SHIELD_ZERO.firstParam + 1 - param }
+              if homes[record] == nil then
+                homes[record] = { x = rd32(record + ITEM_X), y = rd32(record + ITEM_Y) }
+              end
+            end
           end
-          local p = K.SHIELD_ZERO.firstParam + 1 - param
-          local column, row = (p - 1) % S.columns, (p - 1) // S.columns
-          wr32(record + ITEM_X, game and S.x + column * S.stepX or home.x)
-          wr32(record + ITEM_Y, game and S.y + row * S.stepY or home.y)
-          moved = moved + 1
+          found[list] = records
+        end
+        tables[#tables + 1] = string.format("0x%X", list)
+        for _, shield in ipairs(records) do
+          local column, row = (shield.player - 1) % S.columns, (shield.player - 1) // S.columns
+          local home = homes[shield.at]
+          local x = game and S.x + column * S.stepX or home.x
+          local y = game and S.y + row * S.stepY or home.y
+          if rd32(shield.at + ITEM_X) ~= x or rd32(shield.at + ITEM_Y) ~= y then
+            wr32(shield.at + ITEM_X, x)
+            wr32(shield.at + ITEM_Y, y)
+            moved = moved + 1
+          end
         end
       end
     end
-    log(INFO, string.format("%s: %d player shields %s (menu tables %s)", layout.MODULE_NAME, moved,
-      game and "moved above the minimap" or "back beside it", now))
+    if moved > 0 and (game ~= wasInGame or resets < 5) then
+      if game == wasInGame then resets = resets + 1 end
+      log(INFO, string.format("%s: %d player shields %s (menu tables %s)", layout.MODULE_NAME, moved,
+        game and "placed above the minimap" or "back beside it", table.concat(tables, ", ")))
+    end
+    wasInGame = game
   end
   -- What the game makes of the clicks, logged when it changes: the player played, the menu shown
   -- and its tab, and the item chosen to place (ucp3.log, to see where a click gets stuck).
