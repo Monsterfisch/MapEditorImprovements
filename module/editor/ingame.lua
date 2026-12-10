@@ -34,6 +34,7 @@ local wr32 = memory.wr32
 local wr16 = memory.wr16
 local makeSpriteBoxes = require("editor.sprites").makeSpriteBoxes
 local patchJump = require("editor.menu_install").patchJump
+local buttonPictures = require("editor.images").buttonPictures
 
 ---------------------------------------------------------------------------------------
 -- 52, 55, 56, 57: editor tools in single player games
@@ -156,6 +157,11 @@ function C.playerSelect(M)
   end
   if next(shields) == nil then error(layout.MODULE_NAME .. ": the player shields could not be found") end
   local renderGM = core.exposeCode(G.renderGM, 5, 1)
+  local blit = core.exposeCode(G.blit or core.allocateAssembly(templates.blit, {
+    PENCIL = G.pencil, SETUP_SURFACE = G.setupSurface, SETUP_PENCIL = G.setupPencil,
+    SCRATCH = core.allocate(32, true), PIXEL_FORMAT = G.pixelFormat,
+  }), 3, 0)
+  local zero = buttonPictures("shield0")     -- player 0 (spectating) has no shield button
   local spriteBox = makeSpriteBoxes(G)
   local P = K.PLAYER_TOGGLE
   local toggle, tick = added.playerToggle, added.playerTick
@@ -182,15 +188,21 @@ function C.playerSelect(M)
   wr32(toggle + ITEM_RENDER_TYPE, RENDER_SIMPLE)
   wr32(toggle + ITEM_RENDER, C.luaPad(function()
     if not shown() then return end
+    local l = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + P.x
+    local t = rd32(B.menu + MENU_Y) + P.y
     local index = shields[rd32(player)]
-    if index == nil then return end
+    if index == nil then
+      local target = rd32(G.pencil + layout.PENCIL_TARGET)
+      wr32(G.pencil + layout.PENCIL_TARGET, K.SCREEN_LAYER)
+      blit(rd8(flag) ~= 0 and zero.chosen or zero.normal, l, t)
+      wr32(G.pencil + layout.PENCIL_TARGET, target)
+      return
+    end
     local entry = G.buttonImages + index * IMAGE_SIZE
     local gm = rd32(entry)
     local picture = rd32(entry + 4) + (rd8(flag) ~= 0 and P.chosen or 0)
     local box = spriteBox(gm, picture)
     if box == nil then return end
-    local l = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + P.x
-    local t = rd32(B.menu + MENU_Y) + P.y
     wr32(G.drawMode, 0)
     renderGM(G.textures, gm, picture, l, t)
   end, "the Select Player toggle"))
