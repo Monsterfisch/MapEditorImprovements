@@ -444,7 +444,8 @@ function C.build(G, B, O, barrierGM)
   if O.playerSelect then
     data.playerSelect = core.allocate(4, true)
     local counts = #guarded
-    local ok, problem = pcall(C.playerSelect, { G = G, B = B, data = data, added = added, guarded = guarded })
+    local ok, problem = pcall(C.playerSelect, { G = G, B = B, data = data, added = added, guarded = guarded,
+      live = function(i) return item(newTable, movedTo[i]) end })
     if ok then
       data.playerSelectReady = true
     else

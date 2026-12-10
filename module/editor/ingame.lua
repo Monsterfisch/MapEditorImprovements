@@ -214,7 +214,8 @@ function C.playerSelect(M)
         and param <= K.SHIELD_ZERO.firstParam and param > K.LAST_SHIELD_PARAM then
       local p = K.SHIELD_ZERO.firstParam + 1 - param
       shields[p] = rd32(item(B.table, i, ITEM_IMAGE)) & IMAGE_INDEX_MASK
-      local x, y = item(B.table, i, ITEM_X), item(B.table, i, ITEM_Y)
+      local at = M.live(i)                  -- the copy the game reads (B.table is the original)
+      local x, y = at + ITEM_X, at + ITEM_Y
       placed[#placed + 1] = { x = x, y = y, editorX = rd32(x), editorY = rd32(y), player = p }
     end
   end
