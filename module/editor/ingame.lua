@@ -25,6 +25,7 @@ local MENU_Y = layout.MENU_Y
 local MENU_SCROLL = layout.MENU_SCROLL
 local K = layout.K
 local C = layout.C
+C.panelRedraw = C.panelRedraw or core.allocate(4, true)   -- 56: not 0: the panel redrawn every frame
 local memory = require("editor.memory")
 local scan = memory.scan
 local item = memory.item
@@ -222,7 +223,6 @@ function C.playerSelect(M)
     PENCIL = G.pencil, SETUP_SURFACE = G.setupSurface, SETUP_PENCIL = G.setupPencil,
     SCRATCH = core.allocate(32, true), PIXEL_FORMAT = G.pixelFormat,
   }), 3, 0)
-  local zero = buttonPictures("shield0")     -- player 0 (spectating) has no shield button
   local spriteBox = makeSpriteBoxes(G)
   local P = K.PLAYER_TOGGLE
   local toggle, tick = added.playerToggle, added.playerTick
@@ -288,6 +288,10 @@ function C.playerSelect(M)
   local shownOnce = false
   local rect = C.takeRect(M.data)          -- clicks on the shields do not reach the map
   local function placeShields(on)
+    on = on and rd8(flag) ~= 0
+    -- in games the panel is only redrawn when something on it changes; while the shields are
+    -- open it is redrawn every frame (the stub of "menu always kept up to date")
+    core.writeByte(C.panelRedraw, on and 1 or 0)
     if on then
       C.markRect(rect, S.x, S.y, (S.columns - 1) * S.stepX + S.width, S.stepY + S.height)
     else
@@ -295,8 +299,7 @@ function C.playerSelect(M)
     end
     if on and not shownOnce then
       shownOnce = true
-      log(INFO, string.format("%s: %d player shields shown above the minimap (items %s)", layout.MODULE_NAME,
-        #copies, string.format("0x%X", copies[1])))
+      log(INFO, string.format("%s: %d player shields opened above the minimap", layout.MODULE_NAME, #copies))
     end
     local show = on and 0 or 1
     for p = 1, K.PLAYERS do wr16(copies[p] + ITEM_HIDDEN, show) end
@@ -353,35 +356,17 @@ function C.playerSelect(M)
   end, "the Select Player toggle"))
 
   wr32(toggle + ITEM_TYPE, TYPE_CLICKABLE)
-  wr32(toggle + ITEM_X, P.x)
-  wr32(toggle + ITEM_Y, P.y)
-  wr32(toggle + ITEM_WIDTH, P.width)
-  wr32(toggle + ITEM_HEIGHT, P.height)
+  local scribe = K.SCRIBE_TOGGLE
+  wr32(toggle + ITEM_X, scribe.x)
+  wr32(toggle + ITEM_Y, scribe.y)
+  wr32(toggle + ITEM_WIDTH, scribe.width)
+  wr32(toggle + ITEM_HEIGHT, scribe.height)
   wr32(toggle + ITEM_ACTION, core.allocateAssembly(templates.flip, { FLAG = flag }))
   wr32(toggle + ITEM_TEXT, 0)
   wr16(toggle + ITEM_CONTROL, -1)
   wr16(toggle + ITEM_HIDDEN, 1)
-  wr32(toggle + ITEM_RENDER_TYPE, RENDER_SIMPLE)
-  wr32(toggle + ITEM_RENDER, C.luaPad(function()
-    if not shown() then return end
-    local l = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + P.x
-    local t = rd32(B.menu + MENU_Y) + P.y
-    local index = shields[rd32(player)]
-    if index == nil then
-      local target = rd32(G.pencil + layout.PENCIL_TARGET)
-      wr32(G.pencil + layout.PENCIL_TARGET, K.SCREEN_LAYER)
-      blit(rd8(flag) ~= 0 and zero.chosen or zero.normal, l, t)
-      wr32(G.pencil + layout.PENCIL_TARGET, target)
-      return
-    end
-    local entry = G.buttonImages + index * IMAGE_SIZE
-    local gm = rd32(entry)
-    local picture = rd32(entry + 4) + (rd8(flag) ~= 0 and P.chosen or 0)
-    local box = spriteBox(gm, picture)
-    if box == nil then return end
-    wr32(G.drawMode, 0)
-    renderGM(G.textures, gm, picture, l, t)
-  end, "the Select Player toggle"))
+  wr32(toggle + ITEM_RENDER_TYPE, layout.RENDER_NONE)   -- the scribe himself is the button
+  wr32(toggle + ITEM_RENDER, 0)
   M.guarded[#M.guarded + 1] = toggle
   M.guarded[#M.guarded + 1] = 0
 end

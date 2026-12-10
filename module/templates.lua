@@ -769,6 +769,8 @@ jmp BACK
 templates.menuRedraw = [[
 cmp dword [COUNTDOWN],0
 jne full
+cmp byte [FORCE],0
+jne full
 cmp dword [GAME_MODE],1
 jne partial
 full:

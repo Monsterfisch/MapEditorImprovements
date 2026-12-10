@@ -956,6 +956,8 @@ K.SKIRMISH_KIND = 0x63
 -- chosen player (+8).
 K.PLAYER_TOGGLE = { x = 719, y = 462, width = 32, height = 32, chosen = 8 }   -- where shield 1 sits in the editor
 -- The player shields (32 x 33) in games: 4 x 2 above the minimap, between the lord's name and it.
+-- In games the scribe (his head and hood, above the book) opens and closes the shields.
+K.SCRIBE_TOGGLE = { x = 716, y = 410, width = 110, height = 95 }
 K.GAME_SHIELDS = { x = 546, y = 376, stepX = 44, stepY = 33, columns = 4, width = 32, height = 33 }
 -- 53: Enable tile and Disable tile, tools of the module's own (ids no game click handler knows,
 -- like the pipette's). A disabled tile has the border flag 0x10 and its on/off byte 0: the map

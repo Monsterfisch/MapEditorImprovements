@@ -141,6 +141,7 @@ local function enableRedraw(self)
   expectBytes(site + 6, { 0x0F, 0x85 }, "the menu redraw test")
   local stub = core.allocateAssembly(templates.menuRedraw, {
     COUNTDOWN = rd32(site + 2),
+    FORCE = C.panelRedraw,
     GAME_MODE = rd32(scan(AOB_GAME_MODE, "the game mode") + GAME_MODE_OPERAND),
     FULL = site + MENU_REDRAW_SIZE + rd32(site + 8),
     PARTIAL = site + MENU_REDRAW_SIZE,
