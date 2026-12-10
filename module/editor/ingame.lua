@@ -265,19 +265,34 @@ function C.playerSelect(M)
       local gm = rd32(entry)
       local picture = rd32(entry + 4) + (rd32(player) == p and P.chosen or 0)
       if spriteBox(gm, picture) == nil then return end
-      local l, t = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + x, rd32(B.menu + MENU_Y) + y
+      -- Above the panel's top edge, so drawn on the map surface (the panel's own one ends at its
+      -- edge), like the unit display crests.
+      local l = rd32(B.menu + MENU_X) + rd32(G.cameraX) + x
+      local t = rd32(B.menu + MENU_Y) + rd32(G.cameraY) + y
       if not drawnOnce[p] then
         drawnOnce[p] = true
         log(INFO, string.format("%s: player %d shield drawn at %d, %d", layout.MODULE_NAME, p, l, t))
       end
-      wr32(G.drawMode, 0)
-      renderGM(G.textures, gm, picture, l, t)
+      local target = rd32(G.pencil + layout.PENCIL_TARGET)
+      wr32(G.pencil + layout.PENCIL_TARGET, layout.MAP_LAYER)
+      local textures = G.textures
+      local mode = rd32(textures + layout.TEXTURES_MODE)
+      wr32(textures + layout.TEXTURES_MODE, layout.MAP_LAYER)
+      renderGM(textures, gm, picture, l, t)
+      wr32(textures + layout.TEXTURES_MODE, mode)
+      wr32(G.pencil + layout.PENCIL_TARGET, target)
     end, "a player shield"))
     M.guarded[#M.guarded + 1] = copy
     M.guarded[#M.guarded + 1] = 0
   end
   local shownOnce = false
+  local rect = C.takeRect(M.data)          -- clicks on the shields do not reach the map
   local function placeShields(on)
+    if on then
+      C.markRect(rect, S.x, S.y, (S.columns - 1) * S.stepX + S.width, S.stepY + S.height)
+    else
+      C.markRect(rect, 0, 0, 0, 0)
+    end
     if on and not shownOnce then
       shownOnce = true
       log(INFO, string.format("%s: %d player shields shown above the minimap (items %s)", layout.MODULE_NAME,
