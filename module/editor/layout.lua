@@ -931,6 +931,8 @@ K.TAB_EUROPEAN, K.TAB_ARABIAN = 26, 29
 K.AOB_MAPPER_AVAILABLE = "8B 54 24 04 81 FA B2 00 00 00 74 08 81 FA B3 00 00 00 75 0F A1"
 K.MAPPER_IN_GAMES = { size = 10, firstRuin = 248, lastRuin = 260, firstUnit = 270, lastUnit = 286,
   firstArabian = 350, lastArabian = 357 }
+-- The toolbar's click: `mov [chosen build item],esi / mov [..],edi / call / cmp esi,0xBE`.
+K.AOB_CHOSEN_ITEM = "89 35 ? ? ? ? 89 3D ? ? ? ? E8 ? ? ? ? 81 FE BE 00 00 00"
 K.AOB_SHIELD_DRAW = "3B CB 0F 85 ? ? ? ? 83 FE 9C 7E ? B8 F7 FF FF FF 2B C6"
 K.SHIELD_DRAW = { size = 8 }
 K.AOB_SHIELD_CLICK = "39 1D ? ? ? ? 0F 85 ? ? ? ? 83 FE 9C 7E ? 89 3D"

@@ -246,10 +246,29 @@ function C.playerSelect(M)
       wr32(shield.y, game and S.y + row * S.stepY or shield.editorY)
     end
   end
+  -- What the game makes of the clicks, logged when it changes: the player played, the menu shown
+  -- and its tab, and the item chosen to place (ucp3.log, to see where a click gets stuck).
+  local chosenItem = rd32(scan(K.AOB_CHOSEN_ITEM, "the chosen build item") + 2)
+  local last = ""
+  local function report()
+    local now = string.format("player %d, menu %d, tab %d, chosen item %d", rd32(player),
+      rd32(G.activeTab - K.MENU_VIEW_BEFORE_TAB), rd32(G.activeTab), signed(rd32(chosenItem)))
+    if now ~= last then
+      last = now
+      log(INFO, layout.MODULE_NAME .. ": in game: " .. now)
+    end
+  end
   wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
   wr32(tick + ITEM_ACTION, C.luaPad(function()
     local on = shown()
     placeShields(on)
+    if on and report ~= nil then
+      local ok, problem = pcall(report)
+      if not ok then
+        report = nil
+        log(WARNING, layout.MODULE_NAME .. ": in-game click log stopped: " .. tostring(problem))
+      end
+    end
     wr16(toggle + ITEM_HIDDEN, on and 0 or 1)
     if not on and rd32(modes.editor) ~= K.MAP_EDITOR then core.writeByte(flag, 0) end
   end, "the Select Player toggle"))
