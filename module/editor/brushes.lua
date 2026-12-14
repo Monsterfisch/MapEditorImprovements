@@ -333,6 +333,7 @@ function C.brushMenu(M)
   end
   local tileForBrush = core.exposeCode(R.tileForBrush, 7, 1)
   local redraw = core.exposeCode(R.redraw, 2, 1)
+  local walk = core.exposeCode(R.walk, 4, 1)
   local mouseSetup, flatSetup = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
   local out = core.allocate(8, true)
   local lastTile = nil
@@ -352,6 +353,7 @@ function C.brushMenu(M)
     end
     wr32(T + R.logicFlag, 1)
     wr32(R.macroFlag, 1)
+    walk(R.pathFinding, K.WALK_RADIUS, x, y)     -- also redraws the ground there
     redraw(R.minimap, 2)
   end
   local function ruinKind(tool)
