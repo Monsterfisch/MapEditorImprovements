@@ -169,7 +169,11 @@ local function shapeList(shape)
     if shape == 2 then return math.max(ax, ay) end
     if shape == 3 then return dx * dx + dy * dy end
     if shape == 4 then return (dx == 0 or dy == 0) and ax + ay or nil end
-    return ax == ay and ax or nil
+    if shape == 5 then return ax == ay and ax or nil end
+    if shape == 6 then return dx == dy and ax or nil end
+    if shape == 7 then return dx == -dy and ax or nil end
+    if shape == 8 then return dy == 0 and ax or nil end
+    return dx == 0 and ay or nil
   end
   local function inside(m, radius)
     if shape == 3 then return m * 4 <= (2 * radius + 1) * (2 * radius + 1) end   -- distance <= radius + 0.5
@@ -271,13 +275,16 @@ function C.brushMenu(M)
     local tool = rd32(G.subtype)
     local S = B.tools[tool] and stateOf(tool) or nil
     local wanted = S ~= nil and (S.shape ~= 1 or S.chance < 100)
-    local key = wanted and string.format("%d/%d/%d", tool, S.shape, S.chance) or nil
+    local shape = S ~= nil and S.shape or 1
+    local line = K.BRUSH_LINES[shape]
+    if line ~= nil then shape = line[K.QUARTER_TURNS[rd32(T + K.TILE_MAP.orientation)] and 2 or 1] end
+    local key = wanted and string.format("%d/%d/%d", tool, shape, S.chance) or nil
     if key == current then return end
     if not wanted then
       if rd32(B.active) ~= 0 then restore() end
       return
     end
-    local list = B.lists[S.shape]
+    local list = B.lists[shape]
     for size = 1, #K.BRUSH_RADII do wr32(R.brushSizes + size * 4, list.counts[size]) end
     wr32(B.list, list.address)
     wr32(B.chance, S.chance)
@@ -409,6 +416,7 @@ function C.brushMenu(M)
   end
   local open = false
   local drag = false
+  local chosenRect = nil     -- the list just closed by a choice: kept off the map until the button is up
   for i, kind in ipairs(O.ruins and K.RUIN_TOOLS or {}) do
     items.ruins[i] = added["ruin" .. i]
     clickable(items.ruins[i], function() wr32(G.subtype, kind.tool) end, "the ruin ground entries")
@@ -421,6 +429,7 @@ function C.brushMenu(M)
         local tool = rd32(G.subtype)
         if B.tools[tool] then stateOf(tool).shape = i end
         open = false
+        chosenRect = chosenRect or {}
       end, "the brush shape list")
     end
   end
@@ -466,6 +475,7 @@ function C.brushMenu(M)
     return math.max(1, math.min(100, value))
   end
   local shapeLabel = "Brush shape:"
+  local lastList = nil
   local shapeWidth = nil
 
   wr32(panel + ITEM_TYPE, TYPE_CLICKABLE)    -- no size, so never under the mouse
@@ -554,7 +564,12 @@ function C.brushMenu(M)
         place(items.options[i], list.x, listTop + (i - 1) * P.optionHeight, list.width, P.optionHeight)
       end
       C.markRect(listRect, list.x, listTop, list.width, options * P.optionHeight)
+      chosenRect = nil
+      lastList = { list.x, listTop, list.width, options * P.optionHeight }
+    elseif chosenRect ~= nil and lastList ~= nil and leftHeld() then
+      C.markRect(listRect, lastList[1], lastList[2], lastList[3], lastList[4])
     else
+      chosenRect = nil
       C.markRect(listRect, 0, 0, 0, 0)
     end
 

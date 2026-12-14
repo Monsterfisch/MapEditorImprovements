@@ -1447,7 +1447,12 @@ K.VK_LEFT_SHIFT, K.VK_RIGHT_SHIFT, K.VK_LEFT_CTRL, K.VK_RIGHT_CTRL = 0xA0, 0xA1,
 K.BRUSH_ENTRY = { size = 7, bytes = { 0x83, 0x7C, 0x24, 0x04, 0x00, 0x74 } }
 K.BRUSH_PREVIEW_SPAN = 0x700        -- renderPreviewMapperWithBrush's brush calls, from the preview site
 K.BRUSH_RADII = { 0, 1, 2, 3, 4, 6, 8 }   -- sizes 1..7 (sizes 1-5: size-1; 6 and 7: one and two further)
-K.BRUSH_SHAPES = { "Diamond", "Square", "Circle", "Plus", "X" }
+K.BRUSH_SHAPES = { "Diamond", "Square", "Circle", "Plus", "X", "Vertical line", "Horizontal line", "Diagonal /",
+  "Diagonal \\" }
+-- The lines are meant as seen on screen: map tile lists 6 (dx = dy), 7 (dx = -dy), 8 (dy = 0) and
+-- 9 (dx = 0), swapped in pairs while the map is turned a quarter (orientation 6 or 2).
+K.BRUSH_LINES = { [6] = { 6, 7 }, [7] = { 7, 6 }, [8] = { 8, 9 }, [9] = { 9, 8 } }
+K.QUARTER_TURNS = { [6] = true, [2] = true }
 K.BRUSH_STATE = { active = 0, list = 4, chance = 8, seed = 12, tool = 16, saved = 20 }   -- saved: 8 dwords
 -- The brush button: `mov eax,[brush] / add eax,1 / cmp eax,7 / mov [brush],eax / jle / mov eax,1 /
 -- mov [brush],eax`, then rocks skip the even sizes, then `sar eax,1 / mov [half],eax /
