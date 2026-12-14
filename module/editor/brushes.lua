@@ -127,6 +127,14 @@ function C.enableDestroy(self, G, key)
   if rd32(rubble[1] + read[1] + 2) ~= param then
     error(MODULE_NAME .. ": command 0x1D reads its refund from elsewhere", 0)
   end
+  local readSite = scanUnique(K.AOB_DESTROY_RUBBLE_READ, "destroyBuilding's rubble flag")
+  local DR = K.DESTROY_RUBBLE_READ
+  local read2 = readSite + DR.site
+  if rd32(readSite + 2) ~= rd32(rubble[1] + 2) then error(MODULE_NAME .. ": destroyBuilding reads another flag", 0) end
+  local lastCall = scanUnique(K.AOB_DELETE_LAST_CALL, "command 0x1D's last destroyBuilding") + K.DELETE_LAST_CALL
+  if lastCall + 5 + rd32(lastCall + 1) ~= readSite + DR.start then
+    error(MODULE_NAME .. ": command 0x1D's last call is not destroyBuilding", 0)
+  end
   local owner = scanUnique(K.AOB_DEMOLISH_OWNER, "the editor's delete test")
   patchJump(self, site, D.size, C.assemble("demolishClick", {
     PARAM = param, REFUND = refund, GAME_MODE = R.gameMode, MAP_EDITOR = K.MAP_EDITOR, KEY_CODE = code,
@@ -138,6 +146,10 @@ function C.enableDestroy(self, G, key)
       BACK = at + K.DEMOLISH_RUBBLE_SIZE,
     }))
   end
+  patchJump(self, read2, DR.size, C.assemble("destroyRubbleRead", {
+    GAME_MODE = R.gameMode, MAP_EDITOR = K.MAP_EDITOR, PARAM = param,
+    LAST_RETURN = lastCall + 5, MARK = readSite + DR.mark, AFTER = readSite + DR.after,
+  }))
   patchJump(self, owner, K.DEMOLISH_OWNER.size, C.assemble("demolishOwner", {
     OWNER = rd32(owner + K.DEMOLISH_OWNER.owner), GAME_MODE = R.gameMode, MAP_EDITOR = K.MAP_EDITOR,
     KEY_CODE = code, KEY_STATE = R.keyState, BACK = owner + K.DEMOLISH_OWNER.size,

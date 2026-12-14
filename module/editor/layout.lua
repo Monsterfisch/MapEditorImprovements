@@ -1422,12 +1422,20 @@ K.RUIN_TOOLS = { { tool = 0x1F7, type = 3, label = "Wooden ruins" }, { tool = 0x
 K.AOB_DEMOLISH_CLICK = "39 3D ? ? ? ? C7 05 ? ? ? ? 32 00 00 00 75 ? A1 ? ? ? ? 3B C7 A3"
 K.DEMOLISH_CLICK = { site = 6, size = 12, param = 8, jne = 16 }
 -- Command 0x1D sets showNoRubbleWhenDestroyingBuilding to 1 before each destroyBuilding (two
--- linked parts, then the building); `mov dword [flag],1` (10 bytes) each.
+-- linked parts, then the building); `mov dword [flag],1` (10 bytes) each. The building's own one
+-- is left alone (AIC Tactics checks those bytes, and destroyBuilding's up to its `cmp dword [flag],0`):
+-- the `mov ebp,1 / jne <no rubble>` after that read marks the rubble anyway when called from
+-- command 0x1D's last call (`mov ecx,[id] / push ecx / mov ecx,buildings / call
+-- destroyBuilding / pop esi / pop ebp / pop ecx / ret`).
 K.AOB_DEMOLISH_RUBBLE = {
   { "51 52 57 B9 ? ? ? ? C7 05 ? ? ? ? 01 00 00 00 E8 ? ? ? ? 57 B9 ? ? ? ? E8 ? ? ? ? 8B 86", 8 },
   { "51 52 57 B9 ? ? ? ? C7 05 ? ? ? ? 01 00 00 00 E8 ? ? ? ? 57 B9 ? ? ? ? E8 ? ? ? ? 66 83 BE", 8 },
-  { "66 83 BE ? ? ? ? 00 C7 05 ? ? ? ? 01 00 00 00 5F 75", 8 },
 }
+K.AOB_DESTROY_RUBBLE_READ = "83 3D ? ? ? ? 00 BD 01 00 00 00 75 07 66 89 AF D8 00 00 00"
+-- site: mov ebp,1 / jne (7 bytes); mark: the rubble mark it skips; after: past it; start: destroyBuilding
+K.DESTROY_RUBBLE_READ = { site = 7, size = 7, mark = 14, after = 21, start = -0x1E }
+K.AOB_DELETE_LAST_CALL = "8B 0D ? ? ? ? 51 B9 ? ? ? ? E8 ? ? ? ? 5E 5D 59 C3"
+K.DELETE_LAST_CALL = 12
 K.DEMOLISH_RUBBLE_SIZE = 10
 K.DEMOLISH_PARAM_READ = { -20, { 0x8B, 0x0D } }   -- `mov ecx,[CommandParam1]` before the first one
 -- The editor's delete test: `movsx eax,word [eax+owner] / cmp eax,ebx / je yes / test ebx,ebx / je`.

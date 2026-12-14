@@ -3520,6 +3520,24 @@ popfd
 jmp BACK
 ]]
 
+-- In place of `mov ebp,1 / jne AFTER` in destroyBuilding, right after `cmp dword [flag],0` (four
+-- registers pushed, so the return address at esp+16): called from command 0x1D's last call with
+-- no refund in the map editor, the building is marked for rubble (MARK) even with the flag set.
+templates.destroyRubbleRead = [[
+mov ebp,1
+je destroy_read_mark
+cmp dword [GAME_MODE],MAP_EDITOR
+jne destroy_read_after
+cmp dword [esp+16],LAST_RETURN
+jne destroy_read_after
+cmp dword [PARAM],0
+jne destroy_read_after
+destroy_read_mark:
+jmp MARK
+destroy_read_after:
+jmp AFTER
+]]
+
 -- In place of `movsx eax,word [eax+OWNER] / cmp eax,ebx` in the editor's delete test: while the
 -- destroy key is held, every player's building counts as the current player's.
 templates.demolishOwner = [[
