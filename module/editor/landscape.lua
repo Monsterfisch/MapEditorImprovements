@@ -137,6 +137,10 @@ local function enableMenu(self, O)
     local ok, problem = pcall(C.patchPipettePreview, self, data.pipette, data.pipetteRead)
     if not ok then log(WARNING, tostring(problem) .. "; the pipette shows the whole brush while taking a tile") end
   end
+  if O.ruins then
+    local ok, problem = pcall(C.patchRuinTypes, self)
+    if not ok then log(WARNING, tostring(problem) .. "; painted ruins show a building's hover text") end
+  end
   if data.brushes ~= nil and data.brushes.hooked then
     local ok, problem = pcall(C.patchBrushes, self, G, data)
     if not ok then

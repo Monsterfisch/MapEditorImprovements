@@ -1416,7 +1416,12 @@ K.RUIN_GROUND = { flags = 4, mark = 0x1C, type = -0x14, typeBytes = { -0x17, { 0
 K.RUIN_EDGE, K.RUIN_INNER, K.RUIN_MARK = 0x2000, 0x4000, 2
 K.RUIN_WOOD_TYPE, K.RUIN_STONE_TYPE = 3, 9   -- woodcutter's hut, barracks
 K.RUIN_WOOD_TOOL, K.RUIN_STONE_TOOL = 0x1F7, 0x1F8
-K.RUIN_TOOLS = { { tool = 0x1F7, type = 3, label = "Wooden ruins" }, { tool = 0x1F8, type = 9, label = "Stone ruins" } }
+-- Painted ruins store types the game draws right without any module and that name no building:
+-- 107 (wooden picture, hover text "This was" alone; no building has it) and 90 (stone picture,
+-- "This was a Wall"). With this module the hover text of both is hidden.
+K.RUIN_TOOLS = { { tool = 0x1F7, type = 107, label = "Wooden ruins" }, { tool = 0x1F8, type = 90, label = "Stone ruins" } }
+K.AOB_RUIN_HOVER = "0F B6 8F ? ? ? ? 89 4E 48 EB"      -- the hover's `movzx ecx, byte [edi+types]`
+K.RUIN_HOVER_SIZE = 7
 -- 62.2: destroying with the demolish tool. The click: `cmp [erase flag],edi / mov dword
 -- [CommandParam1],0x32 (refund percent) / jne` before queueing command 0x1D.
 K.AOB_DEMOLISH_CLICK = "39 3D ? ? ? ? C7 05 ? ? ? ? 32 00 00 00 75 ? A1 ? ? ? ? 3B C7 A3"

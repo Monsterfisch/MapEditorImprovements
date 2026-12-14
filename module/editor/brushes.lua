@@ -678,6 +678,15 @@ function C.brushMenu(M)
 end
 
 -- The brush hook at getTileForBrush's entry and its frame routine (after the table is in).
+-- Painted ruins: no hover text.
+function C.patchRuinTypes(self)
+  local hover = scanUnique(K.AOB_RUIN_HOVER, "the ruin hover text")
+  patchJump(self, hover, K.RUIN_HOVER_SIZE, C.assemble("ruinHover", {
+    TYPES = rd32(hover + 3), WOOD_PAINTED = K.RUIN_TOOLS[1].type, STONE_PAINTED = K.RUIN_TOOLS[2].type,
+    BACK = hover + K.RUIN_HOVER_SIZE,
+  }))
+end
+
 function C.patchBrushes(self, G, data)
   local B = data.brushes
   if B == nil or not B.hooked then return end

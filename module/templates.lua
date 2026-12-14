@@ -3523,6 +3523,19 @@ jmp BACK
 -- In place of `mov ebp,1 / jne AFTER` in destroyBuilding, right after `cmp dword [flag],0` (four
 -- registers pushed, so the return address at esp+16): called from command 0x1D's last call with
 -- no refund in the map editor, the building is marked for rubble (MARK) even with the flag set.
+-- The hover over a ruin: a painted ruin's type reads as none, so no "This was ..." text.
+templates.ruinHover = [[
+movzx ecx,byte [edi+TYPES]
+cmp ecx,WOOD_PAINTED
+je ruin_hover_none
+cmp ecx,STONE_PAINTED
+jne ruin_hover_back
+ruin_hover_none:
+xor ecx,ecx
+ruin_hover_back:
+jmp BACK
+]]
+
 templates.destroyRubbleRead = [[
 mov ebp,1
 je destroy_read_mark
