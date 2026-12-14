@@ -244,6 +244,8 @@ end
 
 -- The tooltip, drawn before the panels, again on top of them (see buildTable).
 local function drawTooltipOnTop(data)
+  -- An open list of a floating panel (brush shapes) goes over the panels drawn after it.
+  if data.lateOverlay ~= nil then data.lateOverlay() end
   if data.tooltip ~= nil then
     data.tooltipLate = true
     data.tooltip()

@@ -475,6 +475,7 @@ function C.brushMenu(M)
   wr32(panel + ITEM_RENDER_TYPE, RENDER_SIMPLE)
   wr32(panel + ITEM_RENDER, C.luaPad(function()
     for _, address in ipairs(items.all) do wr16(address + ITEM_HIDDEN, 1) end
+    data.lateOverlay = nil
     local tool = rd32(G.subtype)
     local S = B.tools[tool] and stateOf(tool) or nil
     if drag then
@@ -592,17 +593,6 @@ function C.brushMenu(M)
         end
       end
     end
-    if open and list ~= nil then
-      local l = offsetX + list.x
-      roundedBox(G.pencil, l, offsetY + listTop, l + list.width, offsetY + top - P.dropdown, BOX_BLEND)
-      for i = 1, options do
-        local ot = offsetY + listTop + (i - 1) * P.optionHeight
-        if rd16(items.options[i] + ITEM_HOVERED) ~= 0 then
-          roundedBox(G.pencil, l, ot, l + list.width, ot + P.optionHeight, BOX_BLEND)
-        end
-        if i == S.shape then outline(l, ot, l + list.width, ot + P.optionHeight) end
-      end
-    end
     wr32(G.pencil + PENCIL_TARGET, target)
 
     local layer = rd32(G.textLayer)
@@ -622,13 +612,50 @@ function C.brushMenu(M)
         end
       end
     end
-    if open and list ~= nil then
-      for i = 1, options do
-        local ot = offsetY + listTop + (i - 1) * P.optionHeight
-        write(K.BRUSH_SHAPES[i], offsetX + list.x + TOOLTIP_PADDING, ot + (P.optionHeight - TOOLTIP_LINE) // 2 + 2)
-      end
-    end
     wr32(G.textLayer, layer)
+    -- The open list: drawn last (again after each floating panel drawn later this frame), and the
+    -- items of the other panels under it are hidden so a click goes to the list only.
+    if open and list ~= nil then
+      local listX, listWidth, listBottom, shape = list.x, list.width, top - P.dropdown, S.shape
+      data.lateOverlay = function()
+        for other in pairs(data.lanePlaced or {}) do
+          if other ~= owner and type(other) == "table" and other.items ~= nil then
+            for _, address in ipairs(other.items) do
+              if rd16(address + ITEM_HIDDEN) == 0 then
+                local x, y = rd32(address + ITEM_X), rd32(address + ITEM_Y)
+                if x < listX + listWidth and x + rd32(address + ITEM_WIDTH) > listX
+                    and y < listBottom and y + rd32(address + ITEM_HEIGHT) > listTop then
+                  wr16(address + ITEM_HIDDEN, 1)
+                end
+              end
+            end
+          end
+        end
+        local l = offsetX + listX
+        local was = rd32(G.pencil + PENCIL_TARGET)
+        wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+        for _ = 1, 3 do      -- darker than one box: the panels under it stay readable through one
+          roundedBox(G.pencil, l, offsetY + listTop, l + listWidth, offsetY + listBottom, BOX_BLEND)
+        end
+        for i = 1, options do
+          local ot = offsetY + listTop + (i - 1) * P.optionHeight
+          if rd16(items.options[i] + ITEM_HOVERED) ~= 0 then
+            roundedBox(G.pencil, l, ot, l + listWidth, ot + P.optionHeight, BOX_BLEND)
+          end
+          if i == shape then outline(l, ot, l + listWidth, ot + P.optionHeight) end
+        end
+        wr32(G.pencil + PENCIL_TARGET, was)
+        local textWas = rd32(G.textLayer)
+        wr32(G.textLayer, MAP_LAYER)
+        for i = 1, options do
+          local ot = offsetY + listTop + (i - 1) * P.optionHeight
+          write(K.BRUSH_SHAPES[i], l + TOOLTIP_PADDING, ot + (P.optionHeight - TOOLTIP_LINE) // 2 + 2)
+        end
+        wr32(G.textLayer, textWas)
+      end
+    else
+      data.lateOverlay = nil
+    end
     drawTooltipOnTop(data)
   end, "the brush panel"))
 end
