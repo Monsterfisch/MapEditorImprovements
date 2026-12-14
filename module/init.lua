@@ -128,6 +128,7 @@ require("editor.walls")
 require("editor.castle_menu")
 require("editor.castle")
 require("editor.extreme_maps")
+require("editor.brushes")
 local frame = require("editor.frame")
 local grid = require("editor.grid")
 
@@ -287,6 +288,10 @@ local function enable(self, config)
     spreadOrder = spreadOrder,
     spreadOutlines = setting(config, "trees", "spread_outlines") == true,
     compass = setting(config, "menu", "compass") == true,
+    ruins = setting(config, "textures", "ruins") == true,
+    brushShapes = setting(config, "brushes", "shapes") == true,
+    brushChance = setting(config, "brushes", "chance") == true,
+    sizeKeys = setting(config, "brushes", "size_keys") == true,
     undo = self.undo,
   }
   if setting(config, "pipette", "enabled") == true then
@@ -371,6 +376,41 @@ local function enable(self, config)
     if not ok then
       log(ERROR, "Castle editor menu changes are off.")
       log(WARNING, tostring(problem))
+    end
+  end
+  -- 61, 62.2: hiding with the menu, destroying with the demolish tool.
+  local hideUI = setting(config, "menu", "hide_new_ui") == true
+  local hideIcons = setting(config, "menu", "hide_occupation_icons") == true
+  local destroy = setting(config, "castle", "destroy") == true
+  if hideUI or hideIcons or destroy then
+    local G = self.landscape
+    local ok, problem = pcall(function()
+      if G == nil then
+        G = {}
+        resolveMenu(G)
+        resolveDrawing(G)
+      end
+    end)
+    if not ok then
+      log(ERROR, "Hiding with the menu and destroying with the demolish tool are off.")
+      log(WARNING, tostring(problem))
+    else
+      if hideUI or hideIcons then
+        local hidden, why = pcall(C.enableHideUI, self, G, hideUI, hideIcons)
+        if not hidden then
+          log(ERROR, "Hiding with the menu is off.")
+          log(WARNING, tostring(why))
+        end
+      end
+      if destroy then
+        local value = setting(config, "castle", "destroy_key")
+        local key = memory.choice(value, C.keyCode(value, "hold") ~= nil, DEFAULTS.castle.destroy_key, "castle.destroy_key")
+        local done, why = pcall(C.enableDestroy, self, G, key)
+        if not done then
+          log(ERROR, "Destroying with the demolish tool is off.")
+          log(WARNING, tostring(why))
+        end
+      end
     end
   end
   if setting(config, "map_settings", "extreme_maps") == true then

@@ -34,7 +34,7 @@ local function hasMenuOptions(O)
     or O.undo or O.pipette or O.treePreview or O.maxHeight or O.heightTools or O.lostRocks
     or O.textureMask or O.birdButtons or O.animalBin or O.groupWarning or O.eraserChoice or O.eraseGulls
     or O.spreadOrder or O.spreadOutlines or O.compass or O.rockPlaced or O.tileTools or O.belowObjects or O.rockGround
-    or O.plantVariants or O.plantColours
+    or O.plantVariants or O.plantColours or O.ruins or O.brushShapes or O.brushChance or O.sizeKeys
 end
 
 local function enableMenu(self, O)
@@ -136,6 +136,13 @@ local function enableMenu(self, O)
   if data.pipette ~= nil then
     local ok, problem = pcall(C.patchPipettePreview, self, data.pipette, data.pipetteRead)
     if not ok then log(WARNING, tostring(problem) .. "; the pipette shows the whole brush while taking a tile") end
+  end
+  if data.brushes ~= nil and data.brushes.hooked then
+    local ok, problem = pcall(C.patchBrushes, self, G, data)
+    if not ok then
+      log(ERROR, "Brush shapes and random chance are off.")
+      log(WARNING, tostring(problem))
+    end
   end
   if data.eraserChoice or O.eraseGulls then
     local ok, problem = pcall(C.patchEraserChoice, self, G, data.eraserChoice, O.eraseGulls)

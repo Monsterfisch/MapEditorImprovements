@@ -404,6 +404,13 @@ function C.buildingRotation(self, G, B, data, head, options)
     end
   end
   local function draw()
+    if rd32(gameMode) == K.MAP_EDITOR and C.uiHidden() then
+      wr32(head + ITEM_WIDTH, 0)             -- hidden with the menu: the chosen rotation stays
+      for _, o in ipairs(options) do wr16(o + ITEM_HIDDEN, 1) end
+      open = false
+      C.markRect(rect, 0, 0, 0, 0)
+      return
+    end
     if rd32(gameMode) ~= K.MAP_EDITOR then
       clearRotation()
       wr32(head + ITEM_WIDTH, 0)             -- stays drawn (and so able to come back), never clicked
@@ -506,7 +513,7 @@ function C.compassItem(G, at, undo)
   wr16(at + ITEM_CONTROL, -1)
   wr16(at + ITEM_HIDDEN, 0)
   wr32(at + ITEM_RENDER, C.luaPad(function()
-    if rd32(R.gameMode) ~= K.MAP_EDITOR then return end
+    if rd32(R.gameMode) ~= K.MAP_EDITOR or C.uiHidden() then return end
     local index = K.COMPASS_PICTURE[rd32(orientation)]
     if index == nil then return end
     local top = K.UNDO_BUTTONS.top

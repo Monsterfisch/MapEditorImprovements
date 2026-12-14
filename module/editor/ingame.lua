@@ -62,6 +62,39 @@ function C.singlePlayer()
   return kind == 0 or kind == K.SKIRMISH_KIND
 end
 
+-- Spectator mode (UCP2's or Spectator Switch's): their patch turns the popularity face's read of
+-- the local player's popularity (`mov ecx, [esi + popularity]`, 8B 8E) into `mov ecx, <fixed>`
+-- (B9 .. 90). The site is found from the bytes after it, so it is found patched or not. 0 when
+-- it cannot be found: then nothing waits for spectator mode.
+local spectatorSite
+function C.spectatorSite()
+  if spectatorSite == nil then
+    spectatorSite = 0
+    local from = 0x400000
+    for _ = 1, 4 do
+      local ok, at = pcall(core.scanForAOB, K.AOB_FACE_TAIL, from, 0x700000)
+      if not ok or not at then break end
+      local site = at - 6
+      local a, b = rd8(site) & 0xFF, rd8(site + 1) & 0xFF
+      if (a == 0x8B and b == 0x8E) or (a == 0xB9 and (rd8(site + 5) & 0xFF) == 0x90) then
+        spectatorSite = site
+        break
+      end
+      from = at + 1
+    end
+    if spectatorSite == 0 then
+      log(WARNING, layout.MODULE_NAME .. ": spectator mode cannot be told apart, the Select Player "
+        .. "toggle and unit tabs show in every single player game")
+    end
+  end
+  return spectatorSite
+end
+
+function C.spectating()
+  local site = C.spectatorSite()
+  return site == 0 or (rd8(site) & 0xFF) == 0xB9
+end
+
 local always
 local function alwaysOn()
   if always == nil then
@@ -79,9 +112,10 @@ end
 -- An editor-only test (`cmp [GameMode2],1 / jne leave` or the like, size bytes at site) that
 -- also passes in single player games while the byte at allow is not 0. shields: the test
 -- passes in games for the player shields only (param in esi above K.LAST_SHIELD_PARAM).
-local function gate(self, site, size, go, leave, allow, otherEditor, shields)
+local function gate(self, site, size, go, leave, allow, otherEditor, shields, spectate)
   local M = C.resolveModes()
   patchJump(self, site, size, C.assemble(shields and "shieldGate" or "singlePlayerGate", {
+    SPECTATE = spectate and C.spectatorSite() or 0,
     EDITOR = M.editor, MAP_EDITOR = K.MAP_EDITOR, OTHER_EDITOR = otherEditor or K.MAP_EDITOR,
     ALLOW = allow, GAME_MODE = M.game, SKIRMISH = K.SKIRMISH_KIND, LAST_SHIELD = K.LAST_SHIELD_PARAM,
     GO = go, NOT_HERE = leave,
@@ -112,7 +146,9 @@ end
 function C.patchEditorTabs(self)
   local site = scan(K.AOB_EDITOR_TABS, "the editor tab buttons") + K.EDITOR_TABS.gate
   local after = site + K.EDITOR_TABS.size
-  gate(self, site, K.EDITOR_TABS.size, after, after + (rd8(after - 1) & 0xFF), alwaysOn(), K.OTHER_EDITOR)
+  -- the unit and ruin tabs (placing units) only while spectating
+  gate(self, site, K.EDITOR_TABS.size, after, after + (rd8(after - 1) & 0xFF), alwaysOn(), K.OTHER_EDITOR,
+    false, true)
   local ok, problem = pcall(C.patchTabPictures, self)
   if not ok then
     log(WARNING, "The grey unit and ruin tabs are off (the game's hand shows instead): " .. tostring(problem))
@@ -201,7 +237,7 @@ function C.enableInGame(self, wanted)
 end
 
 -- 56: the Select Player toggle, on the advisor's hood right above the minimap's top right
--- corner, in single player games only. It shows the local player's shield (the chosen look
+-- corner, in single player games only, and only while spectating. It shows the local player's shield (the chosen look
 -- while on). M: { G, B, data, added, guarded }.
 function C.playerSelect(M)
   local G, B, data, added = M.G, M.B, M.data, M.added
@@ -228,7 +264,7 @@ function C.playerSelect(M)
   local toggle, tick = added.playerToggle, added.playerTick
 
   local function shown()
-    return rd32(modes.editor) ~= K.MAP_EDITOR and C.singlePlayer()
+    return rd32(modes.editor) ~= K.MAP_EDITOR and C.singlePlayer() and C.spectating()
   end
   -- 56: in games the game's own shields stay hidden (they are the editor's, and would not move);
   -- eight copies sit in a 4 x 2 grid above the minimap instead (players 1-4, then 5-8). A click

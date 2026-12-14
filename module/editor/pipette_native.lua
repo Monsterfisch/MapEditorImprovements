@@ -22,7 +22,8 @@ local rd32 = memory.rd32
 
 local function keyCode(name, choice)
   if type(name) ~= "string" then return nil end
-  local special = { ctrl = 0x11, shift = 0x10, alt = 0x12, space = 0x20, tab = 0x09 }
+  local special = { ctrl = 0x11, shift = 0x10, alt = 0x12, space = 0x20, tab = 0x09,
+    left_shift = 0xA0, right_shift = 0xA1, left_ctrl = 0xA2, right_ctrl = 0xA3 }
   if special[name] ~= nil and choice ~= "select" then return special[name] end
   local letter = name:match(choice ~= nil and "^letter_([a-z])$" or "^letter_(%a)$")
   if letter ~= nil then return string.byte(letter:upper()) end

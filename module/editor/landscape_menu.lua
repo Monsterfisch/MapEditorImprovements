@@ -122,6 +122,9 @@ local function buildTable(G, O, bins)
     end
     insert(INFO_BEFORE_ITEM, "pipettePanel")
   end
+  local brushTicks, brushPanel = C.brushItems(O)
+  for _, kind in ipairs(brushTicks) do insert(MAP_CLICK_ITEM, kind) end
+  for _, kind in ipairs(brushPanel) do insert(INFO_BEFORE_ITEM, kind) end
   if O.eraserChoice then
     for i = 1, #K.ERASER_MODES do insert(INFO_BEFORE_ITEM, "eraserMode" .. i) end
     insert(INFO_BEFORE_ITEM, "eraserPanel")
@@ -978,6 +981,32 @@ local function buildTable(G, O, bins)
         wr32(into + ITEM_TYPE, TYPE_CLICKABLE)
         wr32(into + ITEM_WIDTH, 0)
         wr32(into + ITEM_HEIGHT, 0)
+        wr32(into + ITEM_RENDER_TYPE, RENDER_NONE)
+        wr16(into + ITEM_HIDDEN, 1)
+      end
+    end
+  end
+
+  if #brushTicks > 0 then
+    local count = #guarded
+    local ok, problem = pcall(C.brushMenu, { G = G, O = O, data = data, added = added, guarded = guarded })
+    if not ok then
+      if O.ruins then log(ERROR, "The ruin ground entries are off.") end
+      if O.brushShapes or O.brushChance then log(ERROR, "Brush shapes and random chance are off.") end
+      if O.sizeKeys then log(ERROR, "The brush size keys are off.") end
+      log(WARNING, tostring(problem))
+      data.brushes = nil
+      for i = #guarded, count + 1, -1 do guarded[i] = nil end
+      local kinds = {}
+      for _, kind in ipairs(brushTicks) do kinds[#kinds + 1] = kind end
+      for _, kind in ipairs(brushPanel) do kinds[#kinds + 1] = kind end
+      for _, kind in ipairs(kinds) do              -- harmless: never hit, never drawn, no action
+        local into = added[kind]
+        wr32(into + ITEM_TYPE, TYPE_CLICKABLE)
+        wr32(into + ITEM_WIDTH, 0)
+        wr32(into + ITEM_HEIGHT, 0)
+        wr32(into + ITEM_ACTION, 0)
+        wr32(into + ITEM_RENDER, 0)
         wr32(into + ITEM_RENDER_TYPE, RENDER_NONE)
         wr16(into + ITEM_HIDDEN, 1)
       end

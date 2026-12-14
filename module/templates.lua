@@ -2676,6 +2676,8 @@ jmp BACK
 -- 52, 55-57: an editor-only test that passes in single player games too (ALLOW not 0): the
 -- map editor (GameMode2 MAP_EDITOR or OTHER_EDITOR) goes on to GO, a game only when its kind is
 -- 0 (campaign, custom scenario) or SKIRMISH; multiplayer games keep going to NOT_HERE.
+-- SPECTATE (not 0): also only while spectating - the popularity face read that UCP2's and
+-- Spectator Switch's spectator patch turns into `mov ecx, <fixed value>` (0xB9).
 templates.singlePlayerGate = [[
 push eax
 mov eax,[EDITOR]
@@ -2685,6 +2687,10 @@ cmp eax,OTHER_EDITOR
 je gate_go
 cmp byte [ALLOW],0
 je gate_leave
+if SPECTATE <> 0
+cmp byte [SPECTATE],0xB9
+jne gate_leave
+end if
 mov eax,[GAME_MODE]
 test eax,eax
 je gate_go
@@ -3455,6 +3461,189 @@ pop edx
 pop ecx
 pop eax
 plant_done:
+]]
+
+
+---------------------------------------------------------------------------------------
+-- 61, 62.2, 63: hiding with the menu, destroying, brush shapes
+---------------------------------------------------------------------------------------
+
+-- In place of `cmp dword [MODE_WORD],MODE_VALUE` in front of the occupation icons: with the menu
+-- hidden (Tab) the icons are skipped.
+templates.occupationIcons = [[
+cmp dword [ACTIVE_TAB],HIDDEN_A
+je occupation_hidden
+cmp dword [ACTIVE_TAB],HIDDEN_B
+je occupation_hidden
+cmp dword [MODE_WORD],MODE_VALUE
+jmp BACK
+occupation_hidden:
+jmp SKIP
+]]
+
+-- In place of `mov dword [PARAM],REFUND / jne NOT_ERASE` in the demolish click: in the map editor,
+-- while the destroy key is held, nothing is refunded (0 also tells command 0x1D to leave rubble).
+templates.demolishClick = [[
+pushfd
+mov dword [PARAM],REFUND
+cmp dword [GAME_MODE],MAP_EDITOR
+jne demolish_click_done
+push eax
+push ecx
+push edx
+push KEY_CODE
+call dword [KEY_STATE]
+test ax,0x8000
+pop edx
+pop ecx
+pop eax
+je demolish_click_done
+mov dword [PARAM],0
+demolish_click_done:
+popfd
+jne NOT_ERASE
+jmp BACK
+]]
+
+-- In place of `mov dword [FLAG],1` (showNoRubbleWhenDestroyingBuilding) in command 0x1D: a
+-- destroy (no refund) in the map editor leaves rubble and ruins like a hostile one.
+templates.demolishRubble = [[
+pushfd
+mov dword [FLAG],1
+cmp dword [GAME_MODE],MAP_EDITOR
+jne demolish_rubble_done
+cmp dword [PARAM],0
+jne demolish_rubble_done
+mov dword [FLAG],0
+demolish_rubble_done:
+popfd
+jmp BACK
+]]
+
+-- In place of `movsx eax,word [eax+OWNER] / cmp eax,ebx` in the editor's delete test: while the
+-- destroy key is held, every player's building counts as the current player's.
+templates.demolishOwner = [[
+cmp dword [GAME_MODE],MAP_EDITOR
+jne demolish_owner_plain
+push eax
+push ecx
+push edx
+push KEY_CODE
+call dword [KEY_STATE]
+test ax,0x8000
+pop edx
+pop ecx
+pop eax
+je demolish_owner_plain
+movsx eax,word [eax+OWNER]
+cmp eax,eax
+jmp BACK
+demolish_owner_plain:
+movsx eax,word [eax+OWNER]
+cmp eax,ebx
+jmp BACK
+]]
+
+-- getTileForBrush's entry. While BR_ACTIVE is set, mode 1 answers tile i of the chosen shape's list
+-- (dx, dy bytes, nearest first) around the centre, or tile 0 / y 0 (what the game answers past
+-- its own list) off the map or, with a chance below 100, for tiles the frame's dice leave out.
+-- The preview (calls from PREVIEW_START on) always shows every tile.
+templates.brushShape = [[
+cmp dword [BR_ACTIVE],0
+je brush_shape_plain
+cmp dword [esp+4],1
+jne brush_shape_plain
+push ebx
+push esi
+push edi
+mov edi,[esp+36]
+lea eax,[edi+edi*2]
+mov esi,[esp+32]
+sub esi,[eax*4+ROWS]
+mov eax,[esp+20]
+mov edx,[BR_LIST]
+movsx ecx,byte [edx+eax*2]
+add esi,ecx
+movsx ecx,byte [edx+eax*2+1]
+add edi,ecx
+cmp esi,MAP_SIZE
+jae brush_shape_none
+cmp edi,MAP_SIZE
+jae brush_shape_none
+imul eax,edi,MAP_SIZE
+cmp byte [eax+esi+VALID],0
+je brush_shape_none
+lea eax,[edi+edi*2]
+mov ebx,[eax*4+ROWS]
+add ebx,esi
+cmp dword [BR_CHANCE],100
+jae brush_shape_keep
+mov ecx,[esp+12]
+sub ecx,PREVIEW_START
+cmp ecx,PREVIEW_SPAN
+jb brush_shape_keep
+mov eax,ebx
+xor eax,[BR_SEED]
+imul eax,eax,0x9E3779B1
+mov ecx,eax
+shr ecx,15
+xor eax,ecx
+imul eax,eax,0x85EBCA77
+mov ecx,eax
+shr ecx,13
+xor eax,ecx
+xor edx,edx
+mov ecx,100
+div ecx
+cmp edx,[BR_CHANCE]
+jb brush_shape_keep
+brush_shape_none:
+xor ebx,ebx
+xor edi,edi
+brush_shape_keep:
+mov eax,[esp+24]
+mov [eax],ebx
+mov eax,[esp+28]
+mov [eax],edi
+pop edi
+pop esi
+pop ebx
+ret 0x18
+brush_shape_plain:
+cmp dword [esp+4],0
+je MODE_ZERO
+jmp BACK
+]]
+
+-- Every frame on the game screen: a new seed for the chance, and the game's brush sizes back once
+-- the tool they were set for is no longer chosen or the editor was left.
+templates.brushFrame = [[
+push eax
+push edx
+rdtsc
+mov [BR_SEED],eax
+cmp dword [BR_ACTIVE],0
+je brush_frame_done
+cmp dword [GAME_MODE],MAP_EDITOR
+jne brush_frame_restore
+mov eax,[SUBTYPE]
+cmp eax,[BR_TOOL]
+je brush_frame_done
+brush_frame_restore:
+mov dword [BR_ACTIVE],0
+push ecx
+xor ecx,ecx
+brush_frame_copy:
+mov eax,[BR_SAVED+ecx*4]
+mov [SIZES+ecx*4],eax
+inc ecx
+cmp ecx,8
+jb brush_frame_copy
+pop ecx
+brush_frame_done:
+pop edx
+pop eax
+ret
 ]]
 
 return templates

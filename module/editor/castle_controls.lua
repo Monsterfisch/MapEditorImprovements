@@ -616,6 +616,7 @@ function C.keepCrests(G, B, data, at)
       end
     end
 
+    if C.uiHidden() then return end            -- hidden with the menu (Tab)
     local down = (asyncKey(K.LEFT_BUTTON) % 0x10000) >= 0x8000
     local pressed = down and not wasDown
     wasDown = down

@@ -35,6 +35,7 @@ M.SCAN_CODES = {
   insert = { 0x52, true }, delete_key = { 0x53, true }, home = { 0x47, true },
   end_key = { 0x4F, true }, page_up = { 0x49, true }, page_down = { 0x51, true },
   caps_lock = { 0x3A },
+  oem_102 = { 0x56 },              -- the key left of Y/Z on European keyboards: "<", Shift: ">"
 }
 
 ---The Custom Hotkeys proxy when it offers module actions, else nil.
@@ -118,6 +119,16 @@ end
 
 ---The set height presets, unbound: the panel has their buttons.
 ---@param select fun(i: number): boolean
+---The brush size keys: smaller ("<") and larger (">", Shift + "<"). True when both are registered.
+---@param step fun(step: number): boolean
+function M.brushSize(hotkeys, step)
+  local smaller = register(hotkeys, "brush-smaller", labels.brushSmaller, { kind = "editor" }, M.suggest("oem_102"),
+    function() return step(-1) end, "the brush size keys stay the module's own")
+  local larger = register(hotkeys, "brush-larger", labels.brushLarger, { kind = "editor" }, M.suggest("oem_102", 2),
+    function() return step(1) end, "the brush size keys stay the module's own")
+  return smaller and larger
+end
+
 function M.heightPresets(hotkeys, count, select)
   for i = 1, count do
     local label = {}

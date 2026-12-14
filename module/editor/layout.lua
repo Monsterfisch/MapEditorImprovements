@@ -6,14 +6,15 @@ local MODULE_FOLDERS = { "ucp/modules/map-editor-improvements/" }   -- UCP maps 
 
 local DEFAULTS = {
   counts = { enabled = false, shown = false },
-  menu = { always_update = false, dust_clouds = false, compass = false, compass_turn = false },
+  menu = { always_update = false, dust_clouds = false, compass = false, compass_turn = false,
+    hide_new_ui = false, hide_occupation_icons = false },
   trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
     rocks_and_water = false, plant_variants = false, plant_colours = false },
   textures = { gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
-    below_objects = false },
+    below_objects = false, ruins = false },
   water = { decorations = false, foam_on_sea = false },
-  brushes = { full_shape = false },
+  brushes = { full_shape = false, shapes = false, chance = false, size_keys = false },
   undo = { enabled = false },
   pipette = { enabled = false, select_key_on = false, select_key = "letter_p", read_key_on = false, read_key = "ctrl",
     any_tile_key_on = false, any_tile_key = "alt" },
@@ -25,7 +26,8 @@ local DEFAULTS = {
     keep_parts = false, damaged_walls = false, moat_kinds = false, moat_on_marsh = false,
     moat_removal_keeps_ground = false, moat_any_height = false, moat_dug_keep_ground = false, variant_panels = false, ruined_cathedral = false, all_players = false,
     all_keeps = false, player_zero = false, keep_crests = false, keep_ground = false, rotation = false, unit_colour = false,
-    wall_tools = false, menus_in_games = false, player_select_in_games = false },
+    wall_tools = false, menus_in_games = false, player_select_in_games = false, destroy = false,
+    destroy_key = "left_shift" },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false },
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false,
@@ -914,6 +916,10 @@ K.PATH_VIEW_KEY = { gate = 9, size = 12 }    -- `cmp [GameMode2],ebp / jne leave
 -- for the player shields; the click handler's `cmp [GameMode2],ebx / jne leave / cmp esi,-0x64`.
 -- The game kind: the Alt key handler's `mov eax,[kind] / test eax,eax / je / cmp eax,0x63 / je`.
 K.AOB_HOLD_KEY = "39 2D ? ? ? ? 0F 85 ? ? ? ? 33 C0 39 05 ? ? ? ? 0F 94 C0 A3"
+-- The popularity face's read of the local player's popularity: the 26 bytes after
+-- `mov ecx, [esi + popularity]` (6 bytes, rewritten by spectator mode); two matches, the face's
+-- is the one after 8B 8E (or B9 .. 90 when patched).
+K.AOB_FACE_TAIL = "B8 ? ? ? ? F7 E9 C1 FA 05 8B C2 C1 E8 1F 03 C2 B9 64 00 00 00 2B C8 B8 67"
 K.HOLD_KEY = { size = 12, editor = 2 }
 K.AOB_TICK_PAUSE = "83 3D ? ? ? ? 01 75 0D 83 3D ? ? ? ? 00 0F 85 ? ? ? ? B9"
 K.TICK_PAUSE = { size = 9 }
@@ -1387,6 +1393,62 @@ local AOB_GAME_MODE = "83 3D ? ? ? ? 01 75 0D 6A 04 B9 ? ? ? ? E8 ? ? ? ? C3"
 local GAME_MODE_OPERAND = 2
 
 local AOB_IMAGE_BUTTON = "56 33 F6 39 ? ? ? ? ? 57 74 05"
+
+
+-- 61. Hiding the module's always-visible UI with the game's menu (Tab): the menu is hidden while
+-- the active tab is one of these.
+K.HIDDEN_TABS = { 0x3C, 0x3E }
+-- 61.2: the building occupation icons, drawn in two places (the building drawing and its copy for
+-- the second draw pass). Each: `cmp dword [GameMode2],2 / jne / cmp dword [..],0 / je SKIP /
+-- cmp byte [reg+sleeping],0 / je` - the sleeping icon, then the "not accessible" one, both
+-- skipped from SKIP on.
+K.AOB_OCCUPATION_ICONS = {
+  "83 3D ? ? ? ? 02 75 0D 83 3D ? ? ? ? 00 0F 84 ? ? ? ? 80 BE ? ? ? ? 00 74",
+  "83 3D ? ? ? ? 02 75 0D 83 3D ? ? ? ? 00 0F 84 ? ? ? ? 80 BD ? ? ? ? 00 74",
+}
+K.OCCUPATION_ICONS = { size = 7, skip = 0x12 }   -- the cmp taken over; the je's rel32
+-- 62.1: ruin ground. clearBuildingFootprintWithEdgeRubble marks a destroyed building's tiles:
+-- `or word [edi+esi*2+FLAGS],0x2000 (edge) / jmp / or word [..],0x4000 / add ebp,1 /
+-- mov byte [edi+esi+MARK],2`, and before that `mov byte [esi+edi+TYPE],0` when it leaves no
+-- rubble (TYPE: the building type that stood there, which picks the wood or stone ruin pictures).
+K.AOB_RUIN_GROUND = "66 81 8C 77 ? ? ? ? 00 20 EB 0A 66 81 8C 77 ? ? ? ? 00 40 83 C5 01 C6 84 37 ? ? ? ? 02"
+K.RUIN_GROUND = { flags = 4, mark = 0x1C, type = -0x14, typeBytes = { -0x17, { 0xC6, 0x84, 0x3E } } }
+K.RUIN_EDGE, K.RUIN_INNER, K.RUIN_MARK = 0x2000, 0x4000, 2
+K.RUIN_WOOD_TYPE, K.RUIN_STONE_TYPE = 3, 9   -- woodcutter's hut, barracks
+K.RUIN_WOOD_TOOL, K.RUIN_STONE_TOOL = 0x1F7, 0x1F8
+K.RUIN_TOOLS = { { tool = 0x1F7, type = 3, label = "Wooden ruins" }, { tool = 0x1F8, type = 9, label = "Stone ruins" } }
+-- 62.2: destroying with the demolish tool. The click: `cmp [erase flag],edi / mov dword
+-- [CommandParam1],0x32 (refund percent) / jne` before queueing command 0x1D.
+K.AOB_DEMOLISH_CLICK = "39 3D ? ? ? ? C7 05 ? ? ? ? 32 00 00 00 75 ? A1 ? ? ? ? 3B C7 A3"
+K.DEMOLISH_CLICK = { site = 6, size = 12, param = 8, jne = 16 }
+-- Command 0x1D sets showNoRubbleWhenDestroyingBuilding to 1 before each destroyBuilding (two
+-- linked parts, then the building); `mov dword [flag],1` (10 bytes) each.
+K.AOB_DEMOLISH_RUBBLE = {
+  { "51 52 57 B9 ? ? ? ? C7 05 ? ? ? ? 01 00 00 00 E8 ? ? ? ? 57 B9 ? ? ? ? E8 ? ? ? ? 8B 86", 8 },
+  { "51 52 57 B9 ? ? ? ? C7 05 ? ? ? ? 01 00 00 00 E8 ? ? ? ? 57 B9 ? ? ? ? E8 ? ? ? ? 66 83 BE", 8 },
+  { "66 83 BE ? ? ? ? 00 C7 05 ? ? ? ? 01 00 00 00 5F 75", 8 },
+}
+K.DEMOLISH_RUBBLE_SIZE = 10
+K.DEMOLISH_PARAM_READ = { -20, { 0x8B, 0x0D } }   -- `mov ecx,[CommandParam1]` before the first one
+-- The editor's delete test: `movsx eax,word [eax+owner] / cmp eax,ebx / je yes / test ebx,ebx / je`.
+K.AOB_DEMOLISH_OWNER = "0F BF 80 ? ? ? ? 3B C3 74 0A 85 DB 74 06 89 8E"
+K.DEMOLISH_OWNER = { size = 9, owner = 3 }
+K.VK_LEFT_SHIFT, K.VK_RIGHT_SHIFT, K.VK_LEFT_CTRL, K.VK_RIGHT_CTRL = 0xA0, 0xA1, 0xA2, 0xA3
+-- 63. Brushes. getTileForBrush(mode, i, *tile, *y, centre tile, centre y), ret 0x18, starts
+-- `cmp dword [esp+4],0 / je <mode 0>`; mode 1 walks BrushSizeArray[size] tiles.
+K.BRUSH_ENTRY = { size = 7, bytes = { 0x83, 0x7C, 0x24, 0x04, 0x00, 0x74 } }
+K.BRUSH_PREVIEW_SPAN = 0x700        -- renderPreviewMapperWithBrush's brush calls, from the preview site
+K.BRUSH_RADII = { 0, 1, 2, 3, 4, 6, 8 }   -- sizes 1..7 (sizes 1-5: size-1; 6 and 7: one and two further)
+K.BRUSH_SHAPES = { "Diamond", "Square", "Circle", "Plus", "X" }
+K.BRUSH_STATE = { active = 0, list = 4, chance = 8, seed = 12, tool = 16, saved = 20 }   -- saved: 8 dwords
+-- The brush button: `mov eax,[brush] / add eax,1 / cmp eax,7 / mov [brush],eax / jle / mov eax,1 /
+-- mov [brush],eax`, then rocks skip the even sizes, then `sar eax,1 / mov [half],eax /
+-- mov dword [reset],0 / ret`.
+K.AOB_BRUSH_BUTTON = "A1 ? ? ? ? 83 C0 01 83 F8 07 A3 ? ? ? ? 7E 0A B8 01 00 00 00 A3"
+K.BRUSH_BUTTON = { brush = 1, half = 0x70, halfBytes = { 0x6E, { 0xD1, 0xF8, 0xA3 } }, reset = 0x77,
+  resetBytes = { 0x75, { 0xC7, 0x05 } } }
+K.BRUSH_SMALLEST, K.BRUSH_LARGEST = 1, 7
+K.VK_OEM_102, K.VK_SHIFT = 0xE2, 0x10
 
 return {
   templates = templates,

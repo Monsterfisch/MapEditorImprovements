@@ -189,6 +189,14 @@ options:
       type: boolean
       value: false
     header: '{{textures_below_objects}}'
+  - url: map-editor-improvements.textures.ruins
+    name: map-editor-improvements-textures-ruins
+    text: '{{textures_ruins_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{textures_ruins}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -702,6 +710,89 @@ options:
       type: boolean
       value: false
     header: '{{castle_ruined_cathedral}}'
+  - url: map-editor-improvements.castle.destroy
+    name: map-editor-improvements-castle-destroy
+    text: '{{castle_destroy_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_destroy}}'
+  - url: map-editor-improvements.castle.destroy_key
+    name: map-editor-improvements-castle-destroy-key
+    text: '{{castle_destroy_key}}'
+    enabled: map-editor-improvements.castle.destroy == true
+    display: Choice
+    contents:
+      type: string
+      value: left_shift
+      choices:
+      - name: left_shift
+        text: '{{key_left_shift}}'
+      - name: right_shift
+        text: '{{key_right_shift}}'
+      - name: shift
+        text: '{{key_shift}}'
+      - name: ctrl
+        text: '{{key_ctrl}}'
+      - name: alt
+        text: '{{key_alt}}'
+      - name: space
+        text: '{{key_space}}'
+      - name: tab
+        text: '{{key_tab}}'
+      - name: letter_a
+        text: '{{key_letter_a}}'
+      - name: letter_b
+        text: '{{key_letter_b}}'
+      - name: letter_c
+        text: '{{key_letter_c}}'
+      - name: letter_d
+        text: '{{key_letter_d}}'
+      - name: letter_e
+        text: '{{key_letter_e}}'
+      - name: letter_f
+        text: '{{key_letter_f}}'
+      - name: letter_g
+        text: '{{key_letter_g}}'
+      - name: letter_h
+        text: '{{key_letter_h}}'
+      - name: letter_i
+        text: '{{key_letter_i}}'
+      - name: letter_j
+        text: '{{key_letter_j}}'
+      - name: letter_k
+        text: '{{key_letter_k}}'
+      - name: letter_l
+        text: '{{key_letter_l}}'
+      - name: letter_m
+        text: '{{key_letter_m}}'
+      - name: letter_n
+        text: '{{key_letter_n}}'
+      - name: letter_o
+        text: '{{key_letter_o}}'
+      - name: letter_p
+        text: '{{key_letter_p}}'
+      - name: letter_q
+        text: '{{key_letter_q}}'
+      - name: letter_r
+        text: '{{key_letter_r}}'
+      - name: letter_s
+        text: '{{key_letter_s}}'
+      - name: letter_t
+        text: '{{key_letter_t}}'
+      - name: letter_u
+        text: '{{key_letter_u}}'
+      - name: letter_v
+        text: '{{key_letter_v}}'
+      - name: letter_w
+        text: '{{key_letter_w}}'
+      - name: letter_x
+        text: '{{key_letter_x}}'
+      - name: letter_y
+        text: '{{key_letter_y}}'
+      - name: letter_z
+        text: '{{key_letter_z}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -930,6 +1021,30 @@ options:
       type: boolean
       value: false
     header: '{{brushes_full_shape}}'
+  - url: map-editor-improvements.brushes.shapes
+    name: map-editor-improvements-brushes-shapes
+    text: '{{brushes_shapes_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{brushes_shapes}}'
+  - url: map-editor-improvements.brushes.chance
+    name: map-editor-improvements-brushes-chance
+    text: '{{brushes_chance_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{brushes_chance}}'
+  - url: map-editor-improvements.brushes.size_keys
+    name: map-editor-improvements-brushes-size-keys
+    text: '{{brushes_size_keys_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{brushes_size_keys}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -1313,6 +1428,22 @@ options:
       type: boolean
       value: false
     header: '{{menu_dust_clouds}}'
+  - url: map-editor-improvements.menu.hide_new_ui
+    name: map-editor-improvements-menu-hide-new-ui
+    text: '{{menu_hide_new_ui_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{menu_hide_new_ui}}'
+  - url: map-editor-improvements.menu.hide_occupation_icons
+    name: map-editor-improvements-menu-hide-occupation-icons
+    text: '{{menu_hide_occupation_icons_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{menu_hide_occupation_icons}}'
 - display: GroupBox
   category:
   - '{{qol}}'

@@ -62,7 +62,7 @@ function C.undoButtons(G, added, guarded, actions)
     wr32(button + ITEM_RENDER, C.luaPad(function()
       if kind == "undo" then actions.tick() end
       local menu = rd32(button + ITEM_MENU)
-      if menu == 0 or not actions.editor() then
+      if menu == 0 or not actions.editor() or C.uiHidden() then
         wr32(button + ITEM_Y, K.FAR_AWAY)
         return
       end

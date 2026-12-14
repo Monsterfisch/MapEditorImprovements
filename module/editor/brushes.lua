@@ -1,0 +1,645 @@
+-- 61. Hiding the module's always-visible UI and the occupation icons with the game's menu (Tab).
+-- 62. Ruin ground: two entries above the Textures menu that paint the ground a destroyed wooden or
+--     stone building leaves; and the demolish tool destroying (no refund, rubble and ruins left,
+--     any player's building) while a key is held.
+-- 63. Brushes: a shape (diamond, square, circle, plus, X) and a random chance per brush tool, and
+--     keys that make the brush smaller or larger.
+--
+-- The brush shape takes getTileForBrush's mode 1 (the brush walk every brush tool and its preview
+-- use): while a tool with its own shape or chance is chosen, tile i of the walk is tile i of the
+-- shape's list (nearest first, so each size is a prefix of the next) and BrushSizeArray holds the
+-- shape's tile count per size. The game's sizes go back as soon as another tool is chosen
+-- (templates.brushFrame).
+local layout = require("editor.layout")
+local templates = layout.templates
+local MODULE_NAME = layout.MODULE_NAME
+local ITEM_TYPE = layout.ITEM_TYPE
+local ITEM_X = layout.ITEM_X
+local ITEM_Y = layout.ITEM_Y
+local ITEM_WIDTH = layout.ITEM_WIDTH
+local ITEM_HEIGHT = layout.ITEM_HEIGHT
+local ITEM_ACTION = layout.ITEM_ACTION
+local ITEM_RENDER = layout.ITEM_RENDER
+local ITEM_RENDER_TYPE = layout.ITEM_RENDER_TYPE
+local ITEM_TEXT = layout.ITEM_TEXT
+local ITEM_CONTROL = layout.ITEM_CONTROL
+local ITEM_HOVERED = layout.ITEM_HOVERED
+local ITEM_HIDDEN = layout.ITEM_HIDDEN
+local TYPE_EVERY_FRAME = layout.TYPE_EVERY_FRAME
+local TYPE_CLICKABLE = layout.TYPE_CLICKABLE
+local RENDER_NONE = layout.RENDER_NONE
+local RENDER_SIMPLE = layout.RENDER_SIMPLE
+local MENU_X = layout.MENU_X
+local MENU_Y = layout.MENU_Y
+local MENU_SCROLL = layout.MENU_SCROLL
+local TEXTURES = layout.TEXTURES
+local GRAVEL_COMMAND = layout.GRAVEL_COMMAND
+local IRON_COMMAND = layout.IRON_COMMAND
+local PENCIL_TARGET = layout.PENCIL_TARGET
+local BOX_BLEND = layout.BOX_BLEND
+local TOOLTIP_FONT = layout.TOOLTIP_FONT
+local TOOLTIP_COLOUR = layout.TOOLTIP_COLOUR
+local TOOLTIP_LINE = layout.TOOLTIP_LINE
+local TOOLTIP_PADDING = layout.TOOLTIP_PADDING
+local ALIGN_LEFT = layout.ALIGN_LEFT
+local MAP_LAYER = layout.MAP_LAYER
+local K = layout.K
+local C = layout.C
+local memory = require("editor.memory")
+local scanUnique = memory.scanUnique
+local expectBytes = memory.expectBytes
+local writeCString = memory.writeCString
+local rd32 = memory.rd32
+local rd16 = memory.rd16
+local rd8 = memory.rd8
+local wr32 = memory.wr32
+local wr16 = memory.wr16
+local patchJump = require("editor.menu_install").patchJump
+local drawTooltipOnTop = require("editor.ui").drawTooltipOnTop
+local lane = require("editor.lane")
+local actions = require("editor.actions")
+local frame = require("editor.frame")
+
+local function byteAt(address) return rd8(address) & 0xFF end
+local function signed8(value) return value >= 0x80 and value - 0x100 or value end
+
+---------------------------------------------------------------------------------------
+-- 61. Hiding with the menu
+---------------------------------------------------------------------------------------
+
+local hiddenTab = nil
+
+-- Whether the game's menu is hidden (Tab) and the module's own UI should hide with it.
+function C.uiHidden()
+  if hiddenTab == nil then return false end
+  local tab = rd32(hiddenTab)
+  return tab == K.HIDDEN_TABS[1] or tab == K.HIDDEN_TABS[2]
+end
+
+-- newUI: the undo and redo buttons, the compass, the rotation list and the keep crests check
+-- C.uiHidden; icons: the sleeping and "not accessible" icons are skipped while the menu is hidden.
+function C.enableHideUI(self, G, newUI, icons)
+  if icons then
+    local sites = {}
+    for i, pattern in ipairs(K.AOB_OCCUPATION_ICONS) do
+      local site = scanUnique(pattern, "the building occupation icons")
+      expectBytes(site, { 0x83, 0x3D }, "the building occupation icons")
+      expectBytes(site + K.OCCUPATION_ICONS.skip - 2, { 0x0F, 0x84 }, "the building occupation icons")
+      sites[i] = site
+    end
+    for _, site in ipairs(sites) do
+      local skip = K.OCCUPATION_ICONS.skip
+      patchJump(self, site, K.OCCUPATION_ICONS.size, C.assemble("occupationIcons", {
+        ACTIVE_TAB = G.activeTab, HIDDEN_A = K.HIDDEN_TABS[1], HIDDEN_B = K.HIDDEN_TABS[2],
+        MODE_WORD = rd32(site + 2), MODE_VALUE = byteAt(site + 6),
+        BACK = site + K.OCCUPATION_ICONS.size, SKIP = site + skip + 4 + rd32(site + skip),
+      }))
+    end
+  end
+  if newUI then hiddenTab = G.activeTab end
+end
+
+---------------------------------------------------------------------------------------
+-- 62.2 Destroying with the demolish tool
+---------------------------------------------------------------------------------------
+
+function C.enableDestroy(self, G, key)
+  local code = C.keyCode(key, "hold")
+  if code == nil then error(MODULE_NAME .. ": no key for destroying buildings", 0) end
+  local R = C.resolvePipette(G)
+  local D = K.DEMOLISH_CLICK
+  local click = scanUnique(K.AOB_DEMOLISH_CLICK, "the demolish click")
+  local site = click + D.site
+  expectBytes(site, { 0xC7, 0x05 }, "the demolish click")
+  expectBytes(click + D.jne, { 0x75 }, "the demolish click")
+  local param = rd32(click + D.param)
+  local refund = rd32(site + 6)
+  local notErase = click + D.jne + 2 + signed8(byteAt(click + D.jne + 1))
+  local rubble = {}
+  for i, entry in ipairs(K.AOB_DEMOLISH_RUBBLE) do
+    local at = scanUnique(entry[1], "command 0x1D's rubble flag") + entry[2]
+    expectBytes(at, { 0xC7, 0x05 }, "command 0x1D's rubble flag")
+    rubble[i] = at
+    if rd32(at + 2) ~= rd32(rubble[1] + 2) then error(MODULE_NAME .. ": command 0x1D sets different rubble flags", 0) end
+  end
+  local read = K.DEMOLISH_PARAM_READ
+  expectBytes(rubble[1] + read[1], read[2], "command 0x1D's refund")
+  if rd32(rubble[1] + read[1] + 2) ~= param then
+    error(MODULE_NAME .. ": command 0x1D reads its refund from elsewhere", 0)
+  end
+  local owner = scanUnique(K.AOB_DEMOLISH_OWNER, "the editor's delete test")
+  patchJump(self, site, D.size, C.assemble("demolishClick", {
+    PARAM = param, REFUND = refund, GAME_MODE = R.gameMode, MAP_EDITOR = K.MAP_EDITOR, KEY_CODE = code,
+    KEY_STATE = R.keyState, NOT_ERASE = notErase, BACK = site + D.size,
+  }))
+  for _, at in ipairs(rubble) do
+    patchJump(self, at, K.DEMOLISH_RUBBLE_SIZE, C.assemble("demolishRubble", {
+      FLAG = rd32(at + 2), GAME_MODE = R.gameMode, MAP_EDITOR = K.MAP_EDITOR, PARAM = param,
+      BACK = at + K.DEMOLISH_RUBBLE_SIZE,
+    }))
+  end
+  patchJump(self, owner, K.DEMOLISH_OWNER.size, C.assemble("demolishOwner", {
+    OWNER = rd32(owner + K.DEMOLISH_OWNER.owner), GAME_MODE = R.gameMode, MAP_EDITOR = K.MAP_EDITOR,
+    KEY_CODE = code, KEY_STATE = R.keyState, BACK = owner + K.DEMOLISH_OWNER.size,
+  }))
+end
+
+---------------------------------------------------------------------------------------
+-- 63. Brush shapes
+---------------------------------------------------------------------------------------
+
+-- Each shape's tiles, nearest first by the shape's own measure, and how many each size takes.
+local function shapeList(shape)
+  local most = K.BRUSH_RADII[#K.BRUSH_RADII]
+  local function measure(dx, dy)
+    local ax, ay = math.abs(dx), math.abs(dy)
+    if shape == 1 then return ax + ay end
+    if shape == 2 then return math.max(ax, ay) end
+    if shape == 3 then return dx * dx + dy * dy end
+    if shape == 4 then return (dx == 0 or dy == 0) and ax + ay or nil end
+    return ax == ay and ax or nil
+  end
+  local function inside(m, radius)
+    if shape == 3 then return m * 4 <= (2 * radius + 1) * (2 * radius + 1) end   -- distance <= radius + 0.5
+    return m <= radius
+  end
+  local entries = {}
+  for dy = -most, most do
+    for dx = -most, most do
+      local m = measure(dx, dy)
+      if m ~= nil and inside(m, most) then entries[#entries + 1] = { dx, dy, m } end
+    end
+  end
+  table.sort(entries, function(a, b)
+    if a[3] ~= b[3] then return a[3] < b[3] end
+    if a[2] ~= b[2] then return a[2] < b[2] end
+    return a[1] < b[1]
+  end)
+  local counts = {}
+  for size, radius in ipairs(K.BRUSH_RADII) do
+    local n = 0
+    for _, entry in ipairs(entries) do if inside(entry[3], radius) then n = n + 1 end end
+    counts[size] = n
+  end
+  local bytes = {}
+  for _, entry in ipairs(entries) do
+    bytes[#bytes + 1] = entry[1] & 0xFF
+    bytes[#bytes + 1] = entry[2] & 0xFF
+  end
+  local address = core.allocate(#bytes, true)
+  core.writeBytes(address, bytes)
+  return { address = address, counts = counts }
+end
+
+-- The panel's items (before the info button, so every tab has them) and the tick (before the
+-- map click handler).
+function C.brushItems(O)
+  local panel = {}
+  if O.ruins then
+    for i = 1, #K.RUIN_TOOLS do panel[#panel + 1] = "ruin" .. i end
+  end
+  if O.brushShapes then
+    panel[#panel + 1] = "brushShape"
+    for i = 1, #K.BRUSH_SHAPES do panel[#panel + 1] = "brushOption" .. i end
+  end
+  if O.brushChance then panel[#panel + 1] = "brushChance" end
+  if #panel > 0 then panel[#panel + 1] = "brushPanel" end
+  local ticks = {}
+  if #panel > 0 or O.sizeKeys then ticks[1] = "brushTick" end
+  return ticks, panel
+end
+
+-- The panel, the tick and the size keys (while the landscape menu's new table is built; M holds
+-- what buildTable has at hand). The code patches follow in C.patchBrushes.
+function C.brushMenu(M)
+  local G, O, data, added, guarded = M.G, M.O, M.data, M.added, M.guarded
+  local R = C.resolvePipette(G)
+  local T = R.tileMap
+  local B = { tools = {}, state = {}, hooked = O.brushShapes or O.brushChance }
+  data.brushes = B
+  -- The tools that paint with the brush.
+  for _, tool in ipairs(K.HEIGHT_TOOLS) do B.tools[tool] = true end
+  for param, button in pairs(G.buttons) do
+    if button.block == TEXTURES or button.block == K.WATER then B.tools[param] = true end
+  end
+  B.tools[GRAVEL_COMMAND], B.tools[IRON_COMMAND] = true, true
+  for _, decoration in ipairs(K.WATER_DECORATIONS) do B.tools[decoration.command] = true end
+  if O.pipette then B.tools[K.PIPETTE_TOOL] = true end
+  if O.ruins then
+    for _, ruin in ipairs(K.RUIN_TOOLS) do B.tools[ruin.tool] = true end
+  end
+  local function stateOf(tool)
+    local S = B.state[tool]
+    if S == nil then
+      S = { shape = 1, chance = 100 }
+      B.state[tool] = S
+    end
+    return S
+  end
+
+  -- The brush hook's words and the lists (the hook itself goes in with C.patchBrushes).
+  if B.hooked then
+    local S = K.BRUSH_STATE
+    B.block = core.allocate(S.saved + 32, true)
+    B.active, B.list, B.chance = B.block + S.active, B.block + S.list, B.block + S.chance
+    B.seed, B.tool, B.saved = B.block + S.seed, B.block + S.tool, B.block + S.saved
+    B.lists = {}
+    for shape = 1, #K.BRUSH_SHAPES do B.lists[shape] = shapeList(shape) end
+    for size = 0, 7 do wr32(B.saved + size * 4, rd32(R.brushSizes + size * 4)) end
+  end
+  local current = nil
+  local function restore()
+    for size = 0, 7 do wr32(R.brushSizes + size * 4, rd32(B.saved + size * 4)) end
+    wr32(B.active, 0)
+    current = nil
+  end
+  local function updateBrush()
+    if not B.hooked or not B.installed then return end
+    if rd32(B.active) == 0 then current = nil end           -- put back by the frame routine
+    local tool = rd32(G.subtype)
+    local S = B.tools[tool] and stateOf(tool) or nil
+    local wanted = S ~= nil and (S.shape ~= 1 or S.chance < 100)
+    local key = wanted and string.format("%d/%d/%d", tool, S.shape, S.chance) or nil
+    if key == current then return end
+    if not wanted then
+      if rd32(B.active) ~= 0 then restore() end
+      return
+    end
+    local list = B.lists[S.shape]
+    for size = 1, #K.BRUSH_RADII do wr32(R.brushSizes + size * 4, list.counts[size]) end
+    wr32(B.list, list.address)
+    wr32(B.chance, S.chance)
+    wr32(B.tool, tool)
+    wr32(B.active, 1)
+    current = key
+  end
+  B.restore = restore
+
+  -- 63.3 The size keys: the brush button's steps, both ways, with its wrap-around (rocks skip
+  -- the even sizes, as the button does for them).
+  local button = scanUnique(K.AOB_BRUSH_BUTTON, "the brush size button")
+  local BB = K.BRUSH_BUTTON
+  expectBytes(button + BB.halfBytes[1], BB.halfBytes[2], "the brush size button")
+  expectBytes(button + BB.resetBytes[1], BB.resetBytes[2], "the brush size button")
+  local brush, half, reset = rd32(button + BB.brush), rd32(button + BB.half), rd32(button + BB.reset)
+  local function wrap(n)
+    if n > K.BRUSH_LARGEST then return K.BRUSH_SMALLEST end
+    if n < K.BRUSH_SMALLEST then return K.BRUSH_LARGEST end
+    return n
+  end
+  local function stepBrush(step)
+    local n = wrap(rd32(brush) + step)
+    local tool = rd32(G.subtype)
+    if tool >= K.FIRST_ROCK_COMMAND and tool <= K.LAST_ROCK_COMMAND and n % 2 == 0 then n = wrap(n + step) end
+    wr32(brush, n)
+    wr32(half, n >> 1)
+    wr32(reset, 0)
+  end
+  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
+  local function down(key) return (asyncKey(key) % 0x10000) >= 0x8000 end
+  local function editor() return rd32(R.gameMode) == K.MAP_EDITOR end
+  local function typing() return rd32(R.menuGuard) ~= -1 end
+  local ownSizeKeys = false
+  if O.sizeKeys then
+    local hotkeys = actions.provider()
+    ownSizeKeys = hotkeys == nil or not actions.brushSize(hotkeys, function(step)
+      if not editor() or typing() then return false end
+      stepBrush(step)
+      return true
+    end)
+  end
+  local sizeKeyWas = false
+
+  -- 62.1 Ruin ground: the bytes clearBuildingFootprintWithEdgeRubble leaves on a destroyed
+  -- building's inner tiles, on every tile of the brush.
+  local ruin
+  if O.ruins then
+    local site = scanUnique(K.AOB_RUIN_GROUND, "the ruin ground")
+    local RG = K.RUIN_GROUND
+    expectBytes(site + RG.typeBytes[1], RG.typeBytes[2], "the ruin ground")
+    ruin = { flags = rd32(site + RG.flags), mark = rd32(site + RG.mark), type = rd32(site + RG.type) }
+  end
+  local tileForBrush = core.exposeCode(R.tileForBrush, 7, 1)
+  local redraw = core.exposeCode(R.redraw, 2, 1)
+  local mouseSetup, flatSetup = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
+  local out = core.allocate(8, true)
+  local lastTile = nil
+  local function paintRuins(kind, x, y)
+    local base = rd32(R.rows + y * 12) + x
+    local count = rd32(R.brushSizes + rd32(T + R.brushField) * 4)
+    if O.undo ~= nil then O.undo.beginEdit() end
+    for i = 0, count - 1 do
+      tileForBrush(T, 1, i, out, out + 4, base, y)
+      local tile = rd32(out)
+      if tile > 0 and tile < K.MAP_TILES then
+        core.writeByte(T + ruin.type + tile, kind.type)
+        local flags = rd16(T + ruin.flags + tile * 2) & 0xFFFF
+        wr16(T + ruin.flags + tile * 2, (flags & ~K.RUIN_EDGE & 0xFFFF) | K.RUIN_INNER)
+        core.writeByte(T + ruin.mark + tile, K.RUIN_MARK)
+      end
+    end
+    wr32(T + R.logicFlag, 1)
+    wr32(R.macroFlag, 1)
+    redraw(R.minimap, 2)
+  end
+  local function ruinKind(tool)
+    for _, kind in ipairs(K.RUIN_TOOLS) do if kind.tool == tool then return kind end end
+    return nil
+  end
+  local function ruinTick()
+    local kind = ruin ~= nil and ruinKind(rd32(G.subtype)) or nil
+    if kind == nil or rd32(R.clickHeld) == 0 then
+      lastTile = nil
+      return
+    end
+    if rd32(G.onMap) == 0 then return end
+    if rd32(R.flatView) ~= 0 then flatSetup(R.viewport) else mouseSetup(R.viewport) end
+    local x, y = rd32(R.mouseX), rd32(R.mouseY)
+    if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return end
+    local tile = rd32(R.rows + y * 12) + x
+    if tile == lastTile then return end
+    lastTile = tile
+    paintRuins(kind, x, y)
+  end
+
+  local tick = added.brushTick
+  if tick ~= nil then
+    wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
+    wr32(tick + ITEM_ACTION, C.luaPad(function()
+      if not editor() then return end
+      if ownSizeKeys then
+        local now = down(K.VK_OEM_102)
+        if now and not sizeKeyWas and not typing() then stepBrush(down(K.VK_SHIFT) and 1 or -1) end
+        sizeKeyWas = now
+      end
+      updateBrush()
+      ruinTick()
+    end, "the brush tick"))
+  end
+
+  local panel = added.brushPanel
+  if panel == nil then return end
+  -- The panel: the ruin entries while the Textures menu is shown, the shape list and the chance
+  -- slider while a brush tool is chosen.
+  local items = { all = {}, ruins = {}, options = {}, shape = added.brushShape, chance = added.brushChance }
+  local function clickable(address, fn, what)
+    wr32(address + ITEM_TYPE, TYPE_CLICKABLE)
+    wr32(address + ITEM_ACTION, C.luaPad(fn, what))
+    wr32(address + ITEM_RENDER_TYPE, RENDER_NONE)
+    wr32(address + ITEM_TEXT, 0)
+    wr16(address + ITEM_CONTROL, -1)
+    wr16(address + ITEM_HIDDEN, 1)
+    items.all[#items.all + 1] = address
+    guarded[#guarded + 1] = address
+    guarded[#guarded + 1] = 0
+  end
+  local open = false
+  local drag = false
+  for i, kind in ipairs(O.ruins and K.RUIN_TOOLS or {}) do
+    items.ruins[i] = added["ruin" .. i]
+    clickable(items.ruins[i], function() wr32(G.subtype, kind.tool) end, "the ruin ground entries")
+  end
+  if items.shape ~= nil then
+    clickable(items.shape, function() open = not open end, "the brush shape list")
+    for i = 1, #K.BRUSH_SHAPES do
+      items.options[i] = added["brushOption" .. i]
+      clickable(items.options[i], function()
+        local tool = rd32(G.subtype)
+        if B.tools[tool] then stateOf(tool).shape = i end
+        open = false
+      end, "the brush shape list")
+    end
+  end
+  local valueAt
+  if items.chance ~= nil then
+    clickable(items.chance, function()
+      local tool = rd32(G.subtype)
+      if not B.tools[tool] then return end
+      stateOf(tool).chance = valueAt(items.chance)
+      drag = true
+    end, "the random chance slider")
+  end
+  local leftHeld = function() return down(K.LEFT_BUTTON) end
+
+  local rect, listRect = C.takeRect(data), C.takeRect(data)
+  local owner = { items = items.all }
+  local roundedBox = core.exposeCode(G.roundedBox, 6, 1)
+  local colourBox = core.exposeCode(G.colourBox, 6, 1)
+  local textWidth = core.exposeCode(G.textWidth, 4, 1)
+  local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
+  local buffer = core.allocate(128, true)
+  local P = K.HEIGHT_PANEL
+  local box = K.CHECK_BOX_SIZE
+  local function width(text)
+    writeCString(buffer, text)
+    return textWidth(G.textManager, buffer, #text, TOOLTIP_FONT)
+  end
+  local function write(text, x, y)
+    writeCString(buffer, text)
+    shadowedText(G.textManager, buffer, x, y, ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
+  end
+  local function place(address, x, y, w, h)
+    wr32(address + ITEM_X, x)
+    wr32(address + ITEM_Y, y)
+    wr32(address + ITEM_WIDTH, w)
+    wr32(address + ITEM_HEIGHT, h)
+    wr16(address + ITEM_HIDDEN, 0)
+  end
+  valueAt = function(address)
+    local left = rd32(G.menu + MENU_X) + rd32(address + ITEM_X)
+    local w = math.max(1, rd32(address + ITEM_WIDTH))
+    local value = 1 + ((C.mouseX(G) - left) * 99 + w // 2) // w
+    return math.max(1, math.min(100, value))
+  end
+  local shapeLabel = "Brush shape:"
+  local shapeWidth = nil
+
+  wr32(panel + ITEM_TYPE, TYPE_CLICKABLE)    -- no size, so never under the mouse
+  wr32(panel + ITEM_WIDTH, 0)
+  wr32(panel + ITEM_HEIGHT, 0)
+  wr32(panel + ITEM_TEXT, 0)
+  wr16(panel + ITEM_CONTROL, -1)
+  wr16(panel + ITEM_HIDDEN, 0)
+  wr32(panel + ITEM_RENDER_TYPE, RENDER_SIMPLE)
+  wr32(panel + ITEM_RENDER, C.luaPad(function()
+    for _, address in ipairs(items.all) do wr16(address + ITEM_HIDDEN, 1) end
+    local tool = rd32(G.subtype)
+    local S = B.tools[tool] and stateOf(tool) or nil
+    if drag then
+      if not leftHeld() or S == nil then drag = false else S.chance = valueAt(items.chance) end
+    end
+    local rows = {}
+    if #items.ruins > 0 and rd32(G.activeTab) == TEXTURES then
+      local row = {}
+      for i, kind in ipairs(K.RUIN_TOOLS) do
+        row[i] = { item = items.ruins[i], button = true, label = kind.label, chosen = tool == kind.tool }
+      end
+      rows[#rows + 1] = row
+    end
+    if S ~= nil and (items.shape ~= nil or items.chance ~= nil) then
+      local row = {}
+      if items.shape ~= nil then row[#row + 1] = { item = items.shape, list = true } end
+      if items.chance ~= nil then
+        row[#row + 1] = { item = items.chance, slider = true, label = string.format("Random chance %d%%", S.chance) }
+      end
+      rows[#rows + 1] = row
+    else
+      open = false
+    end
+    if #rows == 0 then
+      C.markRect(rect, 0, 0, 0, 0)
+      C.markRect(listRect, 0, 0, 0, 0)
+      return
+    end
+    if shapeWidth == nil then
+      shapeWidth = 0
+      for _, name in ipairs(K.BRUSH_SHAPES) do shapeWidth = math.max(shapeWidth, width(name)) end
+    end
+    local panelWidth = 0
+    for _, row in ipairs(rows) do
+      row.width = 0
+      for _, element in ipairs(row) do
+        if element.list then
+          element.width = width(shapeLabel) + TOOLTIP_PADDING + shapeWidth + 3 * TOOLTIP_PADDING + width("v")
+        elseif element.slider then
+          element.track = P.slider
+          element.width = width("Random chance 100%") + TOOLTIP_PADDING + P.slider
+        else
+          element.width = width(element.label) + 2 * TOOLTIP_PADDING
+        end
+        row.width = row.width + element.width
+      end
+      row.width = row.width + P.gap * (#row - 1)
+      panelWidth = math.max(panelWidth, row.width)
+    end
+    local total = panelWidth + 2 * TOOLTIP_PADDING
+    local height = #rows * box + (#rows - 1) * P.rowGap + 2 * TOOLTIP_PADDING
+    local left, top = lane.spot(G, data, owner, total, height)
+    local bottom = top + height
+    C.markRect(rect, left, top, total, height)
+    local list = nil
+    for r, row in ipairs(rows) do
+      row.y = top + TOOLTIP_PADDING + (r - 1) * (box + P.rowGap)
+      local x = left + TOOLTIP_PADDING + (panelWidth - row.width) // 2
+      for _, element in ipairs(row) do
+        element.x = x
+        if element.track ~= nil then
+          place(element.item, x + element.width - element.track, row.y, element.track, box)
+        else
+          place(element.item, x, row.y, element.width, box)
+        end
+        if element.list then list = element end
+        x = x + element.width + P.gap
+      end
+    end
+    local options = #K.BRUSH_SHAPES
+    local listTop = top - P.dropdown - options * P.optionHeight
+    if open and list ~= nil then
+      for i = 1, options do
+        place(items.options[i], list.x, listTop + (i - 1) * P.optionHeight, list.width, P.optionHeight)
+      end
+      C.markRect(listRect, list.x, listTop, list.width, options * P.optionHeight)
+    else
+      C.markRect(listRect, 0, 0, 0, 0)
+    end
+
+    local offsetX = rd32(G.menu + MENU_X) - rd32(G.menu + MENU_SCROLL) + rd32(G.cameraX)
+    local offsetY = rd32(G.menu + MENU_Y) + rd32(G.cameraY)
+    local white = rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF
+    local function outline(l, t, r, b)
+      colourBox(G.pencil, l, t, r, t + 1, white)
+      colourBox(G.pencil, l, b - 1, r, b, white)
+      colourBox(G.pencil, l, t, l + 1, b, white)
+      colourBox(G.pencil, r - 1, t, r, b, white)
+    end
+    local target = rd32(G.pencil + PENCIL_TARGET)
+    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+    roundedBox(G.pencil, offsetX + left, offsetY + top, offsetX + left + total, offsetY + bottom, BOX_BLEND)
+    for _, row in ipairs(rows) do
+      for _, element in ipairs(row) do
+        local address = element.item
+        local l, t = offsetX + element.x, offsetY + row.y
+        if element.track == nil and (rd16(address + ITEM_HOVERED) ~= 0 or element.chosen) then
+          roundedBox(G.pencil, l, t, l + element.width, t + box, BOX_BLEND)
+        end
+        if element.list then
+          element.headX = l + width(shapeLabel) + TOOLTIP_PADDING
+          outline(element.headX, t + 3, l + element.width, t + box - 3)
+        elseif element.button then
+          outline(l, t + 3, l + element.width, t + box - 3)
+          if element.chosen then outline(l + 1, t + 4, l + element.width - 1, t + box - 4) end
+        elseif element.track ~= nil then
+          local sl = offsetX + rd32(address + ITEM_X)
+          local middle = t + box // 2
+          local st, sb = middle - P.sliderHeight // 2, middle + P.sliderHeight // 2
+          roundedBox(G.pencil, sl, st, sl + element.track, sb, BOX_BLEND)
+          local filled = sl + (element.track * (S.chance - 1)) // 99
+          colourBox(G.pencil, sl, middle - 1, filled, middle + 1, white)
+          colourBox(G.pencil, filled - 2, st - 3, filled + 2, sb + 3, white)
+          outline(sl, st, sl + element.track, sb)
+        end
+      end
+    end
+    if open and list ~= nil then
+      local l = offsetX + list.x
+      roundedBox(G.pencil, l, offsetY + listTop, l + list.width, offsetY + top - P.dropdown, BOX_BLEND)
+      for i = 1, options do
+        local ot = offsetY + listTop + (i - 1) * P.optionHeight
+        if rd16(items.options[i] + ITEM_HOVERED) ~= 0 then
+          roundedBox(G.pencil, l, ot, l + list.width, ot + P.optionHeight, BOX_BLEND)
+        end
+        if i == S.shape then outline(l, ot, l + list.width, ot + P.optionHeight) end
+      end
+    end
+    wr32(G.pencil + PENCIL_TARGET, target)
+
+    local layer = rd32(G.textLayer)
+    wr32(G.textLayer, MAP_LAYER)
+    for _, row in ipairs(rows) do
+      local textY = offsetY + row.y + (box - TOOLTIP_LINE) // 2 + 2
+      for _, element in ipairs(row) do
+        local l = offsetX + element.x
+        if element.list then
+          write(shapeLabel, l, textY)
+          write(K.BRUSH_SHAPES[S.shape], element.headX + TOOLTIP_PADDING, textY)
+          write("v", l + element.width - TOOLTIP_PADDING - width("v"), textY)
+        elseif element.button then
+          write(element.label, l + TOOLTIP_PADDING, textY)
+        else
+          write(element.label, l, textY)
+        end
+      end
+    end
+    if open and list ~= nil then
+      for i = 1, options do
+        local ot = offsetY + listTop + (i - 1) * P.optionHeight
+        write(K.BRUSH_SHAPES[i], offsetX + list.x + TOOLTIP_PADDING, ot + (P.optionHeight - TOOLTIP_LINE) // 2 + 2)
+      end
+    end
+    wr32(G.textLayer, layer)
+    drawTooltipOnTop(data)
+  end, "the brush panel"))
+end
+
+-- The brush hook at getTileForBrush's entry and its frame routine (after the table is in).
+function C.patchBrushes(self, G, data)
+  local B = data.brushes
+  if B == nil or not B.hooked then return end
+  local R = C.resolvePipette(G)
+  local entry = R.tileForBrush
+  expectBytes(entry, K.BRUSH_ENTRY.bytes, "getTileForBrush")
+  local E = K.BRUSH_ENTRY
+  local modeZero = entry + E.size + signed8(byteAt(entry + E.size - 1))
+  local routine = C.assemble("brushFrame", {
+    BR_SEED = B.seed, BR_ACTIVE = B.active, BR_TOOL = B.tool, BR_SAVED = B.saved, SIZES = R.brushSizes,
+    SUBTYPE = G.subtype, GAME_MODE = R.gameMode, MAP_EDITOR = K.MAP_EDITOR,
+  })
+  patchJump(self, entry, E.size, C.assemble("brushShape", {
+    BR_ACTIVE = B.active, BR_LIST = B.list, BR_CHANCE = B.chance, BR_SEED = B.seed,
+    ROWS = R.rows, VALID = C.resolveValidTiles(), MAP_SIZE = K.MAP_SIZE,
+    PREVIEW_START = R.previewSite, PREVIEW_SPAN = K.BRUSH_PREVIEW_SPAN,
+    MODE_ZERO = modeZero, BACK = entry + E.size,
+  }))
+  frame.add("brushes", routine)
+  B.installed = true
+end
