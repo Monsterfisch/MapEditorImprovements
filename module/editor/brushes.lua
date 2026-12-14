@@ -344,6 +344,7 @@ function C.brushMenu(M)
   local mouseSetup, flatSetup = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
   local out = core.allocate(8, true)
   local lastTile = nil
+  local ruinWait = false      -- a ruin entry was just clicked: no painting until that click is let go
   local function paintRuins(kind, x, y)
     local base = rd32(R.rows + y * 12) + x
     local count = rd32(R.brushSizes + rd32(T + R.brushField) * 4)
@@ -371,6 +372,11 @@ function C.brushMenu(M)
     local kind = ruin ~= nil and ruinKind(rd32(G.subtype)) or nil
     if kind == nil or rd32(R.clickHeld) == 0 then
       lastTile = nil
+      if not down(K.LEFT_BUTTON) then ruinWait = false end
+      return
+    end
+    if ruinWait then
+      if not down(K.LEFT_BUTTON) then ruinWait = false end
       return
     end
     if rd32(G.onMap) == 0 then return end
@@ -419,7 +425,10 @@ function C.brushMenu(M)
   local chosenRect = nil     -- the list just closed by a choice: kept off the map until the button is up
   for i, kind in ipairs(O.ruins and K.RUIN_TOOLS or {}) do
     items.ruins[i] = added["ruin" .. i]
-    clickable(items.ruins[i], function() wr32(G.subtype, kind.tool) end, "the ruin ground entries")
+    clickable(items.ruins[i], function()
+      wr32(G.subtype, kind.tool)
+      ruinWait = true
+    end, "the ruin ground entries")
   end
   if items.shape ~= nil then
     clickable(items.shape, function() open = not open end, "the brush shape list")
