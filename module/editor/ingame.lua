@@ -273,7 +273,7 @@ function C.playerSelect(M)
   local choice = scan(K.AOB_PLAYER_CHOICE, "the player shields")
   local flags = rd32(choice + K.PLAYER_CHOICE.flags)
   local S = K.GAME_SHIELDS
-  local copies, drawnOnce = {}, {}
+  local copies = {}
   local zero = buttonPictures("shield0")     -- player 0 (spectating): the white shield, top row's right end
   for p = 0, K.PLAYERS do
     local copy = added["playerShield" .. p]
@@ -310,10 +310,6 @@ function C.playerSelect(M)
       -- edge), like the unit display crests.
       local l = rd32(B.menu + MENU_X) + rd32(G.cameraX) + x
       local t = rd32(B.menu + MENU_Y) + rd32(G.cameraY) + y
-      if not drawnOnce[p] then
-        drawnOnce[p] = true
-        log(INFO, string.format("%s: player %d shield drawn at %d, %d", layout.MODULE_NAME, p, l, t))
-      end
       local target = rd32(G.pencil + layout.PENCIL_TARGET)
       wr32(G.pencil + layout.PENCIL_TARGET, layout.MAP_LAYER)
       local textures = G.textures
@@ -330,7 +326,6 @@ function C.playerSelect(M)
     M.guarded[#M.guarded + 1] = copy
     M.guarded[#M.guarded + 1] = 0
   end
-  local shownOnce = false
   local rect = C.takeRect(M.data)          -- clicks on the shields do not reach the map
   local function placeShields(on)
     on = on and rd8(flag) ~= 0
@@ -342,17 +337,10 @@ function C.playerSelect(M)
     else
       C.markRect(rect, 0, 0, 0, 0)
     end
-    if on and not shownOnce then
-      shownOnce = true
-      log(INFO, string.format("%s: %d player shields opened above the minimap", layout.MODULE_NAME, #copies + 1))
-    end
     local show = on and 0 or 1
     for p = 0, K.PLAYERS do wr16(copies[p] + ITEM_HIDDEN, show) end
   end
-  -- What the game makes of the clicks, logged when it changes: the player played, the menu shown
-  -- and its tab, and the item chosen to place (ucp3.log, to see where a click gets stuck).
-  local chosenItem = rd32(scan(K.AOB_CHOSEN_ITEM, "the chosen build item") + 2)
-  local last, lastPlayer = "", nil
+  local lastPlayer = nil
   -- 56: a player without keep and granary (player 0 too) leaves the build menu on its "place your
   -- keep" tab, where every category is grey; switching to a player who has both opens the first
   -- category the way its button does (`mov [category],esi / call setMenuView(this, 14, 0)`).
@@ -370,14 +358,6 @@ function C.playerSelect(M)
       setMenuView(menuThis, K.BUILD_VIEW, 0)
     end
   end
-  local function report()
-    local now = string.format("player %d, menu %d, tab %d, chosen item %d", rd32(player),
-      rd32(G.activeTab - K.MENU_VIEW_BEFORE_TAB), rd32(G.activeTab), signed(rd32(chosenItem)))
-    if now ~= last then
-      last = now
-      log(INFO, layout.MODULE_NAME .. ": in game: " .. now)
-    end
-  end
   wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
   wr32(tick + ITEM_ACTION, C.luaPad(function()
     local on = shown()
@@ -387,13 +367,6 @@ function C.playerSelect(M)
       if not ok then
         leaveKeepTab = nil
         log(WARNING, layout.MODULE_NAME .. ": leaving the keep tab stopped: " .. tostring(problem))
-      end
-    end
-    if on and report ~= nil then
-      local ok, problem = pcall(report)
-      if not ok then
-        report = nil
-        log(WARNING, layout.MODULE_NAME .. ": in-game click log stopped: " .. tostring(problem))
       end
     end
     wr16(toggle + ITEM_HIDDEN, on and 0 or 1)

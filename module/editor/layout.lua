@@ -330,7 +330,7 @@ K.ENGINEERS_GUILD, K.TUNNELERS_GUILD = 88, 89
 K.TUNNEL_COMMAND, K.TUNNEL_LABEL = 57, "Tunnel"
 K.TUNNEL_WHEN = { [89] = true, [57] = true }
 K.TENTS = { 190, 191, 192, 193, 194, 358 }
-K.TENTS_SHIFT = -200
+K.TENTS_SHIFT = -82
 K.TENTS_WHEN = { [88] = true, [190] = true, [191] = true, [192] = true, [193] = true, [194] = true, [358] = true }
 K.STATUES = { { 320, 313, "2x2" }, { 321, 318, "2x2" }, { 322, 318, "1x1" } }   -- command, picture of, label
 K.FIRST_RUIN = 248
@@ -383,6 +383,11 @@ K.BUILDING_SPRITES = { gms = 8, sprite = 0x1B }
 K.TUNNEL_SIZE = 3
 -- Panels moved left of the screen's middle.
 K.PANEL_SHIFT = { [11] = -150, [12] = -100, [13] = -50, [15] = -100, [30] = -100, [33] = -100 }
+-- The felled tree panel sits higher: at its right end it reaches the menu's two tab buttons (y 410).
+-- Its frame's last row is PANEL_BOTTOM + PANEL_GAP - lift (446 - lift), so 37 ends it at y 409.
+K.FELLED_PANEL_LIFT = 37
+-- The rock panel ends above the rock counter (top at y 396), so 55 ends it at y 391.
+K.ROCK_PANEL_LIFT = 55
 -- The row kept free above the game's description line (editor/lane.lua): a check box row with its
 -- padding, where controls that belong to the description go.
 K.DESCRIPTION_ROW = K.CHECK_BOX_SIZE + 12
@@ -937,8 +942,6 @@ K.TAB_EUROPEAN, K.TAB_ARABIAN = 26, 29
 K.AOB_MAPPER_AVAILABLE = "8B 54 24 04 81 FA B2 00 00 00 74 08 81 FA B3 00 00 00 75 0F A1"
 K.MAPPER_IN_GAMES = { size = 10, firstRuin = 248, lastRuin = 260, firstUnit = 270, lastUnit = 286,
   firstArabian = 350, lastArabian = 357 }
--- The toolbar's click: `mov [chosen build item],esi / mov [..],edi / call / cmp esi,0xBE`.
-K.AOB_CHOSEN_ITEM = "89 35 ? ? ? ? 89 3D ? ? ? ? E8 ? ? ? ? 81 FE BE 00 00 00"
 -- Player 1's shield record (type 0x2000003, x 719, y 462, no size or action, param -10).
 K.AOB_SHIELD_RECORD = "03 00 00 02 CF 02 00 00 CE 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 F6 FF FF FF"
 -- A build category button's click: `push 0 / push 14 / mov ecx,this / mov [category],esi / call

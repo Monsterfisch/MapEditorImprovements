@@ -58,6 +58,9 @@ config-sparse:
           no_heights_iron:
             contents:
               suggested-value: true
+          ruins:
+            contents:
+              suggested-value: true
         water:
           decorations:
             contents:
@@ -164,6 +167,9 @@ config-sparse:
           moat_removal_keeps_ground:
             contents:
               suggested-value: true
+          destroy:
+            contents:
+              suggested-value: true
         herds:
           panel:
             contents:
@@ -179,6 +185,15 @@ config-sparse:
               suggested-value: true
         brushes:
           full_shape:
+            contents:
+              suggested-value: true
+          shapes:
+            contents:
+              suggested-value: true
+          chance:
+            contents:
+              suggested-value: true
+          size_keys:
             contents:
               suggested-value: true
         undo:
@@ -229,6 +244,12 @@ config-sparse:
             contents:
               suggested-value: true
           dust_clouds:
+            contents:
+              suggested-value: true
+          hide_new_ui:
+            contents:
+              suggested-value: true
+          hide_occupation_icons:
             contents:
               suggested-value: true
         grid:

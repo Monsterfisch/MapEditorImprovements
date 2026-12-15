@@ -121,7 +121,6 @@ function C.tileTools(M)
     local count = rd32(R.brushSizes + rd32(T + R.brushField) * 4)
     local size = rd32(sizeWord)
     local changed = {}
-    local skipped = { off = 0, building = 0, blocked = 0, outside = 0 }
     if O.undo ~= nil then O.undo.beginEdit() end
     for _, entry in ipairs(brushTiles(x, y, count)) do
       local tile, ty = entry[1], entry[2]
@@ -137,12 +136,6 @@ function C.tileTools(M)
               wr32(T + R.logic + tile * 4, logic | K.TILE_OFF_FLAG)
               core.writeByte(at, 0)
               changed[#changed + 1] = { tile, ty }
-            elseif not (rd8(at) ~= 0 or logic & K.MAP_BORDER == 0) then
-              skipped.off = skipped.off + 1
-            elseif rd16(T + K.TMS.building + tile * 2) ~= 0 then
-              skipped.building = skipped.building + 1
-            else
-              skipped.blocked = skipped.blocked + 1
             end
           elseif C.tileInsideSize(size, ty, tile) and (rd8(at) == 0 or logic & K.MAP_BORDER ~= 0) then
             wr32(T + R.logic + tile * 4, logic & ~K.MAP_BORDER & 0xFFFFFFFF)
@@ -151,11 +144,6 @@ function C.tileTools(M)
           end
         end
       end
-    end
-    if tool == K.TILE_OFF_TOOL then
-      log(INFO, string.format("Disable tile at %d,%d: brush of %d tiles, %d disabled, skipped: %d already off, "
-        .. "%d under a building, %d under walls or a keep, %d outside the map", x, y, count, #changed,
-        skipped.off, skipped.building, skipped.blocked, count - #changed - skipped.off - skipped.building - skipped.blocked))
     end
     if #changed == 0 then return end
     for _, at in ipairs(changed) do links(R.pathFinding, at[2], at[1]) end
@@ -180,11 +168,19 @@ function C.tileTools(M)
       return
     end
     if state.waitRelease or rd32(G.onMap) == 0 then return end
-    if rd32(R.flatView) ~= 0 then flatSetup(R.viewport) else mouseSetup(R.viewport) end
+    if rd32(R.flatView) ~= 0 then
+      flatSetup(R.viewport)
+    else
+      mouseSetup(R.viewport)
+      -- Holes have no rendered tile. Use the flat cursor's tile when Enable hits tile zero.
+      if tool == K.TILE_ON_TOOL and rd32(R.mouseY) == 0 and tileOf(rd32(R.mouseX), 0) == 0 then
+        flatSetup(R.viewport)
+      end
+    end
     local x, y = rd32(R.mouseX), rd32(R.mouseY)
     if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return end
     local tile = tileOf(x, y)
-    if tile == state.last then return end
+    if tile == 0 or tile == state.last then return end
     state.last = tile
     apply(tool, x, y)
   end

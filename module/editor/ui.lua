@@ -167,6 +167,7 @@ local function makeTreeEntries(G, O, data, panel)
         local shown = math.max(treeStage, K.SMALLEST_FELLED_STAGE)   -- see stageFromBrush
         return FELLED_PICTURE_BASE[math.min(shown, 4)] - logs
       end
+      list.lift = K.FELLED_PANEL_LIFT
       add({ image = panel.images[command], param = 0 })   -- the standing tree
       list[1].chosen = felledLogs == 0 or felledCommand ~= command
       if O.randomMix and treeStage >= 1 and treeStage <= K.MOST_RANDOM_STAGE then
@@ -209,7 +210,7 @@ local function makeRockEntries(G, O, data, panel, rockPicture)
       lock = 0
     end
     local rotation = rd32(G.tileMap + K.TILE_MAP.rotation)
-    local list = {}
+    local list = { lift = K.ROCK_PANEL_LIFT }
     for v = 0, K.ROCK_VARIANTS - 1 do
       local base = rd32(G.rockBases + (size * K.ROCK_VARIANTS + v) * 4)
       local picture = rockPicture(size + 1, base, rotation)
@@ -445,9 +446,9 @@ local function makePanel(G, O, data, panel, entries)
     end
     local total = sum + gap * (#list - 1)
     local menuX = rd32(G.menu + MENU_X)
-    -- Centred on the screen, moved by the panel's shift, kept on the screen.
+    -- Centred on the screen, moved by the panel's shift and lift, kept on the screen.
     local above = list.rectAbove or 0
-    local bottom = PANEL_BOTTOM
+    local bottom = PANEL_BOTTOM - (list.lift or 0)
     if onTopOf ~= nil then bottom = onTopOf.top - 2 * PANEL_GAP - K.PANEL_ROW_SPACE end
     local top = bottom - height
     panel.top = top
