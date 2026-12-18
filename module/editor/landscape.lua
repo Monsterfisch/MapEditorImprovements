@@ -32,9 +32,10 @@ local function hasMenuOptions(O)
   return O.counts or O.growth or O.apple or O.shrubs or O.felled or O.obstacles or O.rocksAndWater or O.sortedRows
     or O.textures or O.variants or O.herds or O.invisibleRocks or O.noStacking or O.noHeightsIron or O.waterDecorations
     or O.undo or O.pipette or O.treePreview or O.maxHeight or O.heightTools or O.lostRocks
-    or O.textureMask or O.birdButtons or O.animalBin or O.groupWarning or O.eraserChoice or O.eraseGulls
+    or O.lostShrubs or O.textureMask or O.birdButtons or O.animalBin or O.groupWarning or O.eraserChoice or O.eraseGulls
     or O.spreadOrder or O.spreadOutlines or O.compass or O.rockPlaced or O.tileTools or O.belowObjects or O.rockGround
     or O.plantVariants or O.plantColours or O.ruins or O.brushShapes or O.brushChance or O.sizeKeys
+    or O.rulers or O.rulerKey
 end
 
 local function enableMenu(self, O)
@@ -79,6 +80,7 @@ local function enableMenu(self, O)
   requireBindings("textureMask", "The texture mask", C.gameModeOf)
   requireBindings("heightTools", "The height brush controls", rockSlots)
   requireBindings("lostRocks", "Clearing lost rock records", rockSlots)
+  requireBindings("lostShrubs", "Clearing lost shrub records", placement, treeSlots)
   if O.variants then
     local ok, problem = pcall(resolveRocks, G)
     if not ok then
@@ -136,6 +138,13 @@ local function enableMenu(self, O)
   if data.pipette ~= nil then
     local ok, problem = pcall(C.patchPipettePreview, self, data.pipette, data.pipetteRead)
     if not ok then log(WARNING, tostring(problem) .. "; the pipette shows the whole brush while taking a tile") end
+  end
+  if O.rulers then
+    local ok, problem = pcall(C.patchRulers, self)
+    if not ok then
+      log(ERROR, "The diagonal rulers are off.")
+      log(WARNING, tostring(problem))
+    end
   end
   if O.ruins then
     local ok, problem = pcall(C.patchRuinTypes, self)

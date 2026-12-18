@@ -3067,6 +3067,21 @@ cmp dword [MODE],MODE_ALL
 je building_find
 cmp dword [MODE],MODE_BUILDINGS
 je building_find
+cmp dword [MODE],MODE_WALLS
+jne building_none
+push ecx
+push dword [esp+16]
+push dword [esp+16]
+push dword [esp+16]
+call FIND
+pop ecx
+cmp dword [ecx+WALL_FOUND],0
+jne building_wall
+mov dword [ecx+BLOCKED],0
+mov dword [ecx+BUILDING_FOUND],-1
+building_wall:
+ret 0xC
+building_none:
 mov dword [ecx+WALL_FOUND],0
 mov dword [ecx+BLOCKED],0
 mov dword [ecx+BUILDING_FOUND],-1
@@ -3534,6 +3549,91 @@ ruin_hover_none:
 xor ecx,ecx
 ruin_hover_back:
 jmp BACK
+]]
+
+-- 66.6: the description line's renderer, then a lua pad (the renderer's argument passed on).
+templates.describeThenAfter = [[
+mov eax,[esp+4]
+push eax
+call ORIGINAL
+add esp,4
+call AFTER
+ret
+]]
+
+-- 64. The ruler button: 0 -> 1 -> 2 -> 3 -> 4 -> 0 (in place of the game's case, which returns).
+templates.rulerCycle = [[
+mov eax,[MODE]
+inc eax
+cmp eax,MODES
+jb ruler_cycle_store
+xor eax,eax
+ruler_cycle_store:
+mov [MODE],eax
+ret
+]]
+
+-- After the drag rule (eax x, ecx y, ebx the map's turn, ebp the mode): modes 3 and 4 move the tile
+-- onto the diagonal through the drag's start, mode 3 the one upright on screen (x - start = y -
+-- start while the map is not turned a quarter), mode 4 the other.
+templates.rulerDiagonal = [[
+cmp ebp,VERTICAL_MODE
+jb ruler_diagonal_back
+cmp ebp,LAST_MODE
+ja ruler_diagonal_back
+mov edx,ebp
+sub edx,VERTICAL_MODE
+test ebx,ebx
+je ruler_diagonal_turned
+cmp ebx,4
+je ruler_diagonal_turned
+xor edx,1
+ruler_diagonal_turned:
+sub eax,[ANCHOR_X]
+sub ecx,[ANCHOR_Y]
+test edx,edx
+jnz ruler_diagonal_other
+add eax,ecx
+sar eax,1
+mov ecx,eax
+jmp ruler_diagonal_add
+ruler_diagonal_other:
+sub eax,ecx
+sar eax,1
+mov ecx,eax
+neg ecx
+ruler_diagonal_add:
+add eax,[ANCHOR_X]
+add ecx,[ANCHOR_Y]
+ruler_diagonal_back:
+mov esi,[ORIGINAL]
+jmp BACK
+]]
+
+-- The ruler button's picture in modes 3 (VERTICAL_MODE) and 4.
+templates.rulerButton = [[
+cmp dword [MODE],VERTICAL_MODE
+jne ruler_button_horizontal
+mov eax,V_NORMAL
+cmp dword [HOVER],0
+je ruler_button_draw
+mov eax,V_HOVER
+jmp ruler_button_draw
+ruler_button_horizontal:
+mov eax,H_NORMAL
+cmp dword [HOVER],0
+je ruler_button_draw
+mov eax,H_HOVER
+ruler_button_draw:
+push dword [PENCIL+PENCIL_TARGET]
+mov dword [PENCIL+PENCIL_TARGET],0
+push dword [ITEM_Y]
+push dword [ITEM_X]
+push eax
+call BLIT
+add esp,12
+pop dword [PENCIL+PENCIL_TARGET]
+ret
 ]]
 
 templates.destroyRubbleRead = [[

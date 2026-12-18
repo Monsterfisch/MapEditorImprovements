@@ -146,6 +146,7 @@ local function resolveSettingsControls()
       return true
     end
     settingsControls = {
+      modal = modal,
       openSettings = openSettings,
       closeSettings = function() open(manager, -1, 0) end,
     }
@@ -287,12 +288,38 @@ function C.enableMapSettings(self, O)
     memory.menuTable(init, K.PROPERTIES_ITEM, K.PROPERTIES_RECORD, "the map menu")
     local items, publish, ensure = C.appendItems(self, init, 1, "the map menu")
     local b = K.SETTINGS_BUTTON
-    C.luaItem(items[1], b.x, b.y, b.width, b.height, controls.openSettings,
-      function() draw.button("Map Settings", false) end, "the Map Settings button")
+    local button = items[1]
+    C.luaItem(button, b.x, b.y, b.width, b.height, controls.openSettings,
+      function()
+        -- 66.1: gone while a menu (Map Settings) is open over the screen
+        if O.hideSettingsButton then
+          local open = rd32(controls.modal) ~= -1
+          wr32(button + ITEM_WIDTH, open and 0 or b.width)
+          wr32(button + ITEM_HEIGHT, open and 0 or b.height)
+          if open then return end
+        end
+        draw.button("Map Settings", false)
+      end, "the Map Settings button")
     publish()
     ensure()
     hooks.registerHookCallback("afterInit", ensure)
   end)
+
+  -- 66.2: "Just Build" in the Map Settings menu reads "Freebuild".
+  if O.freebuildName then
+    local ok, problem = pcall(function()
+      local site = memory.scanUnique(K.AOB_JUST_BUILD, "the Map Settings texts") + K.JUST_BUILD_OPERAND
+      local old = rd32(site)
+      local found = {}
+      for i = 0, #K.JUST_BUILD_TEXT do found[#found + 1] = string.char(core.readByte(old + i) & 0xFF) end
+      if table.concat(found) ~= K.JUST_BUILD_TEXT .. "\0" then error("the text there is not \"Just Build\"", 0) end
+      local text = core.allocate(#K.FREEBUILD_TEXT + 1, true)
+      memory.writeCString(text, K.FREEBUILD_TEXT)
+      table.insert(self.saved, { address = site, bytes = core.readBytes(site, 4) })
+      core.writeCodeInteger(site, text)
+    end)
+    if not ok then log(ERROR, "Renaming Just Build to Freebuild is off. " .. tostring(problem)) end
+  end
 
   -- 38.3-38.9: the menu itself.
   install(O.settingsMenu, "Expanded Map Settings", function()

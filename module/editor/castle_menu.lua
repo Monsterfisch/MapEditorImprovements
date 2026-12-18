@@ -199,8 +199,11 @@ function C.build(G, B, O, barrierGM)
     panels[#panels + 1] = { tab = tab, rows = { row }, shift = K.PANEL_SHIFT[tab] }
   end
   if O.keepParts then
-    choices(K.TAB_KEEPS, K.KEEPS, data.keepMode, { { K.KEEP_ONLY, K.KEEP_LABELS[K.KEEP_ONLY] },
-      { K.KEEP_NO_STOCKPILE, K.KEEP_LABELS[K.KEEP_NO_STOCKPILE] } })
+    local keepChoices = { { K.KEEP_ONLY, K.KEEP_LABELS[K.KEEP_ONLY] },
+      { K.KEEP_NO_STOCKPILE, K.KEEP_LABELS[K.KEEP_NO_STOCKPILE] } }
+    -- 66.8: the whole keep (campfire and stockpile) first, the game's own placement.
+    if O.keepBases then table.insert(keepChoices, 1, { K.KEEP_WHOLE, K.KEEP_LABELS[K.KEEP_WHOLE] }) end
+    choices(K.TAB_KEEPS, K.KEEPS, data.keepMode, keepChoices)
   end
   if O.wallTools then
     -- The crenellations get a panel of their own: low, high and both damaged.
@@ -215,6 +218,7 @@ function C.build(G, B, O, barrierGM)
     end
     choices(K.TAB_CASTLE, { K.CRENEL_WALL }, C.wallWords().mode, labels)
     data.crenelPanel = panels[#panels]
+    if O.crenelPanelsLeft then data.crenelPanel.shift = K.CRENEL_PANEL_SHIFT end   -- 66.7: clear of the counts
   elseif O.damagedWalls then
     choices(K.TAB_CASTLE, K.WALLS, data.damagedWalls, { { 1, K.DAMAGED_LABEL } })
   end
@@ -264,6 +268,23 @@ function C.build(G, B, O, barrierGM)
     insert(B.blockEnd[panel.tab], "painter" .. p)
   end
   if barrierGM then insert(B.blockEnd[K.TAB_RUINS], "barrier") end
+  -- 66.9: how many choices each menu button's panel row has, drawn on the button.
+  local variantCounts = {}
+  if O.variantCounts then
+    for _, panel in ipairs(panels) do
+      for _, row in ipairs(panel.rows) do
+        for command in pairs(row.when or {}) do
+          local button = (B.buttons[panel.tab] or {})[command]
+          if button ~= nil and #row >= 2 then
+            variantCounts[panel.tab] = variantCounts[panel.tab] or {}
+            local counts = variantCounts[panel.tab]
+            counts[button.index] = math.max(counts[button.index] or 0, #row)
+          end
+        end
+      end
+    end
+    for tab in pairs(variantCounts) do insert(B.blockEnd[tab], "variantCounts" .. tab) end
+  end
   if O.wallTools then
     insert(B.blockEnd[K.TAB_CASTLE], "wallSlider")
     insert(B.blockEnd[K.TAB_CASTLE], "wallSliderReset")
@@ -355,7 +376,16 @@ function C.build(G, B, O, barrierGM)
     wr32(barrier + ITEM_RENDER_TYPE, RENDER_SIMPLE)
     wr16(barrier + ITEM_CONTROL, -1)
     wr16(barrier + ITEM_HIDDEN, 1)
-    local draw = C.makeBarrier(G, barrierGM)
+    local thumb = nil
+    if O.barrierPicture then
+      local okThumbs, pictures = pcall(C.buildingPictures, G, B)
+      if okThumbs then
+        thumb = function() return pictures(K.BARRIER_COMMAND) end
+      else
+        log(WARNING, tostring(pictures) .. "; the barrier button shows the sign")
+      end
+    end
+    local draw = C.makeBarrier(G, barrierGM, thumb)
     wr32(barrier + ITEM_RENDER, C.luaPad(function() draw(barrier) end, "the barrier button"))
     local ruins = {}
     for _, button in pairs(B.buttons[K.TAB_RUINS]) do ruins[#ruins + 1] = item(newTable, movedTo[button.index]) end
@@ -417,15 +447,27 @@ function C.build(G, B, O, barrierGM)
   if added.unitColourPanel ~= nil then
     local crests = {}
     for p = 0, K.PLAYERS do crests[p] = added["unitColour" .. p] end
+    data.unitColourAbove = O.unitColourAbove
     local ok, problem = pcall(C.unitColours, C.owner, G, B, data, added.unitColourPanel, crests)
     if not ok then
       log(ERROR, "Choosing unit colors separately is off.")
       log(WARNING, tostring(problem))
     end
   end
+  for tab, counts in pairs(variantCounts) do
+    local into = added["variantCounts" .. tab]
+    local moved = {}
+    for index, count in pairs(counts) do moved[item(newTable, movedTo[index])] = count end
+    local ok, problem = pcall(C.variantCounts, G, B, into, moved)
+    if not ok then
+      log(ERROR, "Variant counts on the building buttons are off.")
+      log(WARNING, tostring(problem))
+    end
+  end
   if added.rotationHead ~= nil then
     local options = {}
     for i = 1, #K.ROTATIONS do options[i] = added["rotation" .. i] end
+    data.rotationMoved, data.rotationGrace = O.rotationMoved, O.rotationNoPlace
     local ok, problem = pcall(C.buildingRotation, C.owner, G, B, data, added.rotationHead, options)
     if not ok then
       wr16(added.rotationHead + ITEM_HIDDEN, 1)
@@ -491,6 +533,13 @@ function C.build(G, B, O, barrierGM)
   -- The band the floating panels share: this menu's items and its description line, which the
   -- building hover text move shifts left.
   lane.prepare(data, newTable, nil, G.hoverRender, O.hoverTextLeft and K.HOVER_TEXT_SHIFT or 0)
+  if O.ruinSizes then
+    local ok, problem = pcall(C.ruinSizeText, G, B, data, newTable, movedTo)
+    if not ok then
+      log(ERROR, "Ruin sizes on the description line are off.")
+      log(WARNING, tostring(problem))
+    end
+  end
   return newTable, data
 end
 

@@ -129,6 +129,13 @@ function M.brushSize(hotkeys, step)
   return smaller and larger
 end
 
+---Switch ruler mode, unbound: the ruler button cycles too.
+---@param press fun(): boolean
+function M.rulerMode(hotkeys, press)
+  return register(hotkeys, "ruler-mode", labels.rulerMode, { kind = "editor" }, false, press,
+    "it stays on its button")
+end
+
 function M.heightPresets(hotkeys, count, select)
   for i = 1, count do
     local label = {}

@@ -10,11 +10,12 @@ local DEFAULTS = {
     hide_new_ui = false, hide_occupation_icons = false },
   trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
-    rocks_and_water = false, plant_variants = false, plant_colours = false },
+    rocks_and_water = false, plant_variants = false, plant_colours = false, remove_lost = false },
   textures = { gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
   water = { decorations = false, foam_on_sea = false },
-  brushes = { full_shape = false, shapes = false, chance = false, size_keys = false },
+  brushes = { full_shape = false, shapes = false, chance = false, size_keys = false, diagonal_rulers = false,
+    ruler_key = false },
   undo = { enabled = false },
   pipette = { enabled = false, select_key_on = false, select_key = "letter_p", read_key_on = false, read_key = "ctrl",
     any_tile_key_on = false, any_tile_key = "alt" },
@@ -27,11 +28,14 @@ local DEFAULTS = {
     moat_removal_keeps_ground = false, moat_any_height = false, moat_dug_keep_ground = false, variant_panels = false, ruined_cathedral = false, all_players = false,
     all_keeps = false, player_zero = false, keep_crests = false, keep_ground = false, rotation = false, unit_colour = false,
     wall_tools = false, menus_in_games = false, player_select_in_games = false, destroy = false,
+    rotation_moved = false, rotation_no_place = false, barrier_picture = false, ruin_sizes = false,
+    crenel_panels_left = false, keep_bases = false, variant_counts = false, unit_colour_above = false,
     destroy_key = "left_shift" },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
-  eraser = { choice = false, seagulls = false },
+  eraser = { choice = false, seagulls = false, walls = false },
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false,
-    path_views_in_games = false, editor_pause_in_games = false, extreme_maps = false },
+    path_views_in_games = false, editor_pause_in_games = false, extreme_maps = false, hide_button = false,
+    freebuild_name = false },
   heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false,
     ford_depth = false },
   grid = { enabled = false, key = "letter_g", outside_editor = false, flattened_only = false, hide_in_v_view = false,
@@ -383,6 +387,9 @@ K.BUILDING_SPRITES = { gms = 8, sprite = 0x1B }
 K.TUNNEL_SIZE = 3
 -- Panels moved left of the screen's middle.
 K.PANEL_SHIFT = { [11] = -150, [12] = -100, [13] = -50, [15] = -100, [30] = -100, [33] = -100 }
+-- 66.9: the variant count box on the building buttons (menu pixels).
+K.VARIANT_COUNT = { font = 0x12, padding = 3, inset = 2, height = 14, textY = 1 }
+K.CRENEL_PANEL_SHIFT = -220              -- 66.7: the crenellation panel, clear of the building counts
 -- The felled tree panel sits higher: at its right end it reaches the menu's two tab buttons (y 410).
 -- Its frame's last row is PANEL_BOTTOM + PANEL_GAP - lift (446 - lift), so 37 ends it at y 409.
 K.FELLED_PANEL_LIFT = 37
@@ -413,6 +420,11 @@ K.VARIANT_ROWS = {
   [K.TAB_GOOD] = { { 160, 6 }, { 166, 3 }, { 169, 3 }, { 313, 5, { 320 } }, { 318, 2, { 321, 322 } } },
   [K.TAB_BAD] = { { 301, 4 } },
 }
+-- 66.6: the description line's state (`mov ecx, state` in its renderer) and the kind a menu
+-- button's description has; the game's getText(group, index) on the text manager.
+K.DESCRIBE_STATE, K.DESCRIBE_BUTTON, K.DESCRIBE_CALL = 6, 1, 0x0A
+K.DESCRIBE_AT = { x = 0x52, y = 0x58 }   -- mov ecx,[x] / mov edi,[y] (camera added and kept)
+K.AOB_GET_TEXT = "8B 44 24 04 8D 50 FB 81 FA ED 00 00 00 56 0F 87"
 K.CAMPFIRE_TYPE = 0x33                   -- the module's barrier is a campfire (placement 58)
 -- rotateFearFactorBuildingVariations, every second: `mov eax,[chosen tool] / add eax,-0xA0 /
 -- cmp eax,0xA8 / ja <end>` before the table that moves the tool to the next variant.
@@ -568,6 +580,11 @@ K.PREVIEW_PART_CALLS = {
 }
 K.ROTATIONS = { { "Default" }, { "90\xB0", 2 }, { "180\xB0", 4 }, { "270\xB0", 6 }, { "Location based", "location" } }
 K.ROTATION_BOX = { x = 12, y = 420, width = 150, height = 22, option = 20 }
+-- 65.1: the list above the building counts (right-aligned with them, at the minimap's right edge),
+-- wide enough for "Rotation: Location based". After a choice its area stays off the map until the
+-- button has been up for ROTATION_GRACE frames (a building is placed on the button's release).
+K.ROTATION_MOVED_WIDTH = 196
+K.ROTATION_GRACE = 8
 -- The right-click ring's compass (45): `cmp eax,3 / jne / mov edx,[next] / push edx / mov ecx,
 -- TileMapState / call setMapRotation` (in a match) and the same with eax (map editor); it draws
 -- its picture with `add ecx,[..] / add edi,0x26 / push ecx / push edi / push 0x10 / mov ecx,
@@ -636,7 +653,12 @@ K.KEEP_GROUND_CALL = 13
 K.KEEP_EPILOGUE = { 0x78, { 0x5F, 0x5E, 0x5D, 0x5B, 0x83, 0xC4, 0x1C, 0xC2, 0x1C, 0x00 } }
 K.KEEPS = { 60, 61, 62 }
 K.KEEP_ONLY, K.KEEP_NO_STOCKPILE = 1, 3   -- the keep panel's choices
-K.KEEP_LABELS = { [1] = "Keep only", [3] = "No stockpile" }
+-- 66.2: the Map Settings render's `mov ecx, "Just Build"` (one of its text choices).
+K.AOB_JUST_BUILD = "EB 36 B9 ? ? ? ? EB 2F B9 ? ? ? ? EB 28 B9"
+K.JUST_BUILD_OPERAND = 3
+K.JUST_BUILD_TEXT, K.FREEBUILD_TEXT = "Just Build", "Freebuild"
+K.KEEP_WHOLE = 0                           -- 66.8: with campfire and stockpile
+K.KEEP_LABELS = { [0] = "Full keep", [1] = "Keep only", [3] = "No stockpile" }
 -- Damaged walls: placeWalls, after a tile is built or repaired (`mov ecx,[esp+0x44] / push esi /
 -- push ecx / mov ecx, PathFindingState / call ...`; esi the tile, edi TileMapState), and its
 -- repair test `cmp byte [esi+edi+damage], 0 / jne / test ebp,ebp / je`.
@@ -1216,6 +1238,7 @@ K.TREE_ROOM_EDGE = 0x10
 -- The variant panels' pictures: the building composed from its tiles, made smaller to fit.
 K.VARIANT_THUMB = { width = 72, height = 84 }
 K.LOST_ROCKS_LABEL = "Remove lost rocks"
+K.LOST_SHRUBS_LABEL = "Remove lost shrubs"
 K.LOST_ROCKS_BUTTON = { padding = 5, height = 22, below = 6 }
 -- The in-game key handlers' guard (five share it): `... cmp [menu guard],-1`, -1 while nothing
 -- takes the keyboard (no text box).
@@ -1349,6 +1372,7 @@ local CREATE_TREE = {
 local STAGES, MAX_STAGE, PLACED_STAGE = 7, 6, 3
 -- Tree fields (from a slot's start; slot 0 starts at LandscapeState + 0x1C).
 local TREES_IN_LANDSCAPE = 0x1C
+K.TREES_IN_LANDSCAPE = TREES_IN_LANDSCAPE
 local TREE = { TYPE = 0x46, CHOPS = 0x72, LYING = 0x76, LOGS = 0x78, STAGE = 0x80 }
 local LYING_FELLED = 2
 local LAST_TREE_TYPE = 4
@@ -1455,6 +1479,14 @@ K.VK_LEFT_SHIFT, K.VK_RIGHT_SHIFT, K.VK_LEFT_CTRL, K.VK_RIGHT_CTRL = 0xA0, 0xA1,
 K.BRUSH_ENTRY = { size = 7, bytes = { 0x83, 0x7C, 0x24, 0x04, 0x00, 0x74 } }
 K.BRUSH_PREVIEW_SPAN = 0x700        -- renderPreviewMapperWithBrush's brush calls, from the preview site
 K.BRUSH_RADII = { 0, 1, 2, 3, 4, 6, 8 }   -- sizes 1..7 (sizes 1-5: size-1; 6 and 7: one and two further)
+-- 64. Rulers. The ruler button's case in the landscape action switch (mode 0 -> 1 -> 2 -> 0), and
+-- the drag rule: mode 1 keeps the start's y, 2 its x (swapped while the map is turned a quarter).
+K.AOB_RULER_CYCLE = "A1 ? ? ? ? 85 C0 75 0B C7 05 ? ? ? ? 01 00 00 00 C3 83 E8 01 F7 D8 1B C0 83 E0 FE 83 C0 02 A3"
+K.AOB_RULER_RULE = "85 DB 8B C7 8B CE 74 17 83 FB 04 74 12 83 FD 02 75 08 8B 0D ? ? ? ? EB 1C 83 FD 01 EB 10 83 FD 01 75 08 8B 0D ? ? ? ? EB 0A 83 FD 02 75 05 A1 ? ? ? ? 8B 35 ? ? ? ?"
+-- site: `mov esi,[...]` after the rule (eax x, ecx y, ebx the map's turn, ebp the mode)
+K.RULER_RULE = { site = 0x36, size = 6, anchorY = 0x14, anchorX = 0x32 }
+K.RULER_MODES, K.RULER_MODES_GAME, K.RULER_VERTICAL = 5, 3, 3
+K.RULER_BUTTON = 204
 K.BRUSH_SHAPES = { "Diamond", "Square", "Circle", "Plus", "X", "Vertical line", "Horizontal line", "Diagonal /",
   "Diagonal \\" }
 -- The lines are meant as seen on screen: map tile lists 6 (dx = dy), 7 (dx = -dy), 8 (dy = 0) and

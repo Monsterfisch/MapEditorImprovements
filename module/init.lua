@@ -129,6 +129,7 @@ require("editor.castle_menu")
 require("editor.castle")
 require("editor.extreme_maps")
 require("editor.brushes")
+require("editor.ruler")
 local frame = require("editor.frame")
 local grid = require("editor.grid")
 
@@ -274,6 +275,7 @@ local function enable(self, config)
     heightTools = setting(config, "heights", "tool_options") == true,
     setHeights = setting(config, "heights", "tool_options") == true and C.setHeightSettings(config.heights) or nil,
     lostRocks = setting(config, "rocks", "remove_lost") == true,
+    lostShrubs = setting(config, "trees", "remove_lost") == true,
     invertKey = invertKey,
     textureMask = setting(config, "textures", "mask") == true,
     tileTools = setting(config, "rocks", "tile_tools") == true,
@@ -284,6 +286,7 @@ local function enable(self, config)
     animalBin = setting(config, "herds", "animal_bin") == true,
     groupWarning = setting(config, "herds", "group_warning") == true,
     eraserChoice = setting(config, "eraser", "choice") == true,
+    eraseWalls = setting(config, "eraser", "walls") == true,
     eraseGulls = setting(config, "eraser", "seagulls") == true,
     spreadOrder = spreadOrder,
     spreadOutlines = setting(config, "trees", "spread_outlines") == true,
@@ -292,8 +295,11 @@ local function enable(self, config)
     brushShapes = setting(config, "brushes", "shapes") == true,
     brushChance = setting(config, "brushes", "chance") == true,
     sizeKeys = setting(config, "brushes", "size_keys") == true,
+    rulers = setting(config, "brushes", "diagonal_rulers") == true,
+    rulerKey = setting(config, "brushes", "ruler_key") == true,
     undo = self.undo,
   }
+  if O.eraseWalls and O.eraserChoice and layout.K.ERASER_MODES[layout.K.ERASE_WALLS + 1] == nil then table.insert(layout.K.ERASER_MODES, layout.K.ERASE_WALLS_MODE) end
   if setting(config, "pipette", "enabled") == true then
     O.pipette = {
       selectKeyOn = selectKey ~= nil, selectKey = selectKey,
@@ -315,6 +321,14 @@ local function enable(self, config)
     keepParts = setting(config, "castle", "keep_parts") == true,
     keepGround = setting(config, "castle", "keep_ground") == true,
     rotation = setting(config, "castle", "rotation") == true,
+    rotationMoved = setting(config, "castle", "rotation_moved") == true,
+    barrierPicture = setting(config, "castle", "barrier_picture") == true,
+    ruinSizes = setting(config, "castle", "ruin_sizes") == true,
+    crenelPanelsLeft = setting(config, "castle", "crenel_panels_left") == true,
+    keepBases = setting(config, "castle", "keep_bases") == true,
+    variantCounts = setting(config, "castle", "variant_counts") == true,
+    unitColourAbove = setting(config, "castle", "unit_colour_above") == true,
+    rotationNoPlace = setting(config, "castle", "rotation_no_place") == true,
     unitColour = setting(config, "castle", "unit_colour") == true,
     compass = setting(config, "menu", "compass") == true,
     damagedWalls = setting(config, "castle", "damaged_walls") == true,
@@ -362,8 +376,10 @@ local function enable(self, config)
     lockedMaps = setting(config, "map_settings", "show_locked") == true,
     settingsButton = settingsButton,
     settingsMenu = settingsMenu,
+    hideSettingsButton = setting(config, "map_settings", "hide_button") == true,
+    freebuildName = setting(config, "map_settings", "freebuild_name") == true,
   }
-  if settings.lockedMaps or settings.settingsButton or settings.settingsMenu then
+  if settings.lockedMaps or settings.settingsButton or settings.settingsMenu or settings.freebuildName then
     C.enableMapSettings(self, settings)
   end
   if castle.severalKeeps or castle.looseBuildings then C.enableExtraBuildings(self, castle) end

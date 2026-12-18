@@ -90,6 +90,10 @@ K.ERASER_MODES = {                       -- in the order of the numbers above
   { label = "All" }, { label = "Animals", tab = 235 }, { label = "Units", build = 26 },
   { label = "Buildings", build = 30 }, { label = "Vegetation", tab = 234 }, { label = "Rocks", tab = 237 },
 }
+-- 66.3: Erase walls (mode 6, added to the list above when on): walls, crenellations and stairs of
+-- any player, nothing else.
+K.ERASE_WALLS = 6
+K.ERASE_WALLS_MODE = { label = "Walls", build = 31 }
 K.ERASER_ENTRY_WIDTH = 72
 K.PANEL_PICTURE_GAP = 2
 K.ROCK_ORGANISM_FIRST = 2000
@@ -430,7 +434,8 @@ function C.patchEraserChoice(self, G, choice, gulls)
   local animalTable = core.allocate(K.ANIMAL_TYPES, true)
   core.writeBytes(animalTable, animals)
   local modes = { MODE = E.mode, MODE_ALL = K.ERASE_ALL, MODE_ANIMALS = K.ERASE_ANIMALS, MODE_UNITS = K.ERASE_UNITS,
-    MODE_BUILDINGS = K.ERASE_BUILDINGS, MODE_PLANTS = K.ERASE_PLANTS, MODE_ROCKS = K.ERASE_ROCKS }
+    MODE_BUILDINGS = K.ERASE_BUILDINGS, MODE_PLANTS = K.ERASE_PLANTS, MODE_ROCKS = K.ERASE_ROCKS,
+    MODE_WALLS = K.ERASE_WALLS }
   local function with(values)
     for k, v in pairs(modes) do values[k] = v end
     return values

@@ -25,6 +25,7 @@ local MENU_X = layout.MENU_X
 local MENU_Y = layout.MENU_Y
 local MENU_SCROLL = layout.MENU_SCROLL
 local ROCKS = layout.ROCKS
+local VEGETATION = layout.VEGETATION
 local IRON_COMMAND = layout.IRON_COMMAND
 local K = layout.K
 local C = layout.C
@@ -239,6 +240,34 @@ function C.removeLostRocks(G, R)
     local inUse = G.firstRock + (id - 1) * G.rockSize
     if rd16(inUse) ~= 0 and not named[id] then
       core.writeBytes(inUse - K.ROCK_SLOT.inUse, zeros)
+      removed = removed + 1
+    end
+  end
+  return removed
+end
+
+-- 66.4: tree and shrub slots in use that no tile of the map names any more (a shrub stacked on
+-- another took its tile): freed the way removeTree frees a slot (zeroed from the slot's start),
+-- without touching any tile. Answers how many.
+function C.removeLostShrubs(G, R)
+  local T = R.tileMap
+  local named = {}
+  for tile = 0, K.MAP_TILES - 1 do
+    local number = rd16(T + R.organism + tile * 2) & 0xFFFF
+    if number > 0 and number < K.FIRST_ROCK_NUMBER then named[number] = true end
+  end
+  local slotStart = G.landscape + K.TREES_IN_LANDSCAPE
+  local inUseOffset = G.firstTree - (slotStart + G.treeSize)
+  if inUseOffset < 0 or inUseOffset >= G.treeSize then
+    error(MODULE_NAME .. ": the tree slots are not laid out the way this module knows")
+  end
+  local zeros = {}
+  for i = 1, G.treeSize do zeros[i] = 0 end
+  local removed = 0
+  for id = 1, G.treeSlots do
+    local start = slotStart + id * G.treeSize
+    if rd16(start + inUseOffset) ~= 0 and not named[id] then
+      core.writeBytes(start, zeros)
       removed = removed + 1
     end
   end
@@ -728,74 +757,93 @@ function C.heightsMenu(M)
   end
 
 
-  -- The lost rocks button, bottom right of the Rocks menu (both Rocks tabs).
-  if O.lostRocks then
+  -- The lost rocks button, bottom right of the Rocks menu (both Rocks tabs), and the lost shrubs
+  -- button, bottom right of the Vegetation menu.
+  if O.lostRocks or O.lostShrubs then
     local R = C.resolvePipette(G)
     local roundedBox = core.exposeCode(G.roundedBox, 6, 1)
     local textWidth = core.exposeCode(G.textWidth, 4, 1)
     local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
-    local buffer = core.allocate(64, true)
     local B = K.LOST_ROCKS_BUTTON
-    local report = "Takes rocks off the map's list that no tile has any more"
-    for _, tab in ipairs({ ROCKS, K.ROCKS_SKIRMISH }) do
+    local function lostButton(into, tab, buttons, label, report, remove, what)
+      local buffer = core.allocate(64, true)
+      wr32(into + ITEM_TYPE, TYPE_CLICKABLE)
+      wr32(into + ITEM_ACTION, C.luaPad(function()
+        if O.undo ~= nil then O.undo.beginEdit() end
+        report = remove()
+        log(INFO, MODULE_NAME .. ": " .. report)
+      end, what))
+      wr32(into + ITEM_TEXT, 0)
+      wr16(into + ITEM_CONTROL, -1)
+      wr16(into + ITEM_HIDDEN, 1)
+      local box = added["invisible" .. tab]
+      M.places[#M.places + 1] = function(measure)
+        local right, bottom = nil, nil
+        for _, address in ipairs(buttons) do
+          local x = rd32(address + ITEM_X)
+          if (x & 0xFFFFFFFF) == PLACED_BY_CONTROL then return false end
+          local w, h = measure(address)
+          if w == nil then return false end
+          right = math.max(right or 0, x + w)
+          bottom = math.max(bottom or 0, rd32(address + ITEM_Y) + h)
+        end
+        if right == nil then return true end
+        writeCString(buffer, label)
+        local w = textWidth(G.textManager, buffer, #label, TOOLTIP_FONT) + 2 * B.padding
+        local y = bottom - B.height
+        if box ~= nil and rd16(box + ITEM_HIDDEN) == 0 then
+          y = math.max(y, rd32(box + ITEM_Y) + K.CHECK_BOX_SIZE + B.below)
+        end
+        wr32(into + ITEM_X, right + K.CHECK_BOX_GAP)
+        wr32(into + ITEM_Y, y)
+        wr32(into + ITEM_WIDTH, w)
+        wr32(into + ITEM_HEIGHT, B.height)
+        wr16(into + ITEM_HIDDEN, 0)
+        return true
+      end
+      -- Drawn in the menu, like the tab numbers.
+      wr32(into + ITEM_RENDER_TYPE, RENDER_SIMPLE)
+      wr32(into + ITEM_RENDER, C.luaPad(function()
+        if rd16(into + ITEM_HIDDEN) ~= 0 then return end
+        local l = rd32(G.menu + MENU_X) - rd32(G.menu + MENU_SCROLL) + rd32(into + ITEM_X)
+        local t = rd32(G.menu + MENU_Y) + rd32(into + ITEM_Y)
+        local w = rd32(into + ITEM_WIDTH)
+        roundedBox(G.pencil, l, t, l + w, t + B.height, BOX_BLEND)
+        if rd16(into + ITEM_HOVERED) ~= 0 then roundedBox(G.pencil, l, t, l + w, t + B.height, BOX_BLEND) end
+        writeCString(buffer, label)
+        shadowedText(G.textManager, buffer, l + B.padding, t + (B.height - TOOLTIP_LINE) // 2 + 2, ALIGN_LEFT,
+          TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
+      end, what))
+      M.tooltips[#M.tooltips + 1] = { item = into, lines = function() return { report } end,
+        raise = K.CHECK_BOX_TOOLTIP_RAISE }
+    end
+    for _, tab in ipairs(O.lostRocks and { ROCKS, K.ROCKS_SKIRMISH } or {}) do
       local into = added["lostRocks" .. tab]
       if into ~= nil then
-        wr32(into + ITEM_TYPE, TYPE_CLICKABLE)
-        wr32(into + ITEM_ACTION, C.luaPad(function()
-          if O.undo ~= nil then O.undo.beginEdit() end
-          local removed = C.removeLostRocks(G, R)
-          report = removed == 0 and "No lost rocks on this map"
-            or string.format("Removed %d lost rock%s", removed, removed == 1 and "" or "s")
-          log(INFO, MODULE_NAME .. ": " .. report)
-        end, "the lost rocks button"))
-        wr32(into + ITEM_TEXT, 0)
-        wr16(into + ITEM_CONTROL, -1)
-        wr16(into + ITEM_HIDDEN, 1)
         local buttons = {}
         for _, rock in ipairs(G.rockButtons) do
           if rock.block == tab then buttons[#buttons + 1] = item(M.newTable, M.moved(rock.index)) end
         end
-        local box = added["invisible" .. tab]
-        M.places[#M.places + 1] = function(measure)
-          local right, bottom = nil, nil
-          for _, address in ipairs(buttons) do
-            local x = rd32(address + ITEM_X)
-            if (x & 0xFFFFFFFF) == PLACED_BY_CONTROL then return false end
-            local w, h = measure(address)
-            if w == nil then return false end
-            right = math.max(right or 0, x + w)
-            bottom = math.max(bottom or 0, rd32(address + ITEM_Y) + h)
-          end
-          if right == nil then return true end
-          writeCString(buffer, K.LOST_ROCKS_LABEL)
-          local w = textWidth(G.textManager, buffer, #K.LOST_ROCKS_LABEL, TOOLTIP_FONT) + 2 * B.padding
-          local y = bottom - B.height
-          if box ~= nil and rd16(box + ITEM_HIDDEN) == 0 then
-            y = math.max(y, rd32(box + ITEM_Y) + K.CHECK_BOX_SIZE + B.below)
-          end
-          wr32(into + ITEM_X, right + K.CHECK_BOX_GAP)
-          wr32(into + ITEM_Y, y)
-          wr32(into + ITEM_WIDTH, w)
-          wr32(into + ITEM_HEIGHT, B.height)
-          wr16(into + ITEM_HIDDEN, 0)
-          return true
-        end
-        -- Drawn in the menu, like the tab numbers.
-        wr32(into + ITEM_RENDER_TYPE, RENDER_SIMPLE)
-        wr32(into + ITEM_RENDER, C.luaPad(function()
-          if rd16(into + ITEM_HIDDEN) ~= 0 then return end
-          local l = rd32(G.menu + MENU_X) - rd32(G.menu + MENU_SCROLL) + rd32(into + ITEM_X)
-          local t = rd32(G.menu + MENU_Y) + rd32(into + ITEM_Y)
-          local w = rd32(into + ITEM_WIDTH)
-          roundedBox(G.pencil, l, t, l + w, t + B.height, BOX_BLEND)
-          if rd16(into + ITEM_HOVERED) ~= 0 then roundedBox(G.pencil, l, t, l + w, t + B.height, BOX_BLEND) end
-          writeCString(buffer, K.LOST_ROCKS_LABEL)
-          shadowedText(G.textManager, buffer, l + B.padding, t + (B.height - TOOLTIP_LINE) // 2 + 2, ALIGN_LEFT,
-            TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
-        end, "the lost rocks button"))
-        M.tooltips[#M.tooltips + 1] = { item = into, lines = function() return { report } end,
-          raise = K.CHECK_BOX_TOOLTIP_RAISE }
+        lostButton(into, tab, buttons, K.LOST_ROCKS_LABEL, "Takes rocks off the map's list that no tile has any more",
+          function()
+            local removed = C.removeLostRocks(G, R)
+            return removed == 0 and "No lost rocks on this map"
+              or string.format("Removed %d lost rock%s", removed, removed == 1 and "" or "s")
+          end, "the lost rocks button")
       end
+    end
+    local into = O.lostShrubs and added.lostShrubs or nil
+    if into ~= nil then
+      local buttons = {}
+      for _, button in pairs(G.buttons) do
+        if button.block == VEGETATION then buttons[#buttons + 1] = item(M.newTable, M.moved(button.index)) end
+      end
+      lostButton(into, VEGETATION, buttons, K.LOST_SHRUBS_LABEL,
+        "Takes trees and shrubs off the map's list that no tile has any more", function()
+          local removed = C.removeLostShrubs(G, R)
+          return removed == 0 and "No lost shrubs on this map"
+            or string.format("Removed %d lost shrub%s", removed, removed == 1 and "" or "s")
+        end, "the lost shrubs button")
     end
   end
 end

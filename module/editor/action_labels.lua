@@ -123,6 +123,17 @@ return {
     es = "Pincel más pequeño",
     fa = "قلم‌موی کوچک‌تر",
   },
+  rulerMode = {
+    en = "Switch ruler mode",
+    de = "Linealmodus wechseln",
+    fr = "Changer le mode de règle",
+    ru = "Сменить режим линейки",
+    hu = "Vonalzómód váltása",
+    tr = "Cetvel modunu değiştir",
+    ch = "切换标尺模式",
+    es = "Cambiar modo de regla",
+    fa = "تغییر حالت خط‌کش",
+  },
   brushLarger = {
     en = "Larger brush",
     de = "Größerer Pinsel",

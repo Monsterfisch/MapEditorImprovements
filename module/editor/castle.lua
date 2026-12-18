@@ -11,6 +11,7 @@ local ITEM_IMAGE = layout.ITEM_IMAGE
 local IMAGE_INDEX_MASK = layout.IMAGE_INDEX_MASK
 local IMAGE_SIZE = layout.IMAGE_SIZE
 local PANEL_BOTTOM = layout.PANEL_BOTTOM
+local PANEL_GAP = layout.PANEL_GAP
 local MENU_X = layout.MENU_X
 local MENU_Y = layout.MENU_Y
 local ITEM_WIDTH = layout.ITEM_WIDTH
@@ -372,6 +373,7 @@ function C.buildingRotation(self, G, B, data, head, options)
   local text = core.allocate(64, true)
   local open = false
   local closing = false                    -- a choice closed the list while the button is down
+  local released = 0                       -- frames the button has been up since that choice
   local editorRotation = false
   local choice = 1
   local rect = C.takeRect(data)            -- clicks on the list do not reach the map
@@ -394,6 +396,24 @@ function C.buildingRotation(self, G, B, data, head, options)
     return entry[2]
   end
   local box = K.ROTATION_BOX
+  local moved = data.rotationMoved
+  if moved then box = { x = box.x, y = box.y, width = K.ROTATION_MOVED_WIDTH, height = box.height, option = box.option } end
+  -- Moved: right-aligned with the building counts, just above them (or above the panel line).
+  local function place()
+    if not moved or B.minimapX == nil then return end
+    local counts = data.laneExtra ~= nil and data.laneExtra.counts or nil
+    local bottom = counts ~= nil and counts.y or PANEL_BOTTOM
+    local x, y = B.minimapX + B.minimapWidth - box.width, bottom - PANEL_GAP - box.height
+    if x == box.x and y == box.y then return end
+    box.x, box.y = x, y
+    wr32(head + ITEM_X, x)
+    wr32(head + ITEM_Y, y)
+    for i, o in ipairs(options) do
+      wr32(o + ITEM_X, x)
+      wr32(o + ITEM_Y, y - (#K.ROTATIONS - i + 1) * box.option)
+      wr32(o + ITEM_WIDTH, box.width)
+    end
+  end
   local function write(str, x, y)
     writeCString(text, str)
     shadowedText(G.textManager, text, x, y, ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
@@ -421,11 +441,23 @@ function C.buildingRotation(self, G, B, data, head, options)
       C.markRect(rect, 0, 0, 0, 0)
       return
     end
+    place()
     wr32(head + ITEM_WIDTH, box.width)
-    -- The list's area stays off the map until the button that chose an entry is let go.
-    if closing and (asyncKey(K.LEFT_BUTTON) & 0x8000) == 0 then closing = false end
+    -- The list's area stays off the map until the button that chose an entry has been let go for
+    -- a few frames (the game places a chosen building when the button comes up).
+    if closing then
+      if (asyncKey(K.LEFT_BUTTON) & 0x8000) == 0 then
+        released = released + 1
+        if released > (data.rotationGrace and K.ROTATION_GRACE or 0) then closing = false end
+      else
+        released = 0
+      end
+    end
     local listHeight = (open or closing) and #K.ROTATIONS * box.option or 0
     C.markRect(rect, box.x, box.y - listHeight, box.width, box.height + listHeight)
+    if moved and data.laneExtra ~= nil then
+      data.laneExtra.rotation = { x = box.x, y = box.y, w = box.width, h = box.height }
+    end
     for _, o in ipairs(options) do wr16(o + ITEM_HIDDEN, open and 0 or 1) end
     local tool = rd32(chosenTool)
     if turns(tool) then
@@ -479,6 +511,7 @@ function C.buildingRotation(self, G, B, data, head, options)
       choice = i
       open = false
       closing = true
+      released = 0
     end, nil, "the rotation list")
     wr16(o + ITEM_HIDDEN, 1)
   end
@@ -630,6 +663,25 @@ function C.unitColours(self, G, B, data, panel, crests)
   local width = 2 * TOOLTIP_PADDING + labelWidth + TOOLTIP_PADDING + (K.PLAYERS + 1) * (w + P.gap) - P.gap
   local height = h + 2 * TOOLTIP_PADDING
   local top = PANEL_BOTTOM - P.above - height       -- above the building counts
+  local left, crestsLeft, crestsTop = P.x, P.x + 2 * TOOLTIP_PADDING + labelWidth, top + TOOLTIP_PADDING
+  -- 66.10: where the other panels go (centred above the menu, at their bottom line), the label
+  -- on a line of its own above the crests.
+  local above = data.unitColourAbove
+  local crestsWidth = (K.PLAYERS + 1) * (w + P.gap) - P.gap
+  if above then
+    width = 2 * TOOLTIP_PADDING + math.max(labelWidth, crestsWidth)
+    height = 3 * TOOLTIP_PADDING + TOOLTIP_LINE + h
+    top = PANEL_BOTTOM - height
+  end
+  local function placeAbove()
+    left = (rd32(G.screenWidth) - width) // 2 - rd32(B.menu + MENU_X)
+    crestsLeft = left + (width - crestsWidth) // 2
+    crestsTop = top + 2 * TOOLTIP_PADDING + TOOLTIP_LINE
+    for p = 0, K.PLAYERS do
+      wr32(crests[p] + ITEM_X, crestsLeft + p * (w + P.gap))
+      wr32(crests[p] + ITEM_Y, crestsTop)
+    end
+  end
   local rect = C.takeRect(data)
   local lastPlayer = rd32(player)
   for p = 0, K.PLAYERS do
@@ -698,13 +750,14 @@ function C.unitColours(self, G, B, data, panel, crests)
       for p = 0, K.PLAYERS do wr16(crests[p] + ITEM_HIDDEN, 1) end
       return
     end
+    if above then placeAbove() end
     for p = 0, K.PLAYERS do wr16(crests[p] + ITEM_HIDDEN, 0) end
-    C.markRect(rect, P.x, top, width, height)
+    C.markRect(rect, left, top, width, height)
     local ox = rd32(B.menu + MENU_X) + rd32(G.cameraX)
     local oy = rd32(B.menu + MENU_Y) + rd32(G.cameraY)
     local target = rd32(G.pencil + PENCIL_TARGET)
     wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
-    roundedBox(G.pencil, ox + P.x, oy + top, ox + P.x + width, oy + top + height, BOX_BLEND)
+    roundedBox(G.pencil, ox + left, oy + top, ox + left + width, oy + top + height, BOX_BLEND)
     local t = G.textures
     local mode = rd32(t + TEXTURES_MODE)
     wr32(t + TEXTURES_MODE, MAP_LAYER)
@@ -723,7 +776,8 @@ function C.unitColours(self, G, B, data, panel, crests)
     local layer = rd32(G.textLayer)
     wr32(G.textLayer, MAP_LAYER)
     writeCString(text, selecting() and P.selectedLabel or P.label)
-    shadowedText(G.textManager, text, ox + P.x + TOOLTIP_PADDING, oy + top + (height - TOOLTIP_LINE) // 2 + 2,
+    local textY = above and top + TOOLTIP_PADDING or top + (height - TOOLTIP_LINE) // 2 + 2
+    shadowedText(G.textManager, text, ox + left + TOOLTIP_PADDING, oy + textY,
       ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
     wr32(G.textLayer, layer)
   end, "the unit display player")

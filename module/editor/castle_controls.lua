@@ -48,6 +48,7 @@ local scan = memory.scan
 local scanUnique = memory.scanUnique
 local readOperand = memory.readOperand
 local readCallTarget = memory.readCallTarget
+local expectBytes = memory.expectBytes
 local item = memory.item
 local writeCString = memory.writeCString
 local rd32 = memory.rd32
@@ -208,7 +209,7 @@ function C.resolveBarrierPicture(G)
 end
 
 -- The Barrier button in the Ruins tab uses the game's "no workers" sign.
-function C.makeBarrier(G, gm)
+function C.makeBarrier(G, gm, thumb)
   local roundedBox = core.exposeCode(G.roundedBox, 6, 1)
   local textWidth = core.exposeCode(G.textWidth, 4, 1)
   local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
@@ -268,9 +269,28 @@ function C.makeBarrier(G, gm)
     return { address = storeRawPicture(w, h, pixels), width = w, height = h }
   end
 
+  -- 66.5: the barrier's own picture as it stands on the map (thumb: C.buildingPictures for its
+  -- command), made to fit the button; the sign while that cannot be made.
+  local own = nil
   return function(barrier)
     local x, y = rd32(G.itemX), rd32(G.itemY)
     local width, height = rd32(barrier + ITEM_WIDTH), rd32(barrier + ITEM_HEIGHT)
+    if thumb ~= nil and own == nil then
+      local ok, picture = pcall(thumb)
+      if not ok or picture == false then
+        own = false
+      elseif picture ~= nil then
+        own = C.shrink(G, picture, { width = math.max(width - 4, 8), height = math.max(height - 4, 8) })
+      end
+    end
+    if own then
+      local target = rd32(G.pencil + PENCIL_TARGET)
+      wr32(G.pencil + PENCIL_TARGET, K.SCREEN_LAYER)
+      if rd32(G.hover) ~= 0 then roundedBox(G.pencil, x, y, x + width - 1, y + height - 1, BOX_BLEND) end
+      blit(own.address, x + (width - own.width) // 2, y + (height - own.height) // 2)
+      wr32(G.pencil + PENCIL_TARGET, target)
+      return
+    end
     if sign == nil then sign = cut() end
     local target = rd32(G.pencil + PENCIL_TARGET)
     wr32(G.pencil + PENCIL_TARGET, K.SCREEN_LAYER)
@@ -687,6 +707,111 @@ function C.keepCrests(G, B, data, at)
   wr32(at + ITEM_TEXT, 0)
   wr16(at + ITEM_CONTROL, -1)
   wr16(at + ITEM_HIDDEN, 0)
+end
+
+
+-- 66.6: the description line of a ruin ("Ruins", the game's own text in the game's language) gets
+-- the ruin's size after it, "Ruins (2x2)": while a ruin button is under the mouse, or a ruin is the
+-- chosen tool and the line shows the ruins' text. The description item's renderer runs first, then
+-- the size goes right after the text it drew.
+function C.ruinSizeText(G, B, data, newTable, movedTo)
+  local description = data.description
+  if description == nil or rd32(description + ITEM_RENDER) ~= G.hoverRender then
+    error(MODULE_NAME .. ": the castle menu's description line is not the one this module knows")
+  end
+  local state = rd32(G.hoverRender + K.DESCRIBE_STATE)
+  -- Where the line was drawn: the describer leaves its map surface position in these words.
+  local describe = readCallTarget(G.hoverRender, K.DESCRIBE_CALL, "the description line renderer")
+  expectBytes(describe + K.DESCRIBE_AT.x - 2, { 0x8B, 0x0D }, "the description line renderer")
+  expectBytes(describe + K.DESCRIBE_AT.y - 2, { 0x8B, 0x3D }, "the description line renderer")
+  local atX, atY = rd32(describe + K.DESCRIBE_AT.x), rd32(describe + K.DESCRIBE_AT.y)
+  local getText = core.exposeCode(scanUnique(K.AOB_GET_TEXT, "the game's texts"), 3, 1)
+  local textWidth = core.exposeCode(G.textWidth, 4, 1)
+  local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
+  local sizeOf = core.exposeCode(scan(K.AOB_BUILDING_SIZE, "the building sizes"), 2, 1)
+  local chosenTool = rd32(scanUnique(K.AOB_CHOSEN_TOOL, "the chosen building") + 2)
+  local first, last = K.FIRST_RUIN, K.FIRST_RUIN + K.VARIANT_GROUPS[0x27].count - 1
+  local ruins = {}
+  for command, button in pairs(B.buttons[K.TAB_RUINS] or {}) do
+    if command >= first and command <= last then
+      ruins[#ruins + 1] = { item = item(newTable, movedTo[button.index]), command = command }
+    end
+  end
+  local sizes = {}
+  local buffer = core.allocate(32, true)
+  local learned = nil                        -- the ruins' text: { group, index }
+  local after = C.luaPad(function()
+    if rd32(state) ~= K.DESCRIBE_BUTTON then return end
+    local group, index = rd32(state + 4), rd32(state + 8)
+    local command = nil
+    for _, ruin in ipairs(ruins) do
+      if rd16(ruin.item + ITEM_HOVERED) ~= 0 then command = ruin.command end
+    end
+    if command ~= nil then
+      learned = { group, index }
+    elseif learned ~= nil and group == learned[1] and index == learned[2] then
+      local tool = rd32(chosenTool)
+      if tool >= first and tool <= last then command = tool end
+    end
+    if command == nil then return end
+    local text = getText(G.textManager, group, index)
+    if text == 0 then return end
+    local length = 0
+    while length < 80 and (rd8(text + length) & 0xFF) ~= 0 do length = length + 1 end
+    if sizes[command] == nil then sizes[command] = sizeOf(0, command) end
+    local size = sizes[command]
+    if size < 1 or size > 13 then return end
+    local suffix = string.format(" (%dx%d)", size, size)
+    writeCString(buffer, suffix)
+    local x = rd32(atX) + textWidth(G.textManager, text, length, TOOLTIP_FONT)
+    local layer = rd32(G.textLayer)
+    wr32(G.textLayer, MAP_LAYER)
+    shadowedText(G.textManager, buffer, x, rd32(atY), ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
+    wr32(G.textLayer, layer)
+  end, "the ruin sizes")
+  wr32(description + ITEM_RENDER, core.allocateAssembly(templates.describeThenAfter, {
+    ORIGINAL = G.hoverRender, AFTER = after,
+  }))
+end
+
+
+-- 66.9: the number of a button's variants in a thin box at its top right corner, over the button.
+-- buttons: { [item] = count }.
+function C.variantCounts(G, B, into, buttons)
+  local colourBox = core.exposeCode(G.colourBox, 6, 1)
+  local roundedBox = core.exposeCode(G.roundedBox, 6, 1)
+  local textWidth = core.exposeCode(G.textWidth, 4, 1)
+  local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
+  local text = core.allocate(16, true)
+  local V = K.VARIANT_COUNT
+  C.luaItem(into, 0, 0, 0, 0, nil, function()
+    local ox = rd32(B.menu + MENU_X) + rd32(G.cameraX)
+    local oy = rd32(B.menu + MENU_Y) + rd32(G.cameraY)
+    local target = rd32(G.pencil + PENCIL_TARGET)
+    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+    local layer = rd32(G.textLayer)
+    wr32(G.textLayer, MAP_LAYER)
+    local white = rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF
+    for button, count in pairs(buttons) do
+      if rd16(button + ITEM_HIDDEN) == 0 and rd32(button + ITEM_WIDTH) > 0 then
+        local label = tostring(count)
+        writeCString(text, label)
+        local w = textWidth(G.textManager, text, #label, V.font) + 2 * V.padding
+        local r = ox + rd32(button + ITEM_X) + rd32(button + ITEM_WIDTH) - V.inset
+        local t = oy + rd32(button + ITEM_Y) + V.inset
+        local l, b = r - w, t + V.height
+        roundedBox(G.pencil, l, t, r, b, BOX_BLEND)
+        colourBox(G.pencil, l, t, r, t + 1, white)
+        colourBox(G.pencil, l, b - 1, r, b, white)
+        colourBox(G.pencil, l, t, l + 1, b, white)
+        colourBox(G.pencil, r - 1, t, r, b, white)
+        shadowedText(G.textManager, text, l + V.padding, t + V.textY, ALIGN_LEFT, TOOLTIP_COLOUR, 0, V.font, 0, 0)
+      end
+    end
+    wr32(G.textLayer, layer)
+    wr32(G.pencil + PENCIL_TARGET, target)
+  end, "the variant counts")
+  wr16(into + ITEM_HIDDEN, 0)
 end
 
 return true

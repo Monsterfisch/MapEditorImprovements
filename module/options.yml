@@ -280,6 +280,14 @@ options:
       type: boolean
       value: false
     header: '{{rocks_remove_lost}}'
+  - url: map-editor-improvements.trees.remove_lost
+    name: map-editor-improvements-trees-remove-lost
+    text: '{{trees_remove_lost_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_remove_lost}}'
   - url: map-editor-improvements.rocks.tile_tools
     name: map-editor-improvements-rocks-tile-tools
     text: '{{rocks_tile_tools_tooltip}}'
@@ -654,6 +662,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_tower_ruins}}'
+  - url: map-editor-improvements.castle.ruin_sizes
+    name: map-editor-improvements-castle-ruin-sizes
+    text: '{{castle_ruin_sizes_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_ruin_sizes}}'
   - url: map-editor-improvements.castle.tunnel_and_tents
     name: map-editor-improvements-castle-tunnel-and-tents
     text: '{{castle_tunnel_and_tents_tooltip}}'
@@ -678,6 +694,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_barrier}}'
+  - url: map-editor-improvements.castle.barrier_picture
+    name: map-editor-improvements-castle-barrier-picture
+    text: '{{castle_barrier_picture_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_barrier_picture}}'
   - url: map-editor-improvements.castle.tower_engines_anywhere
     name: map-editor-improvements-castle-tower-engines-anywhere
     text: '{{castle_tower_engines_tooltip}}'
@@ -702,6 +726,30 @@ options:
       type: boolean
       value: false
     header: '{{castle_variant_panels}}'
+  - url: map-editor-improvements.castle.variant_counts
+    name: map-editor-improvements-castle-variant-counts
+    text: '{{castle_variant_counts_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_variant_counts}}'
+  - url: map-editor-improvements.castle.rotation_moved
+    name: map-editor-improvements-castle-rotation-moved
+    text: '{{castle_rotation_moved_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_rotation_moved}}'
+  - url: map-editor-improvements.castle.rotation_no_place
+    name: map-editor-improvements-castle-rotation-no-place
+    text: '{{castle_rotation_no_place_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_rotation_no_place}}'
   - url: map-editor-improvements.castle.ruined_cathedral
     name: map-editor-improvements-castle-ruined-cathedral
     text: '{{castle_ruined_cathedral_tooltip}}'
@@ -826,6 +874,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_keep_parts}}'
+  - url: map-editor-improvements.castle.keep_bases
+    name: map-editor-improvements-castle-keep-bases
+    text: '{{castle_keep_bases_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_keep_bases}}'
   - url: map-editor-improvements.castle.keep_ground
     name: map-editor-improvements-castle-keep-ground
     text: '{{castle_keep_ground}}'
@@ -899,6 +955,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_all_keeps}}'
+  - url: map-editor-improvements.castle.unit_colour_above
+    name: map-editor-improvements-castle-unit-colour-above
+    text: '{{castle_unit_colour_above_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_unit_colour_above}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -924,6 +988,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_damaged_walls}}'
+  - url: map-editor-improvements.castle.crenel_panels_left
+    name: map-editor-improvements-castle-crenel-panels-left
+    text: '{{castle_crenel_panels_left_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_crenel_panels_left}}'
   - url: map-editor-improvements.castle.moat_kinds
     name: map-editor-improvements-castle-moat-kinds
     text: '{{castle_moat_kinds_tooltip}}'
@@ -1029,6 +1101,22 @@ options:
       type: boolean
       value: false
     header: '{{brushes_shapes}}'
+  - url: map-editor-improvements.brushes.diagonal_rulers
+    name: map-editor-improvements-brushes-diagonal-rulers
+    text: '{{brushes_diagonal_rulers_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{brushes_diagonal_rulers}}'
+  - url: map-editor-improvements.brushes.ruler_key
+    name: map-editor-improvements-brushes-ruler-key
+    text: '{{brushes_ruler_key_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{brushes_ruler_key}}'
   - url: map-editor-improvements.brushes.chance
     name: map-editor-improvements-brushes-chance
     text: '{{brushes_chance_tooltip}}'
@@ -1322,6 +1410,14 @@ options:
       type: boolean
       value: false
     header: '{{eraser_seagulls}}'
+  - url: map-editor-improvements.eraser.walls
+    name: map-editor-improvements-eraser-walls
+    text: '{{eraser_walls_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{eraser_walls}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -1339,6 +1435,22 @@ options:
       type: boolean
       value: false
     header: '{{map_settings_show_locked}}'
+  - url: map-editor-improvements.map_settings.hide_button
+    name: map-editor-improvements-map-settings-hide-button
+    text: '{{map_settings_hide_button_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{map_settings_hide_button}}'
+  - url: map-editor-improvements.map_settings.freebuild_name
+    name: map-editor-improvements-map-settings-freebuild-name
+    text: '{{map_settings_freebuild_name_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{map_settings_freebuild_name}}'
   - url: map-editor-improvements.map_settings.menu
     name: map-editor-improvements-map-settings-menu
     text: '{{map_settings_menu_tooltip}}'

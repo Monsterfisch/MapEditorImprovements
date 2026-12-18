@@ -122,6 +122,10 @@ local function buildTable(G, O, bins)
     end
     insert(INFO_BEFORE_ITEM, "pipettePanel")
   end
+  if O.rulers then
+    insert(MAP_CLICK_ITEM, "rulerTick")
+    insert(INFO_BEFORE_ITEM, "rulerIcon")
+  end
   local brushTicks, brushPanel = C.brushItems(O)
   for _, kind in ipairs(brushTicks) do insert(MAP_CLICK_ITEM, kind) end
   for _, kind in ipairs(brushPanel) do insert(INFO_BEFORE_ITEM, kind) end
@@ -131,7 +135,7 @@ local function buildTable(G, O, bins)
   end
   if O.textureMask then insert(G.firstBlock, "maskButton") end
   if O.counts or O.obstacles or O.rocksAndWater or O.invisibleRocks or O.apple or O.textures or O.waterDecorations
-      or O.maxHeight or O.lostRocks or O.textureMask or #bins > 0 then
+      or O.maxHeight or O.lostRocks or O.lostShrubs or O.textureMask or #bins > 0 then
     insert(G.firstBlock, "tooltip")
   end
   if G.blockEnd[K.HEIGHTS_TAB] == nil or G.buttons[K.MIN_HEIGHT_TOOL] == nil then
@@ -194,6 +198,7 @@ local function buildTable(G, O, bins)
       if G.blockEnd[tab] ~= nil then insert(G.blockEnd[tab], "lostRocks" .. tab) end
     end
   end
+  if O.lostShrubs and G.blockEnd[VEGETATION] ~= nil then insert(G.blockEnd[VEGETATION], "lostShrubs") end
   local tileKinds, belowKinds = { "tileTick" }, {}
   if O.tileTools then
     insert(MAP_CLICK_ITEM, "tileTick")
@@ -661,7 +666,7 @@ local function buildTable(G, O, bins)
     wr16(iron + ITEM_CONTROL, -1)
     wr16(iron + ITEM_HIDDEN, 1)
   end
-  if O.maxHeight or O.heightTools or O.lostRocks then
+  if O.maxHeight or O.heightTools or O.lostRocks or O.lostShrubs then
     local counts = { rows = #rows, places = #places, tooltips = #tooltips, guarded = #guarded }
     local ok, problem = pcall(C.heightsMenu, { G = G, O = O, data = data, added = added, copyOf = copyOf,
       button = button, moved = moved, newTable = newTable, rows = rows, newButtons = newButtons, places = places,
@@ -670,6 +675,7 @@ local function buildTable(G, O, bins)
       if O.maxHeight then log(ERROR, "Max Height is off.") end
       if O.heightTools then log(ERROR, "The height brush controls are off.") end
       if O.lostRocks then log(ERROR, "Clearing lost rock records is off.") end
+      if O.lostShrubs then log(ERROR, "Clearing lost shrub records is off.") end
       log(WARNING, tostring(problem))
       for i = #rows, counts.rows + 1, -1 do rows[i] = nil end
       for i = #places, counts.places + 1, -1 do places[i] = nil end
@@ -679,6 +685,7 @@ local function buildTable(G, O, bins)
       local kinds = C.heightItems(O)
       if O.heightTools then kinds[#kinds + 1] = "heightTick" end
       for _, tab in ipairs({ ROCKS, K.ROCKS_SKIRMISH }) do kinds[#kinds + 1] = "lostRocks" .. tab end
+      kinds[#kinds + 1] = "lostShrubs"
       for _, kind in ipairs(kinds) do              -- harmless: never hit, never drawn, no action
         local into = added[kind]
         if into ~= nil then
@@ -987,6 +994,28 @@ local function buildTable(G, O, bins)
     end
   end
 
+  if O.rulers or O.rulerKey then
+    local count = #guarded
+    local ok, problem = pcall(C.rulerMenu, { G = G, O = O, data = data, added = added, guarded = guarded,
+      button = button })
+    if not ok then
+      log(ERROR, "The diagonal rulers and the ruler key are off.")
+      log(WARNING, tostring(problem))
+      for i = #guarded, count + 1, -1 do guarded[i] = nil end
+      for _, kind in ipairs({ "rulerIcon", "rulerTick" }) do   -- harmless: never hit, never drawn, no action
+        local into = added[kind]
+        if into ~= nil then
+          wr32(into + ITEM_TYPE, TYPE_CLICKABLE)
+          wr32(into + ITEM_WIDTH, 0)
+          wr32(into + ITEM_HEIGHT, 0)
+          wr32(into + ITEM_ACTION, 0)
+          wr32(into + ITEM_RENDER, 0)
+          wr32(into + ITEM_RENDER_TYPE, RENDER_NONE)
+          wr16(into + ITEM_HIDDEN, 1)
+        end
+      end
+    end
+  end
   if #brushTicks > 0 then
     local count = #guarded
     local ok, problem = pcall(C.brushMenu, { G = G, O = O, data = data, added = added, guarded = guarded })
