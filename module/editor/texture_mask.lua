@@ -162,7 +162,8 @@ function C.patchTextureMask(self, G, data)
     TEST_MASK = rd32(tree + TM.test), BACK = tree + TM.size, FLAG = loose, GAME_MODE = G.gameMode,
     MAP_EDITOR = K.MAP_EDITOR, LOOSE_MASK = rd32(tree + TM.test) & ~K.TREE_GROUND.loose,
   }) }
-  local rock = scan(K.AOB_MASK_ROCK, "placeRock")
+  C.placeRockAt = C.placeRockAt or scan(K.AOB_MASK_ROCK, "placeRock")   -- shared: the hook below changes its first bytes
+  local rock = C.placeRockAt
   stubs[#stubs + 1] = { rock, K.MASK_ROCK.size, C.assemble("rockMask", {
     MASK_CHECK = check, MAP_SIZE = K.MAP_SIZE, VALID = validTiles, ROWS = R.rows, BACK = rock + K.MASK_ROCK.size,
   }) }

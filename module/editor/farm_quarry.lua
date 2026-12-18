@@ -211,7 +211,9 @@ local function farmPanel(G, B, data, added, guarded, tab)
   local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
   local function down(key) return (asyncKey(key) % 0x10000) >= 0x8000 end
   -- placeRock (thiscall: x, y, kind; kind 0: a 1x1 rock), with the invisible rock flag on.
-  local placeRock = core.exposeCode(scanUnique(K.AOB_PLACE_ROCK, "placeRock"), 4, 1)
+  -- the texture mask hooks its first bytes, so take the address it found
+  C.placeRockAt = C.placeRockAt or scanUnique(K.AOB_PLACE_ROCK, "placeRock")
+  local placeRock = core.exposeCode(C.placeRockAt, 4, 1)
   local invisible = C.invisibleRockFlag()
   C.patchInvisibleRocks(C.owner, { invisibleRocks = invisible })
   local names = rd32(scan(K.AOB_GM_LIST, "the GM table loader") + K.GM_LIST.address)
