@@ -30,6 +30,7 @@ local DEFAULTS = {
     wall_tools = false, menus_in_games = false, player_select_in_games = false, destroy = false,
     rotation_moved = false, rotation_no_place = false, barrier_picture = false, ruin_sizes = false,
     crenel_panels_left = false, keep_bases = false, variant_counts = false, unit_colour_above = false,
+    farm_tiles = false, stone_piles = false,
     destroy_key = "left_shift" },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false, walls = false },
@@ -133,7 +134,9 @@ K.ROCK_PREVIEW = { size = 9, mouseY = 5, tileMap = 0x12, first = { -0x0B, { 0x8B
 -- TileMapState fields: the rock tool's rotation and rotation mode, the map's turn (0, 6, 4,
 -- 2), and what getBuildingSizeIndexMappingData(tile, size) leaves for a footprint tile.
 K.TILE_MAP = { rotation = 0x554890, mode = 0x554894, orientation = 0x55489C,
-  tileX = 0x55498C, tileY = 0x554990, tilePicture = 0x554994 }
+  tileX = 0x55498C, tileY = 0x554990, tilePicture = 0x554994,
+  -- the ground picture layer (map section 1001) and the word the farms clear bits 2-3 of with it
+  gfx = 0x52480, gfxFlags = 0x301C80, gfxKeep = 0xFFF3 }
 -- The rock stamping in the map renderer: `mov eax,[esi+tileY] / add eax,[esp+10]` right after
 -- the footprint call, and getRandomRockImageOffset (mov eax,[esp+4] / mov eax,[eax*4+table]).
 K.AOB_ROCK_STAMP = "8B 86 90 49 55 00 03 44 24 10"
@@ -774,7 +777,8 @@ K.KEEP_TYPES = { [40] = true, [41] = true, [42] = true, [43] = true, [44] = true
 K.CAMPGROUND_TYPE = 55                   -- the keep's campfire area (not the barrier's campfire)
 K.STOCKPILE_TYPE = 10
 -- Building fields from the start of a building (BuildingsState + 0x14 is building 0).
-K.BUILDING = { first = 0x14, type = 0xD2, owner = 0xD6, x = 0xEE, y = 0xF0, size = 0xF8, uid = 0x2A8 }
+K.BUILDING = { first = 0x14, type = 0xD2, owner = 0xD6, x = 0xEE, y = 0xF0, size = 0xF8, uid = 0x2A8,
+  stone = 0x130 }
 K.CREST = { lift = 120, rects = 40, selected = 8 }
 -- The crest tooltip's lines ({player}: "player N"); gap: between crest and box.
 K.CREST_TOOLTIP = {
@@ -1181,6 +1185,29 @@ K.MASK_ROCK = { size = 5 }
 -- The mask button: at the top left of the menu's panel, right of the category buttons (menu
 -- coordinates; the category buttons sit at user controls 137..182, 460).
 K.MASK_BUTTON = { x = 240, y = 455 }
+-- 69.4 The farm tile panel: tile_farmland.gm1 (gm 14, 62 single tiles) in the rows asked for
+-- (wheat 1-37, the dairy fences and young apple tree 56-62, hops 38-55); the tool it chooses (no
+-- building command: the build click handler ignores it); placeRock's own start (x, y, kind).
+K.FARM_COMMANDS = { 70, 71, 72, 73 }
+K.FARM_TILE_TOOL = 0x1F9
+K.FARMLAND = { gm = 14, pictures = 62, name = "74 69 6C 65 5F 66 61 72 6D 6C 61 6E 64 00",   -- "tile_farmland"
+  thumb = { width = 32, height = 64 }, freezeLabel = "Freeze tile",
+  rows = { { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 },
+    { 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 },
+    { 33, 34, 35, 36, 37, 56, 57, 58, 59, 60, 61, 62 },
+    { 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55 } } }
+K.FARM_PANEL = { cell = 36, gap = 2, rowGap = 4, inset = 2 }
+K.AOB_PLACE_ROCK = "51 8B 44 24 08 53 55 56 57 33 DB 33 FF 3D 8F 01 00 00 8B F1 BD 01 00 00 00"
+-- 69.5 The quarry stone pile on its own (command 109, building type 21) and its stone count:
+-- where the game adds stone to a building, `push 4 / push edi / mov ecx,BuildingsState / call
+-- ... / add [ecx+stone],ebx ... / push edi / mov ecx,BuildingsState / call recount / push edi /
+-- mov ecx,TileMapState / ... / call redraw`.
+K.QUARRY_COMMAND, K.QUARRY_PILE_COMMAND, K.QUARRY_PILE_TYPE = 56, 109, 21
+K.PILE_MOST = 48
+K.QUARRY_TAB_COMMANDS = { 55, 56 }                -- ox tether and quarry: the quarry's tab
+K.AOB_PILE_STONE = "6A 04 57 B9 ? ? ? ? E8 ? ? ? ? 85 C0 74 ? 8B 86 ? ? ? ? 01 9E ? ? ? ? 8B CF 69 C9 ? ? ? ? 01 99 ? ? ? ? 83 C0 FF 89 86 ? ? ? ? 8D 81 ? ? ? ? 57 B9 ? ? ? ? E8 ? ? ? ? 57 B9 ? ? ? ? 89 9E ? ? ? ? E8"
+K.PILE_STONE = { field = 39, buildings = 60, recount = 64, redraw = 81 }
+K.QUARRY_PANEL = { gap = 6, inset = 3, columns = 8, quarryLabel = "Quarry", pileLabel = "Stone pile" }
 K.HEIGHT_PANEL = { gap = 14, slider = 112, rangeSlider = 256, sliderHeight = 10, dropdown = 6, optionHeight = 20,
   rowGap = 4 }
 -- The height range of raise, lower and equalize (the game's: 8 .. 128 for raise and lower, 8 ..

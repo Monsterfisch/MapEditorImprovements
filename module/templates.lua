@@ -999,6 +999,12 @@ jmp BACK
 
 -- Action of a panel entry that is a way of placing a tool: remember the choice, then choose the
 -- tool (ACTION with the entry's command).
+-- 69.5: a lua pad (it keeps the registers and the stack), then the menu action.
+templates.luaThenAction = [[
+call PAD
+jmp ACTION
+]]
+
 templates.setChoice = [[
 mov dword [FLAG],VALUE
 jmp ACTION

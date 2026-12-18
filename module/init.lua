@@ -126,6 +126,7 @@ local enableRandomPreview = landscape.enableRandomPreview
 require("editor.castle_controls")
 require("editor.walls")
 require("editor.castle_menu")
+require("editor.farm_quarry")
 require("editor.castle")
 require("editor.extreme_maps")
 require("editor.brushes")
@@ -326,6 +327,8 @@ local function enable(self, config)
     ruinSizes = setting(config, "castle", "ruin_sizes") == true,
     crenelPanelsLeft = setting(config, "castle", "crenel_panels_left") == true,
     keepBases = setting(config, "castle", "keep_bases") == true,
+    farmTiles = setting(config, "castle", "farm_tiles") == true,
+    stonePiles = setting(config, "castle", "stone_piles") == true,
     variantCounts = setting(config, "castle", "variant_counts") == true,
     unitColourAbove = setting(config, "castle", "unit_colour_above") == true,
     rotationNoPlace = setting(config, "castle", "rotation_no_place") == true,
@@ -387,7 +390,8 @@ local function enable(self, config)
       or castle.towerEngines or castle.keepParts
       or castle.damagedWalls or castle.hoverTextLeft or castle.undo or castle.moatKinds or castle.moatOnMarsh
       or castle.moatRemoval or castle.ruinedCathedral or castle.allPlayers or castle.allKeeps or castle.playerZero or castle.keepCrests or castle.wallTools
-      or castle.keepGround or castle.rotation or castle.compass or castle.unitColour or castle.playerSelect then
+      or castle.keepGround or castle.rotation or castle.compass or castle.unitColour or castle.playerSelect
+      or castle.farmTiles or castle.stonePiles then
     local ok, problem = pcall(C.enable, self, castle)
     if not ok then
       log(ERROR, "Castle editor menu changes are off.")

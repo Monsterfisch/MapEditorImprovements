@@ -1,0 +1,599 @@
+-- 69.4 The farm tile panel: every tile of tile_farmland.gm1 in rows above the farms' menu, painted
+--      on the map tile by tile (the tile's picture in the ground picture layer, as the farms set
+--      it), optionally under an invisible rock so the picture stays ("freeze tile"; the ground
+--      under a rock is never redrawn, also without this module).
+-- 69.5 The quarry panel: the quarry and a quarry stone pile on its own (the game's command 109),
+--      the pile with a list of how many stones a new one holds (as the game adds stone to a pile:
+--      the stone count, then the storage recount and the pile's tiles redrawn).
+local layout = require("editor.layout")
+local templates = layout.templates
+local MODULE_NAME = layout.MODULE_NAME
+local ITEM_TYPE = layout.ITEM_TYPE
+local ITEM_X = layout.ITEM_X
+local ITEM_Y = layout.ITEM_Y
+local ITEM_WIDTH = layout.ITEM_WIDTH
+local ITEM_HEIGHT = layout.ITEM_HEIGHT
+local ITEM_ACTION = layout.ITEM_ACTION
+local ITEM_PARAM = layout.ITEM_PARAM
+local ITEM_RENDER = layout.ITEM_RENDER
+local ITEM_RENDER_TYPE = layout.ITEM_RENDER_TYPE
+local ITEM_TEXT = layout.ITEM_TEXT
+local ITEM_CONTROL = layout.ITEM_CONTROL
+local ITEM_HOVERED = layout.ITEM_HOVERED
+local ITEM_HIDDEN = layout.ITEM_HIDDEN
+local TYPE_CLICKABLE = layout.TYPE_CLICKABLE
+local RENDER_NONE = layout.RENDER_NONE
+local RENDER_SIMPLE = layout.RENDER_SIMPLE
+local MENU_X = layout.MENU_X
+local MENU_Y = layout.MENU_Y
+local MENU_SCROLL = layout.MENU_SCROLL
+local PENCIL_TARGET = layout.PENCIL_TARGET
+local BOX_BLEND = layout.BOX_BLEND
+local TOOLTIP_FONT = layout.TOOLTIP_FONT
+local TOOLTIP_COLOUR = layout.TOOLTIP_COLOUR
+local TOOLTIP_LINE = layout.TOOLTIP_LINE
+local TOOLTIP_PADDING = layout.TOOLTIP_PADDING
+local ALIGN_LEFT = layout.ALIGN_LEFT
+local MAP_LAYER = layout.MAP_LAYER
+local K = layout.K
+local C = layout.C
+local memory = require("editor.memory")
+local scan = memory.scan
+local scanUnique = memory.scanUnique
+local readCallTarget = memory.readCallTarget
+local writeCString = memory.writeCString
+local rd32 = memory.rd32
+local rd16 = memory.rd16
+local rd8 = memory.rd8
+local wr32 = memory.wr32
+local wr16 = memory.wr16
+local resolveRocks = require("editor.native").resolveRocks
+local makeRockPictures = require("editor.sprites").makeRockPictures
+local drawTooltipOnTop = require("editor.ui").drawTooltipOnTop
+local lane = require("editor.lane")
+
+-- The tab whose buttons include all these commands.
+local function tabOf(B, commands)
+  for tab, buttons in pairs(B.buttons) do
+    local all = B.blockEnd[tab] ~= nil
+    for _, command in ipairs(commands) do all = all and buttons[command] ~= nil end
+    if all then return tab end
+  end
+  return nil
+end
+
+-- The item names C.build inserts for these panels, by the tab they go in: { tab, names }.
+function C.farmQuarryItems(B, O)
+  local lists = {}
+  if O.farmTiles then
+    local tab = tabOf(B, K.FARM_COMMANDS)
+    if tab == nil then
+      log(ERROR, "The farm tile panel is off: the farms' menu was not found.")
+    else
+      local names = {}
+      for i = 1, K.FARMLAND.pictures do names[#names + 1] = "farmTile" .. i end
+      names[#names + 1] = "farmFreeze"
+      names[#names + 1] = "farmPanel"
+      lists[#lists + 1] = { tab, names }
+    end
+  end
+  if O.stonePiles then
+    local tab = tabOf(B, K.QUARRY_TAB_COMMANDS)
+    if tab == nil then
+      log(ERROR, "The quarry panel is off: the quarry's menu button was not found.")
+    else
+      local names = { "quarryEntry", "pileEntry" }
+      for i = 1, K.PILE_MOST do names[#names + 1] = "pileOption" .. i end
+      names[#names + 1] = "quarryPanel"
+      lists[#lists + 1] = { tab, names }
+    end
+  end
+  return lists
+end
+
+-- The drawing tools both panels share.
+local function drawing(G)
+  local D = {}
+  D.roundedBox = core.exposeCode(G.roundedBox, 6, 1)
+  D.colourBox = core.exposeCode(G.colourBox, 6, 1)
+  D.blit = core.exposeCode(G.blit, 3, 0)
+  local textWidth = core.exposeCode(G.textWidth, 4, 1)
+  local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
+  local buffer = core.allocate(128, true)
+  function D.width(text)
+    writeCString(buffer, text)
+    return textWidth(G.textManager, buffer, #text, TOOLTIP_FONT)
+  end
+  function D.write(text, x, y)
+    writeCString(buffer, text)
+    shadowedText(G.textManager, buffer, x, y, ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
+  end
+  function D.outline(l, t, r, b)
+    local white = rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF
+    D.colourBox(G.pencil, l, t, r, t + 1, white)
+    D.colourBox(G.pencil, l, b - 1, r, b, white)
+    D.colourBox(G.pencil, l, t, l + 1, b, white)
+    D.colourBox(G.pencil, r - 1, t, r, b, white)
+  end
+  function D.place(address, x, y, w, h)
+    wr32(address + ITEM_X, x)
+    wr32(address + ITEM_Y, y)
+    wr32(address + ITEM_WIDTH, w)
+    wr32(address + ITEM_HEIGHT, h)
+    wr16(address + ITEM_HIDDEN, 0)
+  end
+  return D
+end
+
+-- A menu item that runs `action` (a lua function, or the address of injected code) when clicked;
+-- drawn by its panel.
+local function clickable(address, action, what, list, guarded, tab, param)
+  wr32(address + ITEM_TYPE, TYPE_CLICKABLE)
+  wr32(address + ITEM_ACTION, type(action) == "function" and C.luaPad(action, what) or action)
+  wr32(address + ITEM_PARAM, param or 0)
+  wr32(address + ITEM_RENDER_TYPE, RENDER_NONE)
+  wr32(address + ITEM_TEXT, 0)
+  wr16(address + ITEM_CONTROL, -1)
+  wr16(address + ITEM_HIDDEN, 1)
+  list[#list + 1] = address
+  guarded[#guarded + 1] = address
+  guarded[#guarded + 1] = tab
+end
+
+-- The panel's own item: no size (never under the mouse), its renderer draws the panel.
+local function painter(address, render, what)
+  wr32(address + ITEM_TYPE, TYPE_CLICKABLE)
+  wr32(address + ITEM_WIDTH, 0)
+  wr32(address + ITEM_HEIGHT, 0)
+  wr32(address + ITEM_TEXT, 0)
+  wr16(address + ITEM_CONTROL, -1)
+  wr16(address + ITEM_HIDDEN, 0)
+  wr32(address + ITEM_RENDER_TYPE, RENDER_SIMPLE)
+  wr32(address + ITEM_RENDER, C.luaPad(render, what))
+end
+
+-- Where renderMap draws a tile on the map surface (as the tree preview works it out).
+local function makeSurface(R)
+  local T = R.tileMap
+  return function(x, y, tile)
+    local vp = R.viewport
+    local turn = K.SCREEN_TURN[rd32(T + K.TILE_MAP.orientation)]
+    if turn == nil or rd32(vp + K.VIEWPORT.zoomedOut) ~= 0 then return nil end
+    local bias = rd32(vp + K.VIEWPORT.bias) == 0 and 0 or 0x40
+    local column = rd32(vp + K.VIEWPORT.x) // K.TILE_WIDTH
+    local row = (rd32(vp + K.VIEWPORT.y) + bias) // K.TILE_HEIGHT
+    local d, sum = x - y, x + y
+    local drawX = turn.cx + turn.xd * d + turn.xs * sum - K.TILE_WIDTH * column
+    local drawY = bias + turn.cy + turn.yd * d + turn.ys * sum - K.TILE_HEIGHT * row
+    local lift = K.FLAT_HEIGHT_OFFSET
+    if rd32(R.flatView) == 0 then lift = rd32(T + K.HEIGHT_OFFSETS + (rd8(T + R.height + tile) & 0xFF) * 4) end
+    return drawX, drawY - lift
+  end
+end
+
+-- The open list: the other floating panels' items under it hidden, so a click goes to the list.
+local function hideUnder(data, owner, l, t, w, h)
+  for other in pairs(data.lanePlaced or {}) do
+    if other ~= owner and type(other) == "table" and other.items ~= nil then
+      for _, address in ipairs(other.items) do
+        if rd16(address + ITEM_HIDDEN) == 0 then
+          local x, y = rd32(address + ITEM_X), rd32(address + ITEM_Y)
+          if x < l + w and x + rd32(address + ITEM_WIDTH) > l and y < t + h and y + rd32(address + ITEM_HEIGHT) > t then
+            wr16(address + ITEM_HIDDEN, 1)
+          end
+        end
+      end
+    end
+  end
+end
+
+---------------------------------------------------------------------------------------
+-- 69.4 The farm tile panel
+---------------------------------------------------------------------------------------
+
+local function farmPanel(G, B, data, added, guarded, tab)
+  local GB = setmetatable({ menu = B.menu }, { __index = G })
+  local R = C.resolvePipette(G)
+  local T = R.tileMap
+  local F = K.FARMLAND
+  local D = drawing(G)
+  local surface = makeSurface(R)
+  -- map picture pixels per screen pixel (16.16), when a zoom module enlarges the map picture
+  local render = modules["map-render"]
+  local scaleAt = render ~= nil and render:binding().scale or nil
+  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
+  local function down(key) return (asyncKey(key) % 0x10000) >= 0x8000 end
+  -- placeRock (thiscall: x, y, kind; kind 0: a 1x1 rock), with the invisible rock flag on.
+  local placeRock = core.exposeCode(scanUnique(K.AOB_PLACE_ROCK, "placeRock"), 4, 1)
+  local invisible = C.invisibleRockFlag()
+  C.patchInvisibleRocks(C.owner, { invisibleRocks = invisible })
+  local names = rd32(scan(K.AOB_GM_LIST, "the GM table loader") + K.GM_LIST.address)
+  if not core.matchesAOB(F.name, names + (F.gm - 1) * K.GM_RECORD_SIZE) then
+    error("GM " .. F.gm .. " is not tile_farmland", 0)
+  end
+
+  local items, cells, freeze = {}, {}, added.farmFreeze
+  local chosen, frozen, wait = 1, true, false
+  for i = 1, F.pictures do
+    clickable(added["farmTile" .. i], function()
+      chosen = i
+      wr32(G.subtype, K.FARM_TILE_TOOL)
+      wait = true
+    end, "the farm tile panel", items, guarded, tab)
+    cells[i] = added["farmTile" .. i]
+  end
+  clickable(freeze, function() frozen = not frozen end, "the farm tile panel", items, guarded, tab)
+  local owner = { items = items }
+  local rect = C.takeRect(data)
+
+  -- The pictures, made once the gm is loaded: full size for the map, small for the panel.
+  local pictures, thumbs, broken = nil, nil, false
+  local function makePictures()
+    local first, after = rd32(G.firstPictures + F.gm * 4), rd32(G.firstPictures + (F.gm + 1) * 4)
+    if first <= 0 then return false end
+    if after - first ~= F.pictures then
+      broken = true
+      log(ERROR, string.format("%s: tile_farmland has %d pictures, not %d; the farm tile panel is off",
+        MODULE_NAME, after - first, F.pictures))
+      return false
+    end
+    if G.footprint == nil then resolveRocks(G) end
+    local tilePicture = makeRockPictures(G)
+    pictures, thumbs = {}, {}
+    for i = 1, F.pictures do
+      pictures[i] = tilePicture(1, i - 1, 0, F.gm, true)
+      thumbs[i] = pictures[i] and C.shrink(G, pictures[i], F.thumb) or nil
+    end
+    return true
+  end
+
+  local lastTile = nil
+  local function paint(x, y)
+    local tile = rd32(R.rows + y * 12) + x
+    if tile == lastTile or tile < 0 or tile >= K.MAP_TILES then return end
+    lastTile = tile
+    if frozen then
+      local was = rd32(invisible)
+      wr32(invisible, 1)
+      placeRock(T, x, y, 0)
+      wr32(invisible, was)
+    end
+    -- as the farms set their tiles' pictures
+    wr16(T + K.TILE_MAP.gfx + tile * 2, rd32(G.firstPictures + F.gm * 4) + chosen - 1)
+    wr16(T + K.TILE_MAP.gfxFlags + tile * 2, rd16(T + K.TILE_MAP.gfxFlags + tile * 2) & K.TILE_MAP.gfxKeep)
+  end
+
+  -- The tile under the mouse, as the click handlers work it out.
+  local mouseSetup, flatSetup = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
+  local function mouseTile()
+    if rd32(R.flatView) ~= 0 then flatSetup(R.viewport) else mouseSetup(R.viewport) end
+    local x, y = rd32(R.mouseX), rd32(R.mouseY)
+    if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return nil end
+    return x, y
+  end
+
+  local function tool()
+    local held = down(K.LEFT_BUTTON)
+    if wait then
+      if not held then wait = false end
+      return
+    end
+    if not held then lastTile = nil end
+    if rd32(G.onMap) == 0 then return end
+    local x, y = mouseTile()
+    if x == nil then return end
+    if held then paint(x, y) end
+    -- the chosen tile at the mouse
+    local picture = pictures[chosen]
+    if picture == nil then return end
+    local drawX, drawY = surface(x, y, rd32(R.rows + y * 12) + x)
+    if drawX == nil then return end
+    local camX, camY = rd32(G.cameraX), rd32(G.cameraY)
+    local scale = scaleAt ~= nil and rd32(scaleAt) or 0x10000
+    if scale <= 0 then scale = 0x10000 end
+    local sx = camX + (drawX - camX) * 0x10000 // scale
+    local sy = camY + (drawY - (picture.height - K.TILE_HEIGHT) - camY) * 0x10000 // scale
+    local target = rd32(G.pencil + PENCIL_TARGET)
+    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+    D.blit(picture.address, sx, sy)
+    wr32(G.pencil + PENCIL_TARGET, target)
+  end
+
+  local P = K.FARM_PANEL
+  local box = K.CHECK_BOX_SIZE
+  painter(added.farmPanel, function()
+    for _, address in ipairs(items) do wr16(address + ITEM_HIDDEN, 1) end
+    if rd32(R.gameMode) ~= K.MAP_EDITOR or broken then
+      C.markRect(rect, 0, 0, 0, 0)
+      return
+    end
+    if pictures == nil and not makePictures() then return end
+    if rd32(G.subtype) == K.FARM_TILE_TOOL then tool() end
+    -- rows of cells: the row's tallest small picture, cells as wide as the widest
+    local rows, panelWidth = {}, 0
+    for r, list in ipairs(F.rows) do
+      local row = { y = 0, height = 0, cells = {} }
+      for _, i in ipairs(list) do
+        row.cells[#row.cells + 1] = i
+        if thumbs[i] then row.height = math.max(row.height, thumbs[i].height) end
+      end
+      row.height = row.height + 2 * P.inset
+      row.width = #row.cells * (P.cell + P.gap) - P.gap
+      panelWidth = math.max(panelWidth, row.width)
+      rows[r] = row
+    end
+    local freezeLabel = F.freezeLabel .. (frozen and ": on" or ": off")
+    local freezeWidth = D.width(F.freezeLabel .. ": off") + 2 * TOOLTIP_PADDING
+    panelWidth = math.max(panelWidth, freezeWidth)
+    local height = 2 * TOOLTIP_PADDING + box
+    for _, row in ipairs(rows) do height = height + row.height + P.rowGap end
+    local total = panelWidth + 2 * TOOLTIP_PADDING
+    local left, top = lane.spot(GB, data, owner, total, height)
+    C.markRect(rect, left, top, total, height)
+    local y = top + TOOLTIP_PADDING
+    for _, row in ipairs(rows) do
+      row.y = y
+      row.x = left + TOOLTIP_PADDING + (panelWidth - row.width) // 2
+      for k, i in ipairs(row.cells) do
+        D.place(cells[i], row.x + (k - 1) * (P.cell + P.gap), y, P.cell, row.height)
+      end
+      y = y + row.height + P.rowGap
+    end
+    local freezeX = left + TOOLTIP_PADDING + (panelWidth - freezeWidth) // 2
+    D.place(freeze, freezeX, y, freezeWidth, box)
+
+    local offsetX = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + rd32(G.cameraX)
+    local offsetY = rd32(B.menu + MENU_Y) + rd32(G.cameraY)
+    local target = rd32(G.pencil + PENCIL_TARGET)
+    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+    D.roundedBox(G.pencil, offsetX + left, offsetY + top, offsetX + left + total, offsetY + top + height, BOX_BLEND)
+    for _, row in ipairs(rows) do
+      for k, i in ipairs(row.cells) do
+        local l, t = offsetX + row.x + (k - 1) * (P.cell + P.gap), offsetY + row.y
+        if rd16(cells[i] + ITEM_HOVERED) ~= 0 then
+          D.roundedBox(G.pencil, l, t, l + P.cell, t + row.height, BOX_BLEND)
+        end
+        if i == chosen and rd32(G.subtype) == K.FARM_TILE_TOOL then D.outline(l, t, l + P.cell, t + row.height) end
+        local thumb = thumbs[i]
+        if thumb then
+          D.blit(thumb.address, l + (P.cell - thumb.width) // 2, t + row.height - P.inset - thumb.height)
+        end
+      end
+    end
+    local fl, ft = offsetX + freezeX, offsetY + y
+    if rd16(freeze + ITEM_HOVERED) ~= 0 then D.roundedBox(G.pencil, fl, ft, fl + freezeWidth, ft + box, BOX_BLEND) end
+    D.outline(fl, ft + 3, fl + freezeWidth, ft + box - 3)
+    if frozen then D.outline(fl + 1, ft + 4, fl + freezeWidth - 1, ft + box - 4) end
+    wr32(G.pencil + PENCIL_TARGET, target)
+    local layer = rd32(G.textLayer)
+    wr32(G.textLayer, MAP_LAYER)
+    D.write(freezeLabel, fl + TOOLTIP_PADDING, ft + (box - TOOLTIP_LINE) // 2 + 2)
+    for _, row in ipairs(rows) do
+      for k, i in ipairs(row.cells) do
+        if not thumbs[i] then
+          D.write(tostring(i), offsetX + row.x + (k - 1) * (P.cell + P.gap) + 4, offsetY + row.y + 4)
+        end
+      end
+    end
+    wr32(G.textLayer, layer)
+    drawTooltipOnTop(data)
+  end, "the farm tile panel")
+end
+
+---------------------------------------------------------------------------------------
+-- 69.5 The quarry panel
+---------------------------------------------------------------------------------------
+
+local function quarryPanel(G, B, data, added, guarded, tab)
+  local GB = setmetatable({ menu = B.menu }, { __index = G })
+  local R = C.resolvePipette(G)
+  local T = R.tileMap
+  local D = drawing(G)
+  local Q = K.PILE_STONE
+  local site = scanUnique(K.AOB_PILE_STONE, "the stone pile refill")
+  if rd32(site + Q.field) - rd32(site + Q.buildings) ~= K.BUILDING.first + K.BUILDING.stone then
+    error("the stone pile's stone count is not where the module expects it", 0)
+  end
+  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
+  local function leftHeld() return (asyncKey(K.LEFT_BUTTON) % 0x10000) >= 0x8000 end
+  local recount = core.exposeCode(readCallTarget(site, Q.recount, "the storage recount"), 2, 1)
+  local redraw = core.exposeCode(readCallTarget(site, Q.redraw, "the stockpile drawing"), 2, 1)
+  local buildings = rd32(site + Q.buildings)
+  local first = B.buildings + K.BUILDING.first
+  local size = B.buildingSize
+  local stateOff = B.firstState - (first + size)
+  local function building(id) return first + id * size end
+  local function alive(id)
+    local state = rd16(building(id) + stateOff) & 0xFFFF
+    return state ~= 0 and state ~= K.BUILDING_REMOVED
+  end
+  local function pilesNow()
+    local list = {}
+    for id = 1, rd32(B.buildings + K.MAX_BUILDINGS) - 1 do
+      if alive(id) and (rd16(building(id) + K.BUILDING.type) & 0xFFFF) == K.QUARRY_PILE_TYPE then list[id] = true end
+    end
+    return list
+  end
+
+  local items, options = {}, {}
+  local amount, open, seen = K.PILE_MOST, false, nil
+  local direct = core.allocateAssembly(templates.directTool, {
+    DIRECT = memory.dwordList({}), SUBTYPE = G.subtype, TOOLBAR = B.toolbar,
+  })
+  local quarry, pile = added.quarryEntry, added.pileEntry
+  clickable(quarry, direct, "the quarry panel", items, guarded, tab, K.QUARRY_COMMAND)
+  local toggle = C.luaPad(function() open = not open end, "the quarry panel")
+  clickable(pile, core.allocateAssembly(templates.luaThenAction, { PAD = toggle, ACTION = direct }),
+    "the quarry panel", items, guarded, tab, K.QUARRY_PILE_COMMAND)
+  local justChosen = false     -- a count was just chosen: its click kept off the map until let go
+  for i = 1, K.PILE_MOST do
+    options[i] = added["pileOption" .. i]
+    clickable(options[i], function()
+      amount, open, justChosen = i, false, true
+    end, "the stone pile list", items, guarded, tab)
+  end
+  local owner = { items = items }
+  local rect, listRect = C.takeRect(data), C.takeRect(data)
+  local thumbs = nil
+  local function makeThumbs()
+    thumbs = {}
+    local ok, pictures = pcall(C.buildingPictures, G, B)
+    if not ok then return end
+    thumbs[1] = pictures(K.QUARRY_COMMAND) or nil
+    thumbs[2] = pictures(K.QUARRY_PILE_COMMAND) or nil
+  end
+
+  -- New piles placed with the pile tool get the chosen stone count.
+  local function fill()
+    if rd32(G.subtype) ~= K.QUARRY_PILE_COMMAND then
+      seen = nil
+      return
+    end
+    local now = pilesNow()
+    if seen == nil then
+      seen = now
+      return
+    end
+    for id in pairs(now) do
+      if not seen[id] and rd32(building(id) + K.BUILDING.stone) == 0 then
+        wr32(building(id) + K.BUILDING.stone, amount)
+        recount(buildings, id)
+        redraw(T, id)
+      end
+    end
+    seen = now
+  end
+
+  local P = K.QUARRY_PANEL
+  local H = K.HEIGHT_PANEL
+  painter(added.quarryPanel, function()
+    for _, address in ipairs(items) do wr16(address + ITEM_HIDDEN, 1) end
+    data.lateOverlay = nil
+    local command = rd32(G.subtype)
+    if rd32(R.gameMode) ~= K.MAP_EDITOR or (command ~= K.QUARRY_COMMAND and command ~= K.QUARRY_PILE_COMMAND) then
+      open, seen, justChosen = false, nil, false
+      C.markRect(rect, 0, 0, 0, 0)
+      C.markRect(listRect, 0, 0, 0, 0)
+      return
+    end
+    fill()
+    if thumbs == nil then makeThumbs() end
+    local labels = { P.quarryLabel, string.format("%s: %d v", P.pileLabel, amount) }
+    local entries, rowWidth, thumbHeight = {}, 0, 0
+    for k = 1, 2 do
+      local thumb = thumbs[k]
+      local w = math.max(D.width(labels[k]), thumb and thumb.width or 0) + 2 * TOOLTIP_PADDING
+      entries[k] = { item = k == 1 and quarry or pile, width = w, thumb = thumb, label = labels[k],
+        chosen = command == (k == 1 and K.QUARRY_COMMAND or K.QUARRY_PILE_COMMAND) }
+      thumbHeight = math.max(thumbHeight, thumb and thumb.height or 0)
+      rowWidth = rowWidth + w
+    end
+    rowWidth = rowWidth + P.gap
+    local cellHeight = TOOLTIP_LINE + P.inset + thumbHeight + 2 * P.inset
+    local total = rowWidth + 2 * TOOLTIP_PADDING
+    local height = cellHeight + 2 * TOOLTIP_PADDING
+    local left, top = lane.spot(GB, data, owner, total, height)
+    C.markRect(rect, left, top, total, height)
+    local x = left + TOOLTIP_PADDING
+    local y = top + TOOLTIP_PADDING
+    for _, entry in ipairs(entries) do
+      entry.x = x
+      D.place(entry.item, x, y, entry.width, cellHeight)
+      x = x + entry.width + P.gap
+    end
+    -- the list: a grid of the counts above the pile's entry
+    local optionWidth = D.width("48") + 2 * TOOLTIP_PADDING
+    local columns = P.columns
+    local listRows = (K.PILE_MOST + columns - 1) // columns
+    local listWidth, listHeight = columns * optionWidth, listRows * H.optionHeight
+    local listX = math.max(0, entries[2].x + entries[2].width - listWidth)
+    local listTop = top - H.dropdown - listHeight
+    if open then
+      for i = 1, K.PILE_MOST do
+        local c, r = (i - 1) % columns, (i - 1) // columns
+        D.place(options[i], listX + c * optionWidth, listTop + r * H.optionHeight, optionWidth, H.optionHeight)
+      end
+      C.markRect(listRect, listX, listTop, listWidth, listHeight)
+    elseif justChosen and leftHeld() then
+      C.markRect(listRect, listX, listTop, listWidth, listHeight)
+    else
+      justChosen = false
+      C.markRect(listRect, 0, 0, 0, 0)
+    end
+
+    local offsetX = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + rd32(G.cameraX)
+    local offsetY = rd32(B.menu + MENU_Y) + rd32(G.cameraY)
+    local target = rd32(G.pencil + PENCIL_TARGET)
+    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+    D.roundedBox(G.pencil, offsetX + left, offsetY + top, offsetX + left + total, offsetY + top + height, BOX_BLEND)
+    for _, entry in ipairs(entries) do
+      local l, t = offsetX + entry.x, offsetY + y
+      if rd16(entry.item + ITEM_HOVERED) ~= 0 then
+        D.roundedBox(G.pencil, l, t, l + entry.width, t + cellHeight, BOX_BLEND)
+      end
+      if entry.chosen then D.outline(l, t, l + entry.width, t + cellHeight) end
+      if entry.thumb then
+        D.blit(entry.thumb.address, l + (entry.width - entry.thumb.width) // 2,
+          t + cellHeight - P.inset - entry.thumb.height)
+      end
+    end
+    wr32(G.pencil + PENCIL_TARGET, target)
+    local layer = rd32(G.textLayer)
+    wr32(G.textLayer, MAP_LAYER)
+    for _, entry in ipairs(entries) do
+      D.write(entry.label, offsetX + entry.x + TOOLTIP_PADDING, offsetY + y + P.inset)
+    end
+    wr32(G.textLayer, layer)
+    if open then
+      local shown = amount
+      data.lateOverlay = function()
+        hideUnder(data, owner, listX, listTop, listWidth, listHeight)
+        local l, t = offsetX + listX, offsetY + listTop
+        local was = rd32(G.pencil + PENCIL_TARGET)
+        wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+        for _ = 1, 3 do D.roundedBox(G.pencil, l, t, l + listWidth, t + listHeight, BOX_BLEND) end
+        for i = 1, K.PILE_MOST do
+          local c, r = (i - 1) % columns, (i - 1) // columns
+          local ol, ot = l + c * optionWidth, t + r * H.optionHeight
+          if rd16(options[i] + ITEM_HOVERED) ~= 0 then
+            D.roundedBox(G.pencil, ol, ot, ol + optionWidth, ot + H.optionHeight, BOX_BLEND)
+          end
+          if i == shown then D.outline(ol, ot, ol + optionWidth, ot + H.optionHeight) end
+        end
+        wr32(G.pencil + PENCIL_TARGET, was)
+        local textWas = rd32(G.textLayer)
+        wr32(G.textLayer, MAP_LAYER)
+        for i = 1, K.PILE_MOST do
+          local c, r = (i - 1) % columns, (i - 1) // columns
+          local text = tostring(i)
+          D.write(text, l + c * optionWidth + (optionWidth - D.width(text)) // 2,
+            t + r * H.optionHeight + (H.optionHeight - TOOLTIP_LINE) // 2 + 2)
+        end
+        wr32(G.textLayer, textWas)
+      end
+    end
+    drawTooltipOnTop(data)
+  end, "the quarry panel")
+end
+
+-- Sets both panels up once C.build has inserted their items.
+function C.farmQuarry(G, B, O, data, added, guarded, lists)
+  for _, list in ipairs(lists) do
+    local tab = list[1]
+    if added.farmPanel ~= nil and list[2][#list[2]] == "farmPanel" then
+      local ok, problem = pcall(farmPanel, G, B, data, added, guarded, tab)
+      if not ok then
+        log(ERROR, "The farm tile panel is off.")
+        log(WARNING, tostring(problem))
+      end
+    elseif added.quarryPanel ~= nil and list[2][#list[2]] == "quarryPanel" then
+      local ok, problem = pcall(quarryPanel, G, B, data, added, guarded, tab)
+      if not ok then
+        log(ERROR, "The quarry panel is off.")
+        log(WARNING, tostring(problem))
+      end
+    end
+  end
+end
+
+return true

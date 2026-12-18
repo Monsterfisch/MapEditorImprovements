@@ -41,8 +41,16 @@ local function patchRocks(self, G, data)
   end
 end
 
--- With the invisible rocks check box on, placeRock gets rock 0 instead of a new rock.
+-- The invisible rocks flag, shared by the Rocks menu's check box and the farm tile panel (69.4).
+function C.invisibleRockFlag()
+  C.invisibleFlag = C.invisibleFlag or core.allocate(4, true)
+  return C.invisibleFlag
+end
+
+-- With the invisible rocks check box on, placeRock gets rock 0 instead of a new rock (once).
 function C.patchInvisibleRocks(self, data)
+  if C.invisiblePatched then return end
+  C.invisiblePatched = true
   local site = scan(K.AOB_CREATE_ROCK_CALL, "the rock placement's createRock call") + K.CREATE_ROCK_CALL
   local stub = core.allocateAssembly(templates.invisibleRocks, {
     FLAG = data.invisibleRocks, CREATE_ROCK = readCallTarget(site, 0, "createRock"),

@@ -998,7 +998,7 @@ function C.enable(self, O)
     end
   end
   if O.buildingCounts or O.towerRuins or O.armyExtras or O.statues or barrierGM or O.keepParts or O.damagedWalls
-      or O.undo or O.moatKinds or O.ruinedCathedral or O.rotation or O.playerSelect then
+      or O.undo or O.moatKinds or O.ruinedCathedral or O.rotation or O.playerSelect or O.farmTiles or O.stonePiles then
     local newTable
     C.owner = self                         -- for patches made while the table is built
     newTable, data = C.build(G, B, O, barrierGM)

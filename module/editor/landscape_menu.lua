@@ -276,7 +276,7 @@ local function buildTable(G, O, bins)
   data.nearObstacles = core.allocate(4, true)
   data.rocksAndWater = core.allocate(4, true)
   data.randomShrub = core.allocate(4, true)
-  data.invisibleRocks = core.allocate(4, true)
+  data.invisibleRocks = C.invisibleRockFlag()
   data.seed = core.allocate(4, true)
   wr32(data.seed, os.time())
   local unused = core.allocate(8, true)        -- the panel template's felled tree state, for panels without it

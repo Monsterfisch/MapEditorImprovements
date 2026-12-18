@@ -285,6 +285,11 @@ function C.build(G, B, O, barrierGM)
     end
     for tab in pairs(variantCounts) do insert(B.blockEnd[tab], "variantCounts" .. tab) end
   end
+  -- 69.4, 69.5: the farm tile panel and the quarry panel, in their tabs.
+  local farmQuarryLists = C.farmQuarryItems(B, O)
+  for _, list in ipairs(farmQuarryLists) do
+    for _, name in ipairs(list[2]) do insert(B.blockEnd[list[1]], name) end
+  end
   if O.wallTools then
     insert(B.blockEnd[K.TAB_CASTLE], "wallSlider")
     insert(B.blockEnd[K.TAB_CASTLE], "wallSliderReset")
@@ -427,6 +432,7 @@ function C.build(G, B, O, barrierGM)
     }))
   end
 
+  if #farmQuarryLists > 0 then C.farmQuarry(G, B, O, data, added, guarded, farmQuarryLists) end
   if O.undo then C.undoButtons(G, added, guarded, O.undo) end
   if added.shieldZeroClick ~= nil then C.shieldZero(G, added.shieldZeroClick, added.shieldZeroDraw) end
   if added.wallSlider ~= nil then
