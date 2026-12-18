@@ -671,8 +671,10 @@ local function makeLayout(G, rows, added, sizeOf, places, finishes)
           if not added[address] then line = math.max(line or 0, rd32(address + ITEM_Y) + row.heights[i]) end
         end
       end
-      local gap = (ROW_RIGHT - ROW_LEFT - row.sum) / (#row - 1)
-      local x, y, h = ROW_LEFT, nil, nil
+      if line ~= nil then line = line - (row.lift or 0) end
+      local left, right = ROW_LEFT + (row.inset or 0), ROW_RIGHT - (row.insetRight or 0)
+      local gap = (right - left - row.sum) / (#row - 1)
+      local x, y, h = left, nil, nil
       for i, address in ipairs(row) do
         if line ~= nil then
           wr32(address + ITEM_Y, line - row.heights[i])

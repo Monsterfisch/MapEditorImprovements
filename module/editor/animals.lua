@@ -94,6 +94,9 @@ K.ERASER_MODES = {                       -- in the order of the numbers above
 -- any player, nothing else.
 K.ERASE_WALLS = 6
 K.ERASE_WALLS_MODE = { label = "Walls", build = 31 }
+-- findBuildingOrWallAt: the tile rows (`mov eax,[eax*4+rows]`), the building map (`movsx edi,
+-- word [ecx+eax*2+map]`) and the tile flags (`test dword [ecx+eax*4+flags],0x100`).
+K.ERASE_FIND = { rows = 0x14, building = 0x27, logic = 0x54 }
 K.ERASER_ENTRY_WIDTH = 72
 K.PANEL_PICTURE_GAP = 2
 K.ROCK_ORGANISM_FIRST = 2000
@@ -456,9 +459,15 @@ function C.patchEraserChoice(self, G, choice, gulls)
     local b = K.ERASE_BUILDING
     local site = found + b.call
     if choice then
+      local find = readCallTarget(site, 0, "the eraser's building search")
+      local F = K.ERASE_FIND
+      expectBytes(find + F.rows - 3, { 0x8B, 0x04, 0x85 }, "the eraser's building search")
+      expectBytes(find + F.building - 4, { 0x0F, 0xBF, 0xBC, 0x41 }, "the eraser's building search")
+      expectBytes(find + F.logic - 3, { 0xF7, 0x84, 0x81 }, "the eraser's building search")
       patches[#patches + 1] = { call = true, site = site, stub = C.assemble("eraseBuilding", with({
         WALL_FOUND = rd32(found + b.wall), BLOCKED = rd32(found + b.blocked), BUILDING_FOUND = rd32(found + b.building),
-        FIND = readCallTarget(site, 0, "the eraser's building search"),
+        FIND = find, ROWS = rd32(find + F.rows), BUILDING_MAP = rd32(find + F.building), LOGIC = rd32(find + F.logic),
+        WALL_BITS = K.WALL_FLAG | K.CRENEL_FLAG | K.STAIRS_FLAG,
       })) }
     end
   end

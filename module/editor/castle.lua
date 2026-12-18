@@ -36,6 +36,7 @@ local TOOLTIP_PADDING = layout.TOOLTIP_PADDING
 local TOOLTIP_LINE = layout.TOOLTIP_LINE
 local templates = layout.templates
 local MODULE_NAME = layout.MODULE_NAME
+local frame = require("editor.frame")
 local K = layout.K
 local C = layout.C
 local memory = require("editor.memory")
@@ -318,6 +319,22 @@ function C.buildingRotation(self, G, B, data, head, options)
     KEEP_ROWS = KT.rows,
     PREVIEW = readCallTarget(previewSite, 0, "the building preview"), ARG_BYTES = 16,
   }
+  -- The game's campfire rows of the stronghold (type 42) turned twice and three times lie 4 tiles
+  -- too far from its doors (-12 where its 7-tile campfire ends at the door row -1: -8). Right
+  -- while the map editor runs, the game's own values outside it.
+  local SF = K.STRONGHOLD_FIRE
+  local rowY, rowX = keepLayout.TABLE_B + SF.rowTwice * 8 + 4, keepLayout.TABLE_B + SF.rowThrice * 8
+  local function is(address, value) return (rd32(address) & 0xFFFFFFFF) == (value & 0xFFFFFFFF) end
+  if is(rowY, SF.wrong) and is(rowX, SF.wrong) and is(rowY - 4, SF.across) and is(rowX + 4, SF.across) then
+    wr32(rowY, SF.right)
+    wr32(rowX, SF.right)
+    frame.add("keepFire", C.assemble("strongholdFire", {
+      GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR, ROW_Y = rowY, ROW_X = rowX,
+      RIGHT = SF.right & 0xFFFFFFFF, WRONG = SF.wrong & 0xFFFFFFFF,
+    }))
+  else
+    log(WARNING, MODULE_NAME .. ": the stronghold's campfire rows are not the game's; left as they are")
+  end
   -- Allowed origins for the rejected renderer's three doors, campfire and stockpile.
   keepLayout.KEEP_BOUNDS = core.allocate(KT.rows * 4 * 16, true)
   for row = 0, KT.rows * 4 - 1 do
@@ -750,7 +767,20 @@ function C.unitColours(self, G, B, data, panel, crests)
       for p = 0, K.PLAYERS do wr16(crests[p] + ITEM_HIDDEN, 1) end
       return
     end
-    if above then placeAbove() end
+    if above then
+      placeAbove()
+    else
+      -- clear of the building counts on its right
+      local counts = data.laneExtra and data.laneExtra.counts or nil
+      local want = P.x
+      if counts ~= nil and P.x + width > counts.x - P.gap then want = math.max(0, counts.x - P.gap - width) end
+      if want ~= left then
+        left = want
+        for p = 0, K.PLAYERS do
+          wr32(crests[p] + ITEM_X, left + 2 * TOOLTIP_PADDING + labelWidth + p * (w + P.gap))
+        end
+      end
+    end
     for p = 0, K.PLAYERS do wr16(crests[p] + ITEM_HIDDEN, 0) end
     C.markRect(rect, left, top, width, height)
     local ox = rd32(B.menu + MENU_X) + rd32(G.cameraX)
@@ -998,7 +1028,7 @@ function C.enable(self, O)
     end
   end
   if O.buildingCounts or O.towerRuins or O.armyExtras or O.statues or barrierGM or O.keepParts or O.damagedWalls
-      or O.undo or O.moatKinds or O.ruinedCathedral or O.rotation or O.playerSelect or O.farmTiles or O.stonePiles then
+      or O.undo or O.moatKinds or O.ruinedCathedral or O.rotation or O.playerSelect or O.farmTiles or O.stonePiles or O.randomRuins then
     local newTable
     C.owner = self                         -- for patches made while the table is built
     newTable, data = C.build(G, B, O, barrierGM)

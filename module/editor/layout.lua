@@ -30,7 +30,7 @@ local DEFAULTS = {
     wall_tools = false, menus_in_games = false, player_select_in_games = false, destroy = false,
     rotation_moved = false, rotation_no_place = false, barrier_picture = false, ruin_sizes = false,
     crenel_panels_left = false, keep_bases = false, variant_counts = false, unit_colour_above = false,
-    farm_tiles = false, stone_piles = false,
+    farm_tiles = false, stone_piles = false, random_ruins = false,
     destroy_key = "left_shift" },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false, walls = false },
@@ -205,6 +205,10 @@ K.CACTUS_TYPES = { first = 16, last = 19, eight = 16 }
 -- the cacti: pictures first .. first + count - 1, chosen by random number & (count > 4 and 7 or 3)
 K.CACTI = { [153] = { first = 10, count = 8 }, [154] = { first = 1, count = 3 }, [155] = { first = 4, count = 3 },
   [156] = { first = 7, count = 3 } }
+-- The Vegetation menu's rows, inside the parchment: in from both ends, the shrub row lifted.
+K.VEGETATION_ROWS = { left = 12, right = 36, lift = 10 }
+K.COLOUR_ROW_TOOLTIP = { "Tree colour of the next trees placed:", "Default: the game's own choice",
+  "1 - 10: always this one of the tree's 10 colours", "?: a random colour for each tree" }
 K.COLOUR_ROW_LABELS = { [0] = "Default", [K.RANDOM_COLOUR] = "?" }
 K.COLOUR_ROW_WIDTH, K.COLOUR_ROW_DEFAULT_WIDTH, K.COLOUR_ROW_HEIGHT = 22, 56, 14
 
@@ -549,6 +553,8 @@ K.MAP_CENTRE = 200
 -- mov ecx,TileMapState / call setConstructionGFXLayerBasedOnPlacementChecks`.
 K.AOB_KEEP_TABLE_A = "0F BF D0 83 C2 C4 8D 0C 52 C1 E1 05 81 C1 ? ? ? ?"
 K.AOB_KEEP_PREVIEW_CALL = "8B 0D ? ? ? ? 8B 15 ? ? ? ? 51 56 50 52 B9 ? ? ? ? E8"
+-- The stronghold's (type 42) campfire rows turned twice (y) and three times (x): -12, should be -8.
+K.STRONGHOLD_FIRE = { rowTwice = 10, rowThrice = 11, wrong = -12, right = -8, across = 2 }
 K.KEEP_TABLES = { a = 14, b = 18, c = 7, call = 21, rows = 3, campfireSize = 7, stockpileSize = 5 }
 -- Only buildings placed as several parts turn (placeBuilding's own placers, by building type):
 -- barracks 8/9, engineers' guild 24, tunnellers' guild 25, oil smelter 28, keeps 40-44. The chosen
@@ -1204,6 +1210,7 @@ K.AOB_PLACE_ROCK = "51 8B 44 24 08 53 55 56 57 33 DB 33 FF 3D 8F 01 00 00 8B F1 
 -- mov ecx,TileMapState / ... / call redraw`.
 K.QUARRY_COMMAND, K.QUARRY_PILE_COMMAND, K.QUARRY_PILE_TYPE = 56, 109, 21
 K.PILE_MOST = 48
+K.RANDOM_RUIN = { label = "Random ruin of this size" }
 K.QUARRY_TAB_COMMANDS = { 55, 56 }                -- ox tether and quarry: the quarry's tab
 K.AOB_PILE_STONE = "6A 04 57 B9 ? ? ? ? E8 ? ? ? ? 85 C0 74 ? 8B 86 ? ? ? ? 01 9E ? ? ? ? 8B CF 69 C9 ? ? ? ? 01 99 ? ? ? ? 83 C0 FF 89 86 ? ? ? ? 8D 81 ? ? ? ? 57 B9 ? ? ? ? E8 ? ? ? ? 57 B9 ? ? ? ? 89 9E ? ? ? ? E8"
 K.PILE_STONE = { field = 39, buildings = 60, recount = 64, redraw = 81 }
@@ -1515,7 +1522,11 @@ K.RULER_RULE = { site = 0x36, size = 6, anchorY = 0x14, anchorX = 0x32 }
 K.RULER_MODES, K.RULER_MODES_GAME, K.RULER_VERTICAL = 5, 3, 3
 K.RULER_BUTTON = 204
 K.BRUSH_SHAPES = { "Diamond", "Square", "Circle", "Plus", "X", "Vertical line", "Horizontal line", "Diagonal /",
-  "Diagonal \\" }
+  "Diagonal \\", "Line across drag" }
+-- "Line across drag": the map tile line across the way the mouse last moved (one tile or more):
+-- along x the line dx = 0 (list 9), along y dy = 0 (8), along dx = dy the line dx = -dy (7), along
+-- dx = -dy the line dx = dy (6).
+K.BRUSH_FOLLOW = 10
 -- The lines are meant as seen on screen: map tile lists 6 (dx = dy), 7 (dx = -dy), 8 (dy = 0) and
 -- 9 (dx = 0), swapped in pairs while the map is turned a quarter (orientation 6 or 2).
 K.BRUSH_LINES = { [6] = { 6, 7 }, [7] = { 7, 6 }, [8] = { 8, 9 }, [9] = { 9, 8 } }

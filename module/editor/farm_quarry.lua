@@ -88,6 +88,13 @@ function C.farmQuarryItems(B, O)
       lists[#lists + 1] = { tab, names }
     end
   end
+  if O.randomRuins then
+    if B.buttons[K.TAB_RUINS] == nil or B.blockEnd[K.TAB_RUINS] == nil then
+      log(ERROR, "The random ruin button is off: the ruins menu was not found.")
+    else
+      lists[#lists + 1] = { K.TAB_RUINS, { "ruinRandom", "ruinRandomPanel" } }
+    end
+  end
   return lists
 end
 
@@ -576,7 +583,92 @@ local function quarryPanel(G, B, data, added, guarded, tab)
   end, "the quarry panel")
 end
 
--- Sets both panels up once C.build has inserted their items.
+---------------------------------------------------------------------------------------
+-- The random ruin button: after each click on the map with a ruin chosen, another ruin of the
+-- same size (the game's building sizes) is chosen at random.
+---------------------------------------------------------------------------------------
+
+local function ruinPanel(G, B, data, added, guarded, tab)
+  local GB = setmetatable({ menu = B.menu }, { __index = G })
+  local R = C.resolvePipette(G)
+  local D = drawing(G)
+  local sizeOf = core.exposeCode(scan(K.AOB_BUILDING_SIZE, "the building sizes"), 2, 1)
+  local sizes, bySize = {}, {}
+  for command in pairs(B.buttons[K.TAB_RUINS]) do
+    local size = sizeOf(0, command)
+    if size >= 1 and size <= 13 then
+      sizes[command] = size
+      bySize[size] = bySize[size] or {}
+      table.insert(bySize[size], command)
+    end
+  end
+  for _, list in pairs(bySize) do table.sort(list) end
+  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
+  local function leftHeld() return (asyncKey(K.LEFT_BUTTON) % 0x10000) >= 0x8000 end
+  local on, pressed = false, false
+  local function pick()
+    local tool = rd32(G.subtype)
+    local list = sizes[tool] and bySize[sizes[tool]] or nil
+    if list == nil or #list < 2 then return end
+    local others = {}                        -- any but the one just placed
+    for _, command in ipairs(list) do if command ~= tool then others[#others + 1] = command end end
+    wr32(G.subtype, others[math.random(#others)])
+  end
+  local button, items = added.ruinRandom, {}
+  clickable(button, function()
+    on = not on
+    if on then pick() end
+  end, "the random ruin button", items, guarded, tab)
+  local owner = { items = items }
+  local rect = C.takeRect(data)
+  local box = K.CHECK_BOX_SIZE
+  painter(added.ruinRandomPanel, function()
+    wr16(button + ITEM_HIDDEN, 1)
+    if rd32(R.gameMode) ~= K.MAP_EDITOR then
+      C.markRect(rect, 0, 0, 0, 0)
+      return
+    end
+    -- a click on the map with a ruin chosen: the next ruin once the button is let go
+    local held = leftHeld()
+    if on and sizes[rd32(G.subtype)] ~= nil then
+      if held and rd32(G.onMap) ~= 0 then pressed = true end
+      if pressed and not held then
+        pressed = false
+        pick()
+      end
+    else
+      pressed = false
+    end
+    local tool = rd32(G.subtype)
+    local label = K.RANDOM_RUIN.label .. (on and ": on" or ": off")
+    if sizes[tool] ~= nil then
+      label = label .. string.format(" (%dx%d, %d ruins)", sizes[tool], sizes[tool], #bySize[sizes[tool]])
+    end
+    local width = D.width(label) + 2 * TOOLTIP_PADDING
+    local total, height = width + 2 * TOOLTIP_PADDING, box + 2 * TOOLTIP_PADDING
+    local left, top = lane.spot(GB, data, owner, total, height)
+    C.markRect(rect, left, top, total, height)
+    local x, y = left + TOOLTIP_PADDING, top + TOOLTIP_PADDING
+    D.place(button, x, y, width, box)
+    local offsetX = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + rd32(G.cameraX)
+    local offsetY = rd32(B.menu + MENU_Y) + rd32(G.cameraY)
+    local target = rd32(G.pencil + PENCIL_TARGET)
+    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+    D.roundedBox(G.pencil, offsetX + left, offsetY + top, offsetX + left + total, offsetY + top + height, BOX_BLEND)
+    local l, t = offsetX + x, offsetY + y
+    if rd16(button + ITEM_HOVERED) ~= 0 then D.roundedBox(G.pencil, l, t, l + width, t + box, BOX_BLEND) end
+    D.outline(l, t + 3, l + width, t + box - 3)
+    if on then D.outline(l + 1, t + 4, l + width - 1, t + box - 4) end
+    wr32(G.pencil + PENCIL_TARGET, target)
+    local layer = rd32(G.textLayer)
+    wr32(G.textLayer, MAP_LAYER)
+    D.write(label, l + TOOLTIP_PADDING, t + (box - TOOLTIP_LINE) // 2 + 2)
+    wr32(G.textLayer, layer)
+    drawTooltipOnTop(data)
+  end, "the random ruin button")
+end
+
+-- Sets the panels up once C.build has inserted their items.
 function C.farmQuarry(G, B, O, data, added, guarded, lists)
   for _, list in ipairs(lists) do
     local tab = list[1]
@@ -584,6 +676,12 @@ function C.farmQuarry(G, B, O, data, added, guarded, lists)
       local ok, problem = pcall(farmPanel, G, B, data, added, guarded, tab)
       if not ok then
         log(ERROR, "The farm tile panel is off.")
+        log(WARNING, tostring(problem))
+      end
+    elseif added.ruinRandomPanel ~= nil and list[2][#list[2]] == "ruinRandomPanel" then
+      local ok, problem = pcall(ruinPanel, G, B, data, added, guarded, tab)
+      if not ok then
+        log(ERROR, "The random ruin button is off.")
         log(WARNING, tostring(problem))
       end
     elseif added.quarryPanel ~= nil and list[2][#list[2]] == "quarryPanel" then

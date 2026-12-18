@@ -495,7 +495,8 @@ local function buildTable(G, O, bins)
   -- The Vegetation menu's rows: the trees, the apple tree and the check box on top (the
   -- shrub moves down, unless the rows are left as they are), the shrubs sorted below.
   if O.apple or O.obstacles or O.sortedRows or O.spreadOrder then
-    local top = {}
+    -- clear of the menu's left ornament and its Remove button on the right
+    local top = { inset = K.VEGETATION_ROWS.left, insetRight = K.VEGETATION_ROWS.right }
     for _, param in ipairs(O.spreadOrder and K.SPREAD_TREES or VEGETATION_TREES) do top[#top + 1] = button(param) end
     if O.apple then top[#top + 1] = added.apple end
     if not O.sortedRows then top[#top + 1] = button(TOP_ROW_SHRUB) end
@@ -503,7 +504,9 @@ local function buildTable(G, O, bins)
     rows[#rows + 1] = top
   end
   if O.sortedRows then
-    local bottom = { bottom = true }
+    -- lifted, so the plant counts under it stay above the screen's edge
+    local bottom = { bottom = true, inset = K.VEGETATION_ROWS.left, insetRight = K.VEGETATION_ROWS.right,
+      lift = K.VEGETATION_ROWS.lift }
     for _, param in ipairs(SORTED_SHRUBS) do bottom[#bottom + 1] = button(param) end
     rows[#rows + 1] = bottom
   end
@@ -847,7 +850,7 @@ local function buildTable(G, O, bins)
 
   -- 60.3, 60.4: the colour row over the tree and cactus panels.
   if O.plantColours then
-    C.makeColourRow({ G = G, O = O, data = data, added = added, guarded = guarded, plainButton = plainButton,
+    C.makeColourRow({ G = G, O = O, data = data, added = added, guarded = guarded, tooltips = tooltips, plainButton = plainButton,
       luaPad = luaPad, panelItem = panelItem, makePanel = makePanel }, treePanel)
   end
 

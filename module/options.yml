@@ -898,6 +898,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_stone_piles}}'
+  - url: map-editor-improvements.castle.random_ruins
+    name: map-editor-improvements-castle-random-ruins
+    text: '{{castle_random_ruins_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_random_ruins}}'
   - url: map-editor-improvements.castle.keep_ground
     name: map-editor-improvements-castle-keep-ground
     text: '{{castle_keep_ground}}'

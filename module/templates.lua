@@ -999,6 +999,19 @@ jmp BACK
 
 -- Action of a panel entry that is a way of placing a tool: remember the choice, then choose the
 -- tool (ACTION with the entry's command).
+-- Every frame: the stronghold's corrected campfire rows in the map editor, the game's elsewhere.
+templates.strongholdFire = [[
+cmp dword [GAME_MODE],MAP_EDITOR
+jne fire_game
+mov dword [ROW_Y],RIGHT
+mov dword [ROW_X],RIGHT
+ret
+fire_game:
+mov dword [ROW_Y],WRONG
+mov dword [ROW_X],WRONG
+ret
+]]
+
 -- 69.5: a lua pad (it keeps the registers and the stack), then the menu action.
 templates.luaThenAction = [[
 call PAD
@@ -3075,16 +3088,20 @@ cmp dword [MODE],MODE_BUILDINGS
 je building_find
 cmp dword [MODE],MODE_WALLS
 jne building_none
-push ecx
-push dword [esp+16]
-push dword [esp+16]
-push dword [esp+16]
-call FIND
-pop ecx
-cmp dword [ecx+WALL_FOUND],0
-jne building_wall
+; Walls: the search never says "wall found" itself; a tile with wall, crenel or stairs bits and no
+; building is one (args: player, x, y; ecx: TileMapState).
 mov dword [ecx+BLOCKED],0
 mov dword [ecx+BUILDING_FOUND],-1
+mov dword [ecx+WALL_FOUND],0
+mov eax,[esp+12]
+lea eax,[eax+eax*2]
+mov eax,[eax*4+ROWS]
+add eax,[esp+8]
+cmp word [ecx+eax*2+BUILDING_MAP],0
+jne building_wall
+test dword [ecx+eax*4+LOGIC],WALL_BITS
+je building_wall
+mov dword [ecx+WALL_FOUND],1
 building_wall:
 ret 0xC
 building_none:

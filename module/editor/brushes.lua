@@ -269,6 +269,25 @@ function C.brushMenu(M)
     wr32(B.active, 0)
     current = nil
   end
+  -- The line across the way the mouse moves over the map (map tiles), kept while it stands still.
+  local follow, lastX, lastY = 9, nil, nil
+  local followSetup, followFlat = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
+  local function followLine()
+    if rd32(G.onMap) == 0 then return follow end
+    if rd32(R.flatView) ~= 0 then followFlat(R.viewport) else followSetup(R.viewport) end
+    local x, y = rd32(R.mouseX), rd32(R.mouseY)
+    if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return follow end
+    if lastX ~= nil and (x ~= lastX or y ~= lastY) then
+      local dx, dy = x - lastX, y - lastY
+      local ax, ay = math.abs(dx), math.abs(dy)
+      if ax > 2 * ay then follow = 9
+      elseif ay > 2 * ax then follow = 8
+      elseif (dx > 0) == (dy > 0) then follow = 7
+      else follow = 6 end
+    end
+    lastX, lastY = x, y
+    return follow
+  end
   local function updateBrush()
     if not B.hooked or not B.installed then return end
     if rd32(B.active) == 0 then current = nil end           -- put back by the frame routine
@@ -278,6 +297,7 @@ function C.brushMenu(M)
     local shape = S ~= nil and S.shape or 1
     local line = K.BRUSH_LINES[shape]
     if line ~= nil then shape = line[K.QUARTER_TURNS[rd32(T + K.TILE_MAP.orientation)] and 2 or 1] end
+    if shape == K.BRUSH_FOLLOW then shape = followLine() end       -- map tile lists already
     local key = wanted and string.format("%d/%d/%d", tool, shape, S.chance) or nil
     if key == current then return end
     if not wanted then

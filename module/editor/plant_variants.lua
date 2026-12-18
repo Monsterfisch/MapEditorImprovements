@@ -150,6 +150,9 @@ function C.makeColourRow(ctx, treePanel)
     row.items[i] = into
     ctx.guarded[#ctx.guarded + 1] = into
     ctx.guarded[#ctx.guarded + 1] = layout.VEGETATION
+    if ctx.tooltips ~= nil then
+      ctx.tooltips[#ctx.tooltips + 1] = { item = into, lines = function() return K.COLOUR_ROW_TOOLTIP end }
+    end
   end
   local function entries(command)
     local isTree = command >= FIRST_TREE_COMMAND and command <= LAST_TREE_COMMAND
