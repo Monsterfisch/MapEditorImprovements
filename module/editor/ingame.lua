@@ -70,20 +70,16 @@ local spectatorSite
 function C.spectatorSite()
   if spectatorSite == nil then
     spectatorSite = 0
-    local from = 0x400000
-    for _ = 1, 4 do
-      local ok, at = pcall(core.scanForAOB, K.AOB_FACE_TAIL, from, 0x700000)
-      if not ok or not at then break end
+    for _, at in ipairs(memory.scanAll(K.AOB_FACE_TAIL, 4)) do
       local site = at - 6
       local a, b = rd8(site) & 0xFF, rd8(site + 1) & 0xFF
       if (a == 0x8B and b == 0x8E) or (a == 0xB9 and (rd8(site + 5) & 0xFF) == 0x90) then
         spectatorSite = site
         break
       end
-      from = at + 1
     end
     if spectatorSite == 0 then
-      log(WARNING, layout.MODULE_NAME .. ": spectator mode cannot be told apart, the Select Player "
+      log(ERROR, layout.MODULE_NAME .. ": spectator mode cannot be told apart, the Select Player "
         .. "toggle and unit tabs show in every single player game")
     end
   end

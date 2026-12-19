@@ -139,7 +139,7 @@ local function enableMenu(self, O)
   end
   if O.ruins then
     local ok, problem = pcall(C.patchRuinTypes, self)
-    if not ok then log(WARNING, tostring(problem) .. "; painted ruins show a building's hover text") end
+    if not ok then log(ERROR, tostring(problem) .. "; painted ruins show a building's hover text") end
   end
   if data.brushes ~= nil and data.brushes.hooked then
     local ok, problem = pcall(C.patchBrushes, self, G, data)
