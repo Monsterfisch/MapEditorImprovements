@@ -64,31 +64,29 @@ end
 
 -- Spectator mode (UCP2's or Spectator Switch's): their patch turns the popularity face's read of
 -- the local player's popularity (`mov ecx, [esi + popularity]`, 8B 8E) into `mov ecx, <fixed>`
--- (B9 .. 90). The site is found from the bytes after it, so it is found patched or not. 0 when
--- it cannot be found: then nothing waits for spectator mode.
+-- (B9 .. 90). The site is found from the bytes after it, so it is found patched or not, and must
+-- be the only one. Without it the controls that wait for spectator mode are off.
 local spectatorSite
 function C.spectatorSite()
   if spectatorSite == nil then
-    spectatorSite = 0
+    local sites = {}
     for _, at in ipairs(memory.scanAll(K.AOB_FACE_TAIL, 4)) do
       local site = at - 6
       local a, b = rd8(site) & 0xFF, rd8(site + 1) & 0xFF
       if (a == 0x8B and b == 0x8E) or (a == 0xB9 and (rd8(site + 5) & 0xFF) == 0x90) then
-        spectatorSite = site
-        break
+        sites[#sites + 1] = site
       end
     end
-    if spectatorSite == 0 then
-      log(ERROR, layout.MODULE_NAME .. ": spectator mode cannot be told apart, the Select Player "
-        .. "toggle and unit tabs show in every single player game")
-    end
+    spectatorSite = #sites == 1 and sites[1] or 0
+  end
+  if spectatorSite == 0 then
+    error(layout.MODULE_NAME .. ": spectator mode cannot be told apart")
   end
   return spectatorSite
 end
 
 function C.spectating()
-  local site = C.spectatorSite()
-  return site == 0 or (rd8(site) & 0xFF) == 0xB9
+  return (rd8(C.spectatorSite()) & 0xFF) == 0xB9
 end
 
 local always
@@ -238,6 +236,7 @@ end
 function C.playerSelect(M)
   local G, B, data, added = M.G, M.B, M.data, M.added
   local flag = data.playerSelect
+  C.spectatorSite()
   local modes = C.resolveModes()
   local player = rd32(scan(K.AOB_PLAYER_CHOICE, "the player shields") + K.PLAYER_CHOICE.current)
   local shields = {}

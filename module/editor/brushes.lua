@@ -270,7 +270,7 @@ function C.brushMenu(M)
     current = nil
   end
   local function updateBrush()
-    if not B.hooked or not B.installed then return end
+    if not B.hooked or not B.installed or not frame.running("brushes") then return end
     if rd32(B.active) == 0 then current = nil end           -- put back by the frame routine
     local tool = rd32(G.subtype)
     local S = B.tools[tool] and stateOf(tool) or nil
@@ -295,31 +295,38 @@ function C.brushMenu(M)
   B.restore = restore
 
   -- 63.3 The size keys: the brush button's steps, both ways, with its wrap-around (rocks skip
-  -- the even sizes, as the button does for them).
-  local button = scanUnique(K.AOB_BRUSH_BUTTON, "the brush size button")
-  local BB = K.BRUSH_BUTTON
-  expectBytes(button + BB.halfBytes[1], BB.halfBytes[2], "the brush size button")
-  expectBytes(button + BB.resetBytes[1], BB.resetBytes[2], "the brush size button")
-  local brush, half, reset = rd32(button + BB.brush), rd32(button + BB.half), rd32(button + BB.reset)
-  local function wrap(n)
-    if n > K.BRUSH_LARGEST then return K.BRUSH_SMALLEST end
-    if n < K.BRUSH_SMALLEST then return K.BRUSH_LARGEST end
-    return n
-  end
-  local function stepBrush(step)
-    local n = wrap(rd32(brush) + step)
-    local tool = rd32(G.subtype)
-    if tool >= K.FIRST_ROCK_COMMAND and tool <= K.LAST_ROCK_COMMAND and n % 2 == 0 then n = wrap(n + step) end
-    wr32(brush, n)
-    wr32(half, n >> 1)
-    wr32(reset, 0)
+  -- the even sizes, as the button does for them). Without the button only the size keys are off.
+  local stepBrush
+  local function bindSizeButton()
+    local button = scanUnique(K.AOB_BRUSH_BUTTON, "the brush size button")
+    local BB = K.BRUSH_BUTTON
+    expectBytes(button + BB.halfBytes[1], BB.halfBytes[2], "the brush size button")
+    expectBytes(button + BB.resetBytes[1], BB.resetBytes[2], "the brush size button")
+    local brush, half, reset = rd32(button + BB.brush), rd32(button + BB.half), rd32(button + BB.reset)
+    local function wrap(n)
+      if n > K.BRUSH_LARGEST then return K.BRUSH_SMALLEST end
+      if n < K.BRUSH_SMALLEST then return K.BRUSH_LARGEST end
+      return n
+    end
+    stepBrush = function(step)
+      local n = wrap(rd32(brush) + step)
+      local tool = rd32(G.subtype)
+      if tool >= K.FIRST_ROCK_COMMAND and tool <= K.LAST_ROCK_COMMAND and n % 2 == 0 then n = wrap(n + step) end
+      wr32(brush, n)
+      wr32(half, n >> 1)
+      wr32(reset, 0)
+    end
   end
   local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
   local function down(key) return (asyncKey(key) % 0x10000) >= 0x8000 end
   local function editor() return rd32(R.gameMode) == K.MAP_EDITOR end
   local function typing() return rd32(R.menuGuard) ~= -1 end
   local ownSizeKeys = false
-  if O.sizeKeys then
+  local sizeButton, sizeProblem = O.sizeKeys and pcall(bindSizeButton)
+  if O.sizeKeys and not sizeButton then
+    log(ERROR, "The brush size keys are off.")
+    log(WARNING, tostring(sizeProblem))
+  elseif O.sizeKeys then
     local hotkeys = actions.provider()
     ownSizeKeys = hotkeys == nil or not actions.brushSize(hotkeys, function(step)
       if not editor() or typing() then return false end
