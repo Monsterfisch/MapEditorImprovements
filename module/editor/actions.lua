@@ -117,8 +117,6 @@ function M.history(hotkeys, press)
   end
 end
 
----The set height presets, unbound: the panel has their buttons.
----@param select fun(i: number): boolean
 ---The brush size keys: smaller ("<") and larger (">", Shift + "<"). True when both are registered.
 ---@param step fun(step: number): boolean
 function M.brushSize(hotkeys, step)
@@ -129,6 +127,8 @@ function M.brushSize(hotkeys, step)
   return smaller and larger
 end
 
+---The set height presets, unbound: the panel has their buttons.
+---@param select fun(i: number): boolean
 function M.heightPresets(hotkeys, count, select)
   for i = 1, count do
     local label = {}

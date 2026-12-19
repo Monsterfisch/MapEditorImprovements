@@ -22,6 +22,7 @@ local patchRocks = require("editor.terrain_patches").patchRocks
 local patchHerds = require("editor.landscape_controls").patchHerds
 
 local function reportFrameFailure(data, problem)
+  if data.brushes ~= nil and data.brushes.installed then log(ERROR, "Brush shapes and random chance are off.") end
   if data.groupWarning ~= nil then log(ERROR, "The herd limit warning is off.") end
   if data.treePreviewItem ~= nil then log(WARNING, "Vegetation preview is only available while the editor menu is open.") end
   if data.heights ~= nil then log(WARNING, "Height brush settings will stay set when leaving the editor.") end
@@ -139,7 +140,7 @@ local function enableMenu(self, O)
   end
   if O.ruins then
     local ok, problem = pcall(C.patchRuinTypes, self)
-    if not ok then log(WARNING, tostring(problem) .. "; painted ruins show a building's hover text") end
+    if not ok then log(ERROR, tostring(problem) .. "; painted ruins show a building's hover text") end
   end
   if data.brushes ~= nil and data.brushes.hooked then
     local ok, problem = pcall(C.patchBrushes, self, G, data)
