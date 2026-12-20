@@ -374,7 +374,7 @@ castle_variant_counts_tooltip: 'Knöpfe mit Varianten zeigen deren Anzahl in ein
 castle_keep_bases: 'Ganzer Bergfried'
 castle_keep_bases_tooltip: 'Die Bergfried-Leiste beginnt mit dem ganzen Bergfried (mit Lagerfeuer und Lager), wie das Spiel ihn setzt.'
 castle_farm_tiles: 'Feld-Kacheln'
-castle_farm_tiles_tooltip: 'Das Bauernhof-Menü bekommt darüber eine Leiste mit allen Feld-Kacheln (Weizen, Zäune des Milchbauern, junger Apfelbaum, Hopfen). Eine wählen und auf der Karte klicken oder ziehen malt sie Kachel für Kachel, mit Vorschau unter der Maus. Mit "Freeze tile" bekommt jede gemalte Kachel einen unsichtbaren Felsen, damit das Bild bleibt (auch ohne dieses Modul); sonst verschwindet es, wenn das Spiel den Boden dort neu zeichnet.'
+castle_farm_tiles_tooltip: 'Das Bauernhof-Menü bekommt darüber eine Leiste mit allen Feld-Kacheln (Weizen, Zäune des Milchbauern, junger Apfelbaum, Hopfen). Eine wählen und auf der Karte klicken oder ziehen malt sie Kachel für Kachel, mit Vorschau unter der Maus. Jede gemalte Kachel bekommt einen unsichtbaren Felsen, damit das Bild bleibt (auch ohne dieses Modul).'
 castle_farm_tiles_random: 'Feldkacheln: zufällig'
 castle_farm_tiles_random_tooltip: 'Jede Kachel im Feldkachel-Menü bekommt ein Kästchen. Sind welche angehakt, ist jede gemalte Kachel zufällig eine der angehakten. Braucht das Feldkachel-Menü.'
 castle_farm_tiles_delete: 'Abriss entfernt Feldkacheln'

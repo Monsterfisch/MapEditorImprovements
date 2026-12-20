@@ -374,7 +374,7 @@ castle_variant_counts_tooltip: 'Buttons that have variants show how many in a sm
 castle_keep_bases: 'Full keep choice'
 castle_keep_bases_tooltip: 'The keep panel starts with the whole keep (with campfire and stockpile), as the game places it.'
 castle_farm_tiles: 'Farm tile panel'
-castle_farm_tiles_tooltip: 'The farms menu gets a panel above it with every farm field tile (wheat, dairy fences, young apple tree, hops). Choose one and click or drag on the map to paint it, tile by tile, with a preview under the mouse. With Freeze tile on, each painted tile also gets an invisible rock, so the picture stays (also without this module); without it the picture goes the next time the game redraws that ground.'
+castle_farm_tiles_tooltip: 'The farms menu gets a panel above it with every farm field tile (wheat, dairy fences, young apple tree, hops). Choose one and click or drag on the map to paint it, tile by tile, with a preview under the mouse. Each painted tile also gets an invisible rock, so the picture stays (also without this module).'
 castle_farm_tiles_random: 'Farm tile panel: random tiles'
 castle_farm_tiles_random_tooltip: 'Each tile in the farm tile panel gets a check box. With one or more ticked, every tile painted is one of the ticked tiles, chosen at random. Needs the farm tile panel.'
 castle_farm_tiles_delete: 'Delete tool removes farm tiles'

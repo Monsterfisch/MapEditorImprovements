@@ -1,7 +1,7 @@
 -- 69.4 The farm tile panel: every tile of tile_farmland.gm1 in rows above the farms' menu, painted
 --      on the map tile by tile (the tile's picture in the ground picture layer, as the farms set
---      it), optionally under an invisible rock so the picture stays ("freeze tile"; the ground
---      under a rock is never redrawn, also without this module).
+--      it), under an invisible rock so the picture stays (the ground under a rock is never
+--      redrawn, also without this module).
 -- 69.5 The quarry panel: the quarry and a quarry stone pile on its own (the game's command 109),
 --      the pile with a list of how many stones a new one holds (as the game adds stone to a pile:
 --      the stone count, then the storage recount and the pile's tiles redrawn).
@@ -252,8 +252,10 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     error("GM " .. F.gm .. " is not tile_farmland", 0)
   end
 
-  local items, cells, freeze = {}, {}, added.farmFreeze
+  -- farmFreeze is the "Clear" button now: every tile is frozen (the only way the picture stays)
+  local items, cells, clear = {}, {}, added.farmFreeze
   local chosen, frozen = 1, true
+  local dragTick = nil                     -- a check box click is held: what it set, for the cells moved over
   -- random mode: the ticked tiles, one of them for each tile painted
   local ticked, nextPick = {}, nil
   local isMouseInside = core.exposeCode(G.isMouseInside, 5, 1)
@@ -275,6 +277,7 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
       local cx, cy = checkAt(cell)
       if O.farmRandom and isMouseInside(G.mouse, cx, cy, P.check, P.check) ~= 0 then
         ticked[i] = not ticked[i] or nil
+        dragTick = ticked[i] or false
         pickNext()
       else
         chosen = i
@@ -283,7 +286,26 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     end, "the farm tile panel", items, guarded, tab)
     cells[i] = cell
   end
-  clickable(freeze, function() frozen = not frozen end, "the farm tile panel", items, guarded, tab)
+  clickable(clear, function()
+    ticked = {}
+    pickNext()
+  end, "the farm tile panel", items, guarded, tab)
+  -- while a check box click is held, the cells the mouse moves over get the same tick
+  local function dragTicks()
+    if dragTick == nil then return end
+    if not down(K.LEFT_BUTTON) then dragTick = nil return end
+    for i = 1, F.pictures do
+      local cell = cells[i]
+      local x = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + rd32(cell + ITEM_X)
+      local y = rd32(B.menu + MENU_Y) + rd32(cell + ITEM_Y)
+      if rd16(cell + ITEM_HIDDEN) == 0
+          and isMouseInside(G.mouse, x, y, rd32(cell + ITEM_WIDTH), rd32(cell + ITEM_HEIGHT)) ~= 0
+          and (ticked[i] or false) ~= dragTick then
+        ticked[i] = dragTick or nil
+        pickNext()
+      end
+    end
+  end
   local owner = { items = items }
   local rect = C.takeRect(data)
 
@@ -423,6 +445,7 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     if pictures == nil and not makePictures() then return end
     local held = track()
     if rd32(G.subtype) == K.FARM_TILE_TOOL then tool(held) end
+    if O.farmRandom then dragTicks() end
     -- rows of cells: the row's tallest small picture, cells as wide as the widest
     local rows, panelWidth = {}, 0
     for r, list in ipairs(F.rows) do
@@ -436,16 +459,18 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
       panelWidth = math.max(panelWidth, row.width)
       rows[r] = row
     end
-    local freezeLabel = F.freezeLabel .. (frozen and ": on" or ": off")
-    local freezeWidth = D.width(F.freezeLabel .. ": off") + 2 * TOOLTIP_PADDING
-    panelWidth = math.max(panelWidth, freezeWidth)
-    local height = 2 * TOOLTIP_PADDING + box
+    -- the Clear button over the top right corner, with the check boxes only
+    local clearWidth = D.width(F.clearLabel) + 2 * TOOLTIP_PADDING
+    local strip = O.farmRandom and box + P.rowGap or 0
+    local height = 2 * TOOLTIP_PADDING + strip - P.rowGap
     for _, row in ipairs(rows) do height = height + row.height + P.rowGap end
     local total = panelWidth + 2 * TOOLTIP_PADDING
     local left, top = lane.spot(GB, data, owner, total, height)
     C.markRect(rect, left, top, total, height)
     shownAt = { left, top, total, height }
-    local y = top + TOOLTIP_PADDING
+    local clearX, clearY = left + total - TOOLTIP_PADDING - clearWidth, top + TOOLTIP_PADDING
+    if O.farmRandom then D.place(clear, clearX, clearY, clearWidth, box) end
+    local y = top + TOOLTIP_PADDING + strip
     for _, row in ipairs(rows) do
       row.y = y
       row.x = left + TOOLTIP_PADDING + (panelWidth - row.width) // 2
@@ -454,8 +479,6 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
       end
       y = y + row.height + P.rowGap
     end
-    local freezeX = left + TOOLTIP_PADDING + (panelWidth - freezeWidth) // 2
-    D.place(freeze, freezeX, y, freezeWidth, box)
 
     local offsetX = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + rd32(G.cameraX)
     local offsetY = rd32(B.menu + MENU_Y) + rd32(G.cameraY)
@@ -483,14 +506,15 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
         end
       end
     end
-    local fl, ft = offsetX + freezeX, offsetY + y
-    if rd16(freeze + ITEM_HOVERED) ~= 0 then D.roundedBox(G.pencil, fl, ft, fl + freezeWidth, ft + box, BOX_BLEND) end
-    D.outline(fl, ft + 3, fl + freezeWidth, ft + box - 3)
-    if frozen then D.outline(fl + 1, ft + 4, fl + freezeWidth - 1, ft + box - 4) end
+    local fl, ft = offsetX + clearX, offsetY + clearY
+    if O.farmRandom then
+      if rd16(clear + ITEM_HOVERED) ~= 0 then D.roundedBox(G.pencil, fl, ft, fl + clearWidth, ft + box, BOX_BLEND) end
+      D.outline(fl, ft + 3, fl + clearWidth, ft + box - 3, D.rgb(120, 112, 96))
+    end
     wr32(G.pencil + PENCIL_TARGET, target)
     local layer = rd32(G.textLayer)
     wr32(G.textLayer, MAP_LAYER)
-    D.write(freezeLabel, fl + TOOLTIP_PADDING, ft + (box - TOOLTIP_LINE) // 2 + 2)
+    if O.farmRandom then D.write(F.clearLabel, fl + TOOLTIP_PADDING, ft + (box - TOOLTIP_LINE) // 2 + 2) end
     for _, row in ipairs(rows) do
       for k, i in ipairs(row.cells) do
         if not thumbs[i] then

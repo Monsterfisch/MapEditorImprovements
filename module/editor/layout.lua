@@ -1197,7 +1197,7 @@ K.MASK_BUTTON = { x = 240, y = 455 }
 K.FARM_COMMANDS = { 70, 71, 72, 73 }
 K.FARM_TILE_TOOL = 0x1F9
 K.FARMLAND = { gm = 14, pictures = 62, name = "74 69 6C 65 5F 66 61 72 6D 6C 61 6E 64 00",   -- "tile_farmland"
-  thumb = { width = 34, height = 72 }, freezeLabel = "Freeze tile",
+  thumb = { width = 34, height = 72 }, clearLabel = "Clear",
   rows = { { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 },
     { 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 },
     { 33, 34, 35, 36, 37, 56, 57, 58, 59, 60, 61, 62 },
