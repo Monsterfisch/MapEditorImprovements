@@ -1228,7 +1228,8 @@ K.FARMLAND = { gm = 14, pictures = 62, name = "74 69 6C 65 5F 66 61 72 6D 6C 61 
   rows = { { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 },
     { 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 },
     { 33, 34, 35, 36, 37, 56, 57, 58, 59, 60, 61, 62 },
-    { 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55 } } }
+    -- hops: growth stage 1-9 (empty pole ... dead plant), each stage's two variants side by side
+    { 38, 47, 39, 48, 40, 49, 41, 50, 42, 51, 43, 52, 44, 53, 45, 54, 46, 55 } } }
 -- The Delete tool on painted farm tiles: TileMapState's building map, rock numbers (an invisible
 -- rock's tiles: 2000) and logic flags (the eraser's `test byte [esi+eax*4+0x165160],0x30 /
 -- movsx eax,word [esi+eax*2+0x1DB590]`, esi = TileMapState).
@@ -1243,10 +1244,11 @@ K.FARM_PANEL = { cell = 36, gap = 2, rowGap = 4, inset = 2, check = 10 }
 -- footprint` sets [esi+dx], [esi+dy]; the tile is rows[(y + dy) * 12] + x + dx, y at [esp+0x1C],
 -- x at [esp+0x18]), then `mov edx,[esp+0x1C] / mov eax,[esp+0x18] / push edx / push eax / push 9 /
 -- mov ecx,pathFinding / call walk`. Trees also update each tile's path links; rocks do not.
+-- The tile writes between are wildcards: the module's own Reset ground patch (K.AOB_ROCK_GROUND)
+-- rewrites some of them.
 K.AOB_ROCK_TAIL = "55 57 8B CE E8 ? ? ? ? 8B 86 ? ? ? ? 03 44 24 1C 66 8B 4C 24 20 8D 04 40 8B 04 85 ? ? ? ? "
-  .. "03 86 ? ? ? ? 83 C7 01 03 44 24 18 88 9C 06 ? ? ? ? 88 9C 06 ? ? ? ? 81 A4 86 ? ? ? ? B6 FF C1 1F "
-  .. "C6 84 06 ? ? ? ? 00 81 8C 86 ? ? ? ? 80 00 00 00 66 89 8C 46 ? ? ? ? 3B BE ? ? ? ? 7C ? "
-  .. "8B 54 24 1C 8B 44 24 18 52 50 6A 09 B9 ? ? ? ? E8"
+  .. "03 86 ? ? ? ? 83 C7 01 03 44 24 18" .. string.rep(" ?", 44)
+  .. " 66 89 8C 46 ? ? ? ? 3B BE ? ? ? ? 7C ? 8B 54 24 1C 8B 44 24 18 52 50 6A 09 B9 ? ? ? ? E8"
 K.ROCK_TAIL = { call = 4, dy = 11, rows = 30, dx = 36, count = 101, site = 107, size = 8, pathFinding = 120 }
 K.AOB_PLACE_ROCK = "51 8B 44 24 08 53 55 56 57 33 DB 33 FF 3D 8F 01 00 00 8B F1 BD 01 00 00 00"
 -- 69.5 The quarry stone pile on its own (command 109, building type 21) and its stone count:

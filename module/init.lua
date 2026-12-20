@@ -221,6 +221,7 @@ end
 -- A brush key choice: "off", or a key Custom Hotkeys is offered (actions.SCAN_CODES).
 local function hotkeyChoice(config, key)
   local value = setting(config, "brushes", key)
+  if value == false then value = "off" end   -- YAML reads an unquoted off as false
   local valid = value == "off" or (type(value) == "string" and require("editor.actions").SCAN_CODES[value] ~= nil)
   return memory.choice(value, valid, DEFAULTS.brushes[key], "brushes." .. key)
 end
