@@ -338,7 +338,7 @@ function C.shrink(G, picture, box)
       end
     end
   end
-  return { address = storeRawPicture(w, h, pixels), width = w, height = h }
+  return { address = storeRawPicture(w, h, pixels), width = w, height = h, pixels = pixels }
 end
 
 -- Pictures of buildings for the castle panels: composed from the building's tiles like the

@@ -48,9 +48,12 @@ local rd8 = memory.rd8
 local wr32 = memory.wr32
 local wr16 = memory.wr16
 local resolveRocks = require("editor.native").resolveRocks
-local makeRockPictures = require("editor.sprites").makeRockPictures
+local sprites = require("editor.sprites")
+local makeRockPictures = sprites.makeRockPictures
+local storeRawPicture = sprites.storeRawPicture
 local drawTooltipOnTop = require("editor.ui").drawTooltipOnTop
 local lane = require("editor.lane")
+local frame = require("editor.frame")
 
 -- The tab whose buttons include all these commands.
 local function tabOf(B, commands)
@@ -72,6 +75,9 @@ function C.farmQuarryItems(B, O)
     else
       local names = {}
       for i = 1, K.FARMLAND.pictures do names[#names + 1] = "farmTile" .. i end
+      if O.farmRandom then
+        for i = 1, K.FARMLAND.pictures do names[#names + 1] = "farmCheck" .. i end
+      end
       names[#names + 1] = "farmFreeze"
       names[#names + 1] = "farmPanel"
       lists[#lists + 1] = { tab, names }
@@ -198,7 +204,30 @@ end
 -- 69.4 The farm tile panel
 ---------------------------------------------------------------------------------------
 
-local function farmPanel(G, B, data, added, guarded, tab)
+-- A picture with a 1-pixel dark line around its shape (one pixel bigger on every side).
+local function outlined(picture, colour)
+  local w, h = picture.width + 2, picture.height + 2
+  local source, pixels = picture.pixels, {}
+  for y = 0, picture.height - 1 do
+    for x = 0, picture.width - 1 do
+      local v = source[y * picture.width + x + 1]
+      if v ~= nil then pixels[(y + 1) * w + x + 2] = v end
+    end
+  end
+  local line = {}
+  for index in pairs(pixels) do
+    local x, y = (index - 1) % w, (index - 1) // w
+    for _, d in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } }) do
+      local nx, ny = x + d[1], y + d[2]
+      local n = ny * w + nx + 1
+      if nx >= 0 and ny >= 0 and nx < w and ny < h and pixels[n] == nil then line[n] = true end
+    end
+  end
+  for n in pairs(line) do pixels[n] = colour end
+  return { address = storeRawPicture(w, h, pixels), width = w, height = h, pixels = pixels }
+end
+
+local function farmPanel(G, B, O, data, added, guarded, tab)
   local GB = setmetatable({ menu = B.menu }, { __index = G })
   local R = C.resolvePipette(G)
   local T = R.tileMap
@@ -222,14 +251,28 @@ local function farmPanel(G, B, data, added, guarded, tab)
   end
 
   local items, cells, freeze = {}, {}, added.farmFreeze
-  local chosen, frozen, wait = 1, true, false
+  local chosen, frozen = 1, true
+  -- random mode: the ticked tiles, one of them for each tile painted
+  local checks, ticked, nextPick = {}, {}, nil
+  local function pickNext()
+    local list = {}
+    for i = 1, F.pictures do if ticked[i] then list[#list + 1] = i end end
+    nextPick = #list > 0 and list[math.random(#list)] or nil
+  end
   for i = 1, F.pictures do
     clickable(added["farmTile" .. i], function()
       chosen = i
       wr32(G.subtype, K.FARM_TILE_TOOL)
-      wait = true
     end, "the farm tile panel", items, guarded, tab)
     cells[i] = added["farmTile" .. i]
+    if O.farmRandom then
+      checks[i] = added["farmCheck" .. i]
+      clickable(checks[i], function()
+        ticked[i] = not ticked[i] or nil
+        pickNext()
+        wr32(G.subtype, K.FARM_TILE_TOOL)
+      end, "the farm tile panel", items, guarded, tab)
+    end
   end
   clickable(freeze, function() frozen = not frozen end, "the farm tile panel", items, guarded, tab)
   local owner = { items = items }
@@ -237,6 +280,9 @@ local function farmPanel(G, B, data, added, guarded, tab)
 
   -- The pictures, made once the gm is loaded: full size for the map, small for the panel.
   local pictures, thumbs, broken = nil, nil, false
+  -- the global picture number of panel entry i: the one its picture was made from, so the
+  -- preview, the panel and the tile placed always agree
+  local frameOf = nil
   local function makePictures()
     local first, after = rd32(G.firstPictures + F.gm * 4), rd32(G.firstPictures + (F.gm + 1) * 4)
     if first <= 0 then return false end
@@ -248,10 +294,18 @@ local function farmPanel(G, B, data, added, guarded, tab)
     end
     if G.footprint == nil then resolveRocks(G) end
     local tilePicture = makeRockPictures(G)
+    -- makeRockPictures takes picture first + base + (the footprint's picture number) - 1
+    core.exposeCode(G.footprint, 3, 1)(T, 0, 1)
+    local part = rd32(T + K.TILE_MAP.tilePicture)
+    frameOf = function(i) return first + (i - 1) + part - 1 end
+    local dark = 0x0421                  -- near black (0 can be see-through)
     pictures, thumbs = {}, {}
+    local box = { width = F.thumb.width - 2, height = F.thumb.height - 2 }
     for i = 1, F.pictures do
       pictures[i] = tilePicture(1, i - 1, 0, F.gm, true)
-      thumbs[i] = pictures[i] and C.shrink(G, pictures[i], F.thumb) or nil
+      local small = pictures[i] and C.shrink(G, pictures[i], box) or nil
+      if small ~= nil and small.pixels == nil then small = nil end
+      thumbs[i] = small and outlined(small, dark) or nil
     end
     return true
   end
@@ -268,7 +322,9 @@ local function farmPanel(G, B, data, added, guarded, tab)
       wr32(invisible, was)
     end
     -- as the farms set their tiles' pictures
-    wr16(T + K.TILE_MAP.gfx + tile * 2, rd32(G.firstPictures + F.gm * 4) + chosen - 1)
+    local pick = nextPick or chosen
+    wr16(T + K.TILE_MAP.gfx + tile * 2, frameOf(pick))
+    if nextPick ~= nil then pickNext() end
     wr16(T + K.TILE_MAP.gfxFlags + tile * 2, rd16(T + K.TILE_MAP.gfxFlags + tile * 2) & K.TILE_MAP.gfxKeep)
   end
 
@@ -281,19 +337,31 @@ local function farmPanel(G, B, data, added, guarded, tab)
     return x, y
   end
 
-  local function tool()
-    local held = down(K.LEFT_BUTTON)
-    if wait then
-      if not held then wait = false end
-      return
+  -- A click paints only when it began on the map, not on the panel (picking an entry is
+  -- released over the map often enough, and the menu takes the click a frame late).
+  local wasHeld, pressOnMap = false, false
+  local function overPanel()
+    for _, address in ipairs(items) do
+      if rd16(address + ITEM_HIDDEN) == 0 and rd16(address + ITEM_HOVERED) ~= 0 then return true end
     end
+    return false
+  end
+  local function track()
+    local held = down(K.LEFT_BUTTON)
+    if held and not wasHeld then pressOnMap = rd32(G.onMap) ~= 0 and not overPanel() end
+    if not held then pressOnMap = false end
+    wasHeld = held
+    return held
+  end
+
+  local function tool(held)
     if not held then lastTile = nil end
     if rd32(G.onMap) == 0 then return end
     local x, y = mouseTile()
     if x == nil then return end
-    if held then paint(x, y) end
-    -- the chosen tile at the mouse
-    local picture = pictures[chosen]
+    if held and pressOnMap then paint(x, y) end
+    -- the tile the next click places, at the mouse
+    local picture = pictures[nextPick or chosen]
     if picture == nil then return end
     local drawX, drawY = surface(x, y, rd32(R.rows + y * 12) + x)
     if drawX == nil then return end
@@ -317,7 +385,8 @@ local function farmPanel(G, B, data, added, guarded, tab)
       return
     end
     if pictures == nil and not makePictures() then return end
-    if rd32(G.subtype) == K.FARM_TILE_TOOL then tool() end
+    local held = track()
+    if rd32(G.subtype) == K.FARM_TILE_TOOL then tool(held) end
     -- rows of cells: the row's tallest small picture, cells as wide as the widest
     local rows, panelWidth = {}, 0
     for r, list in ipairs(F.rows) do
@@ -327,6 +396,7 @@ local function farmPanel(G, B, data, added, guarded, tab)
         if thumbs[i] then row.height = math.max(row.height, thumbs[i].height) end
       end
       row.height = row.height + 2 * P.inset
+      row.strip = O.farmRandom and P.check + 2 or 0
       row.width = #row.cells * (P.cell + P.gap) - P.gap
       panelWidth = math.max(panelWidth, row.width)
       rows[r] = row
@@ -335,7 +405,7 @@ local function farmPanel(G, B, data, added, guarded, tab)
     local freezeWidth = D.width(F.freezeLabel .. ": off") + 2 * TOOLTIP_PADDING
     panelWidth = math.max(panelWidth, freezeWidth)
     local height = 2 * TOOLTIP_PADDING + box
-    for _, row in ipairs(rows) do height = height + row.height + P.rowGap end
+    for _, row in ipairs(rows) do height = height + row.strip + row.height + P.rowGap end
     local total = panelWidth + 2 * TOOLTIP_PADDING
     local left, top = lane.spot(GB, data, owner, total, height)
     C.markRect(rect, left, top, total, height)
@@ -344,9 +414,12 @@ local function farmPanel(G, B, data, added, guarded, tab)
       row.y = y
       row.x = left + TOOLTIP_PADDING + (panelWidth - row.width) // 2
       for k, i in ipairs(row.cells) do
-        D.place(cells[i], row.x + (k - 1) * (P.cell + P.gap), y, P.cell, row.height)
+        local cx = row.x + (k - 1) * (P.cell + P.gap)
+        if checks[i] then D.place(checks[i], cx + (P.cell - P.check) // 2, y, P.check, P.check) end
+        D.place(cells[i], cx, y + row.strip, P.cell, row.height)
       end
-      y = y + row.height + P.rowGap
+      row.y = y + row.strip
+      y = y + row.strip + row.height + P.rowGap
     end
     local freezeX = left + TOOLTIP_PADDING + (panelWidth - freezeWidth) // 2
     D.place(freeze, freezeX, y, freezeWidth, box)
@@ -363,6 +436,15 @@ local function farmPanel(G, B, data, added, guarded, tab)
           D.roundedBox(G.pencil, l, t, l + P.cell, t + row.height, BOX_BLEND)
         end
         if i == chosen and rd32(G.subtype) == K.FARM_TILE_TOOL then D.outline(l, t, l + P.cell, t + row.height) end
+        if checks[i] then
+          local bl, bt = l + (P.cell - P.check) // 2, t - row.strip
+          if rd16(checks[i] + ITEM_HOVERED) ~= 0 then D.roundedBox(G.pencil, bl, bt, bl + P.check, bt + P.check, BOX_BLEND) end
+          D.outline(bl, bt, bl + P.check, bt + P.check)
+          if ticked[i] then
+            local white = rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF
+            D.colourBox(G.pencil, bl + 3, bt + 3, bl + P.check - 3, bt + P.check - 3, white)
+          end
+        end
         local thumb = thumbs[i]
         if thumb then
           D.blit(thumb.address, l + (P.cell - thumb.width) // 2, t + row.height - P.inset - thumb.height)
@@ -387,6 +469,38 @@ local function farmPanel(G, B, data, added, guarded, tab)
     wr32(G.textLayer, layer)
     drawTooltipOnTop(data)
   end, "the farm tile panel")
+
+  -- The castle menu's Delete tool takes painted farm tiles off too (no building on the tile): the
+  -- invisible rock under one goes, and the ground is redrawn from the map as the terrain tools do.
+  if O.farmDelete then
+    local click = scanUnique(K.AOB_DEMOLISH_CLICK, "the demolish click")
+    local erasing = rd32(click + 2)
+    local walk = core.exposeCode(R.walk, 4, 1)
+    local redrawMinimap = core.exposeCode(R.redraw, 2, 1)
+    local FT = K.FARM_DELETE
+    local function remove()
+      if rd32(R.gameMode) ~= K.MAP_EDITOR or pictures == nil or frameOf == nil then return end
+      if not down(K.LEFT_BUTTON) or rd32(G.onMap) == 0 then return end
+      local x, y = mouseTile()
+      if x == nil then return end
+      local tile = rd32(R.rows + y * 12) + x
+      local picture = rd16(T + K.TILE_MAP.gfx + tile * 2) & 0xFFFF
+      if picture < frameOf(1) or picture > frameOf(F.pictures) then return end
+      if rd16(T + FT.buildings + tile * 2) ~= 0 then return end
+      if (rd16(T + FT.numbers + tile * 2) & 0xFFFF) == FT.invisible then
+        wr32(T + FT.flags + tile * 4, rd32(T + FT.flags + tile * 4) & ~K.ROCK_TILE_FLAG)
+        wr16(T + FT.numbers + tile * 2, 0)
+      end
+      wr16(T + K.TILE_MAP.gfx + tile * 2, 0)
+      wr32(T + R.logicFlag, 1)
+      wr32(R.macroFlag, 1)
+      walk(R.pathFinding, 1, x, y)
+      redrawMinimap(R.minimap, 2)
+    end
+    frame.add("farmDelete", core.allocateAssembly(templates.farmDelete, {
+      ERASING = erasing, PAD = C.luaPad(remove, "the farm tile delete"),
+    }))
+  end
 end
 
 ---------------------------------------------------------------------------------------
@@ -675,7 +789,7 @@ function C.farmQuarry(G, B, O, data, added, guarded, lists)
   for _, list in ipairs(lists) do
     local tab = list[1]
     if added.farmPanel ~= nil and list[2][#list[2]] == "farmPanel" then
-      local ok, problem = pcall(farmPanel, G, B, data, added, guarded, tab)
+      local ok, problem = pcall(farmPanel, G, B, O, data, added, guarded, tab)
       if not ok then
         log(ERROR, "The farm tile panel is off.")
         log(WARNING, tostring(problem))

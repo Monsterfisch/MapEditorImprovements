@@ -890,6 +890,22 @@ options:
       type: boolean
       value: false
     header: '{{castle_farm_tiles}}'
+  - url: map-editor-improvements.castle.farm_tiles_random
+    name: map-editor-improvements-castle-farm-tiles-random
+    text: '{{castle_farm_tiles_random_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_farm_tiles_random}}'
+  - url: map-editor-improvements.castle.farm_tiles_delete
+    name: map-editor-improvements-castle-farm-tiles-delete
+    text: '{{castle_farm_tiles_delete_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_farm_tiles_delete}}'
   - url: map-editor-improvements.castle.stone_piles
     name: map-editor-improvements-castle-stone-piles
     text: '{{castle_stone_piles_tooltip}}'

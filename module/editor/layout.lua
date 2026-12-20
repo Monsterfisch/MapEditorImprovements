@@ -30,7 +30,7 @@ local DEFAULTS = {
     wall_tools = false, menus_in_games = false, player_select_in_games = false, destroy = false,
     rotation_moved = false, rotation_no_place = false, barrier_picture = false, ruin_sizes = false,
     crenel_panels_left = false, keep_bases = false, variant_counts = false, unit_colour_above = false,
-    farm_tiles = false, stone_piles = false, random_ruins = false,
+    farm_tiles = false, farm_tiles_random = false, farm_tiles_delete = false, stone_piles = false, random_ruins = false,
     destroy_key = "left_shift" },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false, walls = false },
@@ -1202,7 +1202,11 @@ K.FARMLAND = { gm = 14, pictures = 62, name = "74 69 6C 65 5F 66 61 72 6D 6C 61 
     { 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 },
     { 33, 34, 35, 36, 37, 56, 57, 58, 59, 60, 61, 62 },
     { 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55 } } }
-K.FARM_PANEL = { cell = 36, gap = 2, rowGap = 4, inset = 2 }
+-- The Delete tool on painted farm tiles: TileMapState's building map, rock numbers (an invisible
+-- rock's tiles: 2000) and logic flags (the eraser's `test byte [esi+eax*4+0x165160],0x30 /
+-- movsx eax,word [esi+eax*2+0x1DB590]`, esi = TileMapState).
+K.FARM_DELETE = { buildings = 0x2029B0, numbers = 0x1DB590, flags = 0x165160, invisible = 2000 }
+K.FARM_PANEL = { cell = 36, gap = 2, rowGap = 4, inset = 2, check = 10 }
 K.AOB_PLACE_ROCK = "51 8B 44 24 08 53 55 56 57 33 DB 33 FF 3D 8F 01 00 00 8B F1 BD 01 00 00 00"
 -- 69.5 The quarry stone pile on its own (command 109, building type 21) and its stone count:
 -- where the game adds stone to a building, `push 4 / push edi / mov ecx,BuildingsState / call

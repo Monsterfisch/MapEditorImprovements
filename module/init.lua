@@ -329,6 +329,8 @@ local function enable(self, config)
     keepBases = setting(config, "castle", "keep_bases") == true,
     farmTiles = setting(config, "castle", "farm_tiles") == true,
     stonePiles = setting(config, "castle", "stone_piles") == true,
+    farmRandom = setting(config, "castle", "farm_tiles_random") == true,
+    farmDelete = setting(config, "castle", "farm_tiles_delete") == true,
     randomRuins = setting(config, "castle", "random_ruins") == true,
     variantCounts = setting(config, "castle", "variant_counts") == true,
     unitColourAbove = setting(config, "castle", "unit_colour_above") == true,
