@@ -298,8 +298,8 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
       local cell = cells[i]
       local x = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + rd32(cell + ITEM_X)
       local y = rd32(B.menu + MENU_Y) + rd32(cell + ITEM_Y)
-      if rd16(cell + ITEM_HIDDEN) == 0
-          and isMouseInside(G.mouse, x, y, rd32(cell + ITEM_WIDTH), rd32(cell + ITEM_HEIGHT)) ~= 0
+      -- (the cells are hidden at this point of each frame until placed again: not tested)
+      if isMouseInside(G.mouse, x, y, rd32(cell + ITEM_WIDTH), rd32(cell + ITEM_HEIGHT)) ~= 0
           and (ticked[i] or false) ~= dragTick then
         ticked[i] = dragTick or nil
         pickNext()
