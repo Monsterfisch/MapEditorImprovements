@@ -1197,7 +1197,7 @@ K.MASK_BUTTON = { x = 240, y = 455 }
 K.FARM_COMMANDS = { 70, 71, 72, 73 }
 K.FARM_TILE_TOOL = 0x1F9
 K.FARMLAND = { gm = 14, pictures = 62, name = "74 69 6C 65 5F 66 61 72 6D 6C 61 6E 64 00",   -- "tile_farmland"
-  thumb = { width = 32, height = 64 }, freezeLabel = "Freeze tile",
+  thumb = { width = 34, height = 72 }, freezeLabel = "Freeze tile",
   rows = { { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 },
     { 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 },
     { 33, 34, 35, 36, 37, 56, 57, 58, 59, 60, 61, 62 },
@@ -1205,7 +1205,12 @@ K.FARMLAND = { gm = 14, pictures = 62, name = "74 69 6C 65 5F 66 61 72 6D 6C 61 
 -- The Delete tool on painted farm tiles: TileMapState's building map, rock numbers (an invisible
 -- rock's tiles: 2000) and logic flags (the eraser's `test byte [esi+eax*4+0x165160],0x30 /
 -- movsx eax,word [esi+eax*2+0x1DB590]`, esi = TileMapState).
-K.FARM_DELETE = { buildings = 0x2029B0, numbers = 0x1DB590, flags = 0x165160, invisible = 2000 }
+-- The Delete tool's click (only there the game calls its delete test, with the clicked tile):
+-- `mov ecx,[clickY] / mov eax,[player] / push ecx / push edx / push eax / mov ecx,TileMapState /
+-- call deleteTest / cmp [highlight],edi / je`; edx was loaded `mov edx,[clickX]` 0x2E before.
+K.AOB_DELETE_TEST = "8B 0D ? ? ? ? A1 ? ? ? ? 51 52 50 B9 ? ? ? ? E8 ? ? ? ? 39 3D ? ? ? ? 74"
+K.FARM_DELETE = { buildings = 0x2029B0, numbers = 0x1DB590, flags = 0x165160, invisible = 2000,
+  xLoad = -0x2E, call = 19 }
 K.FARM_PANEL = { cell = 36, gap = 2, rowGap = 4, inset = 2, check = 10 }
 K.AOB_PLACE_ROCK = "51 8B 44 24 08 53 55 56 57 33 DB 33 FF 3D 8F 01 00 00 8B F1 BD 01 00 00 00"
 -- 69.5 The quarry stone pile on its own (command 109, building type 21) and its stone count:

@@ -1000,15 +1000,6 @@ jmp BACK
 -- Action of a panel entry that is a way of placing a tool: remember the choice, then choose the
 -- tool (ACTION with the entry's command).
 -- Every frame: the stronghold's corrected campfire rows in the map editor, the game's elsewhere.
--- The Delete tool on painted farm tiles: the lua check only while the Delete tool is on.
-templates.farmDelete = [[
-cmp dword [ERASING],0
-je farm_delete_out
-call PAD
-farm_delete_out:
-ret
-]]
-
 templates.strongholdFire = [[
 cmp dword [GAME_MODE],MAP_EDITOR
 jne fire_game
