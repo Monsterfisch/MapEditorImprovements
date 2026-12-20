@@ -209,11 +209,17 @@ end
 
 -- The panel's items (before the info button, so every tab has them) and the tick (before the
 -- map click handler).
+-- The ground entries above the Textures menu: the two ruin grounds (62.1) and Burnt ground (71.5).
+local function groundTools(O)
+  local list = {}
+  if O.ruins then for _, kind in ipairs(K.RUIN_TOOLS) do list[#list + 1] = kind end end
+  if O.burnt then list[#list + 1] = { tool = K.BURNT_TOOL, label = K.BURNT.label, burnt = true } end
+  return list
+end
+
 function C.brushItems(O)
   local panel = {}
-  if O.ruins then
-    for i = 1, #K.RUIN_TOOLS do panel[#panel + 1] = "ruin" .. i end
-  end
+  for i = 1, #groundTools(O) do panel[#panel + 1] = "ruin" .. i end
   if O.brushShapes then
     panel[#panel + 1] = "brushShape"
     for i = 1, #K.BRUSH_SHAPES do panel[#panel + 1] = "brushOption" .. i end
@@ -393,14 +399,54 @@ function C.brushMenu(M)
     walk(R.pathFinding, K.WALK_RADIUS, x, y)     -- also redraws the ground there
     redraw(R.minimap, 2)
   end
+  -- 71.5 Burnt ground: one patch per click, frozen under invisible rocks.
+  local tools = groundTools(O)
+  local burnt = nil
+  if O.burnt then
+    burnt = { invisible = C.invisibleRockFlag() }
+    C.placeRockAt = C.placeRockAt or scanUnique(K.AOB_PLACE_ROCK, "placeRock")
+    burnt.placeRock = core.exposeCode(C.placeRockAt, 4, 1)
+  end
+  local burntDone = false
+  local function paintBurnt(x, y)
+    local first, after = rd32(G.firstPictures + K.BURNT.gm * 4), rd32(G.firstPictures + (K.BURNT.gm + 1) * 4)
+    if first <= 0 or after - first ~= K.BURNT.pictures then
+      log(WARNING, MODULE_NAME .. ": tile_burnt is not loaded as 64 pictures; nothing painted")
+      return
+    end
+    local turns = (rd32(T + K.TILE_MAP.orientation) // 2) % 4
+    if O.undo ~= nil then O.undo.beginEdit() end
+    local was = rd32(burnt.invisible)
+    wr32(burnt.invisible, 1)
+    for i, offset in ipairs(K.BURNT_PATCH) do
+      local dx, dy = offset[1], offset[2]
+      for _ = 1, turns do dx, dy = dy, -dx end
+      local tx, ty = x + dx, y + dy
+      if tx >= 0 and ty >= 0 and tx < K.MAP_SIZE and ty < K.MAP_SIZE then
+        local tile = rd32(R.rows + ty * 12) + tx
+        if tile >= 0 and tile < K.MAP_TILES then
+          burnt.placeRock(T, tx, ty, 0)
+          -- only where the rock went down (not on buildings, walls, water or other rocks)
+          if rd16(T + K.FARM_DELETE.numbers + tile * 2) == K.FARM_DELETE.invisible then
+            wr16(T + K.TILE_MAP.gfx + tile * 2, first + i - 1)
+            wr16(T + K.TILE_MAP.gfxFlags + tile * 2, rd16(T + K.TILE_MAP.gfxFlags + tile * 2) & K.TILE_MAP.gfxKeep)
+          end
+        end
+      end
+    end
+    wr32(burnt.invisible, was)
+    redraw(R.minimap, 2)
+  end
   local function ruinKind(tool)
-    for _, kind in ipairs(K.RUIN_TOOLS) do if kind.tool == tool then return kind end end
+    for _, kind in ipairs(tools) do if kind.tool == tool then return kind end end
     return nil
   end
   local function ruinTick()
-    local kind = ruin ~= nil and ruinKind(rd32(G.subtype)) or nil
+    local kind = ruinKind(rd32(G.subtype))
+    if kind ~= nil and not kind.burnt and ruin == nil then kind = nil end
     if kind == nil or rd32(R.clickHeld) == 0 then
       lastTile = nil
+      burntDone = false
       if not down(K.LEFT_BUTTON) then ruinWait = false end
       return
     end
@@ -415,6 +461,11 @@ function C.brushMenu(M)
     local tile = rd32(R.rows + y * 12) + x
     if tile == lastTile then return end
     lastTile = tile
+    if kind.burnt then
+      if not burntDone then paintBurnt(x, y) end
+      burntDone = true
+      return
+    end
     paintRuins(kind, x, y)
   end
 
@@ -459,7 +510,7 @@ function C.brushMenu(M)
   local open = false
   local drag = false
   local chosenRect = nil     -- the list just closed by a choice: kept off the map until the button is up
-  for i, kind in ipairs(O.ruins and K.RUIN_TOOLS or {}) do
+  for i, kind in ipairs(tools) do
     items.ruins[i] = added["ruin" .. i]
     clickable(items.ruins[i], function()
       wr32(G.subtype, kind.tool)
@@ -541,7 +592,7 @@ function C.brushMenu(M)
     local rows = {}
     if #items.ruins > 0 and rd32(G.activeTab) == TEXTURES then
       local row = {}
-      for i, kind in ipairs(K.RUIN_TOOLS) do
+      for i, kind in ipairs(tools) do
         row[i] = { item = items.ruins[i], button = true, label = kind.label, chosen = tool == kind.tool }
       end
       rows[#rows + 1] = row

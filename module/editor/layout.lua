@@ -11,7 +11,7 @@ local DEFAULTS = {
   trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
     rocks_and_water = false, plant_variants = false, plant_colours = false, remove_lost = false },
-  textures = { gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
+  textures = { burnt_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
   water = { decorations = false, foam_on_sea = false },
   brushes = { full_shape = false, shapes = false, chance = false, size_keys = false, diagonal_rulers = false,
@@ -1526,6 +1526,22 @@ K.RUIN_WOOD_TOOL, K.RUIN_STONE_TOOL = 0x1F7, 0x1F8
 -- 107 (wooden picture, hover text "This was" alone; no building has it) and 90 (stone picture,
 -- "This was a Wall"). With this module the hover text of both is hidden.
 K.RUIN_TOOLS = { { tool = 0x1F7, type = 107, label = "Wooden ruins" }, { tool = 0x1F8, type = 90, label = "Stone ruins" } }
+-- 71.5 Burnt ground: tile_burnt (gm 48, 64 pictures) as the patches found in saves: picture i
+-- on the tile (x + dx, y + dy) of K.BURNT_PATCH[i] around the clicked tile, in view 0; each quarter
+-- turn of the view turns the offsets (dx, dy) to (dy, -dx). Placed frozen (an invisible rock under
+-- each picture), so it shows without any module.
+K.BURNT_TOOL = 0x1FB
+K.BURNT = { gm = 48, pictures = 64, label = "Burnt ground" }
+K.BURNT_PATCH = {
+  { -1, 3 }, { 0, 4 }, { 1, 5 }, { -3, 0 }, { -2, 1 }, { -1, 2 }, { 0, 3 }, { 1, 4 },
+  { 2, 5 }, { -3, -1 }, { -2, 0 }, { -1, 1 }, { 0, 2 }, { 1, 3 }, { 2, 4 }, { 3, 5 },
+  { -3, -2 }, { -2, -1 }, { -1, 0 }, { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 4 }, { 4, 5 },
+  { -3, -3 }, { -2, -2 }, { -1, -1 }, { 0, 0 }, { 1, 1 }, { 2, 2 }, { 3, 3 }, { 4, 4 },
+  { 5, 5 }, { -3, -4 }, { -2, -3 }, { -1, -2 }, { 0, -1 }, { 1, 0 }, { 2, 1 }, { 3, 2 },
+  { 4, 3 }, { 5, 4 }, { 6, 5 }, { -3, -5 }, { -2, -4 }, { -1, -3 }, { 0, -2 }, { 1, -1 },
+  { 2, 0 }, { 3, 1 }, { 4, 2 }, { 5, 3 }, { 6, 4 }, { 7, 5 }, { -3, -6 }, { -2, -5 },
+  { -1, -4 }, { 0, -3 }, { 1, -2 }, { 2, -1 }, { 3, 0 }, { 4, 1 }, { 5, 2 }, { 6, 3 },
+}
 K.AOB_RUIN_HOVER = "0F B6 8F ? ? ? ? 89 4E 48 EB"      -- the hover's `movzx ecx, byte [edi+types]`
 K.RUIN_HOVER_SIZE = 7
 -- 62.2: destroying with the demolish tool. The click: `cmp [erase flag],edi / mov dword

@@ -1024,6 +1024,7 @@ local function buildTable(G, O, bins)
     local ok, problem = pcall(C.brushMenu, { G = G, O = O, data = data, added = added, guarded = guarded })
     if not ok then
       if O.ruins then log(ERROR, "The ruin ground entries are off.") end
+      if O.burnt then log(ERROR, "The Burnt ground entry is off.") end
       if O.brushShapes or O.brushChance then log(ERROR, "Brush shapes and random chance are off.") end
       if O.sizeKeys then log(ERROR, "The brush size keys are off.") end
       log(WARNING, tostring(problem))

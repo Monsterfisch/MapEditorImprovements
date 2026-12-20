@@ -307,6 +307,7 @@ local function enable(self, config)
     spreadOutlines = setting(config, "trees", "spread_outlines") == true,
     compass = setting(config, "menu", "compass") == true,
     ruins = setting(config, "textures", "ruins") == true,
+    burnt = setting(config, "textures", "burnt_ground") == true,
     brushShapes = setting(config, "brushes", "shapes") == true,
     brushChance = setting(config, "brushes", "chance") == true,
     sizeKeys = setting(config, "brushes", "size_keys") == true,

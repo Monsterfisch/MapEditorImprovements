@@ -248,6 +248,12 @@ search of both exes for a direct reference to gm slot 48 and to its first-pictur
 found. That the 13 saves with it are all Extreme saves can be coincidence: the code that writes it
 was not found, so nothing ties it to Extreme. What is left to check: the code path that picks the
 slot indirectly (for example a fire or burnt-ground table indexed by something), found by
-watching a live game write a picture of that file. A **Burnt ground** entry in the ground texture
-menu (frozen tile_burnt pictures as 8 x 8 patches) is not in 1.0.130; it is a follow-up.
+watching a live game write a picture of that file.
+
+**Burnt ground entry (1.0.131, option "Burnt ground")**: in the panel above the Textures menu. A
+click stamps one patch: picture i on the tile the saves put it on. All 40 complete patches in the
+saves use one of two layouts, the same patch turned a quarter, so the layout depends on the view
+it was written in. The module turns it by the current view; each tile gets an invisible rock so
+the picture stays. Like every frozen picture made of several tiles, it only fits together from
+the view it was painted in.
 
