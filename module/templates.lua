@@ -1022,6 +1022,42 @@ farm_delete_out:
 ret
 ]]
 
+-- 70.2: a preview sprite's colour: the unit display player's in the editor's unit tabs.
+-- 70.2, the first spot: replaces `mov [DRAW_COLOUR],REG` after `and REG,[player] / test cl,0x20`
+-- (cl: the sprite's flags; 0x10 set: no colour). The flags of `test cl,0x20` are kept.
+templates.previewColourStore = [[
+pushfd
+cmp dword [GAME_MODE],MAP_EDITOR
+jne preview_store
+cmp dword [ACTIVE_TAB],TAB_A
+je preview_unit
+cmp dword [ACTIVE_TAB],TAB_B
+jne preview_store
+preview_unit:
+test cl,0x10
+jnz preview_store
+mov REG,[COLOUR]
+preview_store:
+popfd
+mov [DRAW_COLOUR],REG
+jmp BACK
+]]
+
+templates.previewColour = [[
+cmp dword [GAME_MODE],MAP_EDITOR
+jne preview_own
+cmp dword [ACTIVE_TAB],TAB_A
+je preview_unit
+cmp dword [ACTIVE_TAB],TAB_B
+jne preview_own
+preview_unit:
+and REG,[COLOUR]
+jmp BACK
+preview_own:
+and REG,[PLAYER]
+jmp BACK
+]]
+
 templates.luaThenAction = [[
 call PAD
 jmp ACTION
@@ -1508,6 +1544,47 @@ jmp BACK
 -- setTerrain, map editor, replacing `cmp dword [ebp+0x18], 0x40000000 / je SKIP_LAND` (the land
 -- types are first laid as land): river terrain skips that too, so foam and small waves (river
 -- with decoration 0x10 / 0x20, which are also land type values) find their river.
+-- 72: each tile of the placed rock gets its path links (thiscall LINKS(y, tile)); replaces
+-- `mov edx,[esp+0x1C] / mov eax,[esp+0x18]` before placeRock's walk update.
+templates.rockPaths = [[
+pushad
+xor edi,edi
+rock_paths_loop:
+cmp edi,[esi+COUNT]
+jge rock_paths_done
+push ebp
+push edi
+mov ecx,esi
+call FOOTPRINT
+mov ebx,[esi+STEP_Y]
+add ebx,[esp+0x20+0x1C]
+lea eax,[ebx+ebx*2]
+mov eax,[eax*4+ROWS]
+add eax,[esi+STEP_X]
+add eax,[esp+0x20+0x18]
+push eax
+push ebx
+mov ecx,PATHFINDING
+call LINKS
+add edi,1
+jmp rock_paths_loop
+rock_paths_done:
+popad
+mov edx,[esp+0x1C]
+mov eax,[esp+0x18]
+jmp BACK
+]]
+
+templates.riverKeepHeight = [[
+cmp dword [ebp+0x1C],0x10
+je SKIP
+cmp dword [ebp+0x1C],0x20
+je SKIP
+mov eax,[ebp-0x20]
+add eax,[ebp+0xC]
+jmp BACK
+]]
+
 templates.riverDecorations = [[
 cmp dword [ebp+0x18],0x40000000
 je SKIP_LAND

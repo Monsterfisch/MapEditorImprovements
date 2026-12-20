@@ -15,11 +15,11 @@ local DEFAULTS = {
     below_objects = false, ruins = false },
   water = { decorations = false, foam_on_sea = false },
   brushes = { full_shape = false, shapes = false, chance = false, size_keys = false, diagonal_rulers = false,
-    ruler_key = false },
+    ruler_key = false, smaller_key = "oem_102", larger_key = "shift_oem_102", ruler_mode_key = "off" },
   undo = { enabled = false },
   pipette = { enabled = false, select_key_on = false, select_key = "letter_p", read_key_on = false, read_key = "ctrl",
     any_tile_key_on = false, any_tile_key = "alt" },
-  rocks = { signpost = false, random_preview = false, variants = false, invisible = false, tile_tools = false,
+  rocks = { update_paths = false, signpost = false, random_preview = false, variants = false, invisible = false, tile_tools = false,
     ground_toggle = false,
     erase_invisible = false, remove_lost = false },
   castle = { building_counts = false, tower_ruins = false, tunnel_and_tents = false, statues_and_shrines = false,
@@ -27,11 +27,11 @@ local DEFAULTS = {
     keep_parts = false, damaged_walls = false, moat_kinds = false, moat_on_marsh = false,
     moat_removal_keeps_ground = false, moat_any_height = false, moat_dug_keep_ground = false, variant_panels = false, ruined_cathedral = false, all_players = false,
     all_keeps = false, player_zero = false, keep_crests = false, keep_ground = false, rotation = false, unit_colour = false,
-    wall_tools = false, menus_in_games = false, player_select_in_games = false, destroy = false,
+    wall_tools = false, menus_in_games = false, player_select_in_games = false, in_games_spectating_only = false, destroy = false,
     rotation_moved = false, rotation_no_place = false, barrier_picture = false, ruin_sizes = false,
     crenel_panels_left = false, keep_bases = false, variant_counts = false, unit_colour_above = false,
     farm_tiles = false, farm_tiles_random = false, farm_tiles_delete = false, stone_piles = false, random_ruins = false,
-    destroy_key = "left_shift" },
+    destroy_key = "left_ctrl" },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false, walls = false },
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false,
@@ -258,6 +258,10 @@ K.ROW_TOLERANCE = 20                     -- buttons whose middles are this close
 K.AOB_TERRAIN_LAND = "83 3D ? ? ? ? 01 75 ? 81 7D 18 00 00 00 40 74 ? 83 7D 1C 02 74"
 K.TERRAIN_LAND = { site = 9, size = 9 }
 K.RIVER_TERRAIN = 0x100000
+-- 70.12: setTerrain's river branch, `mov eax,[ebp-0x20] / add eax,[ebp+0xC] / movzx ecx,byte
+-- [eax+height] / cmp ecx,8 / jl <done>`: a tile 8 or higher gets its base height less 8.
+K.AOB_RIVER_HEIGHT = "8B 45 E0 03 45 0C 0F B6 88 ? ? ? ? 83 F9 08 7C"
+K.RIVER_HEIGHT = { size = 6, jl = 16 }
 -- ... and in its tile loop, a decoration only goes on a river tile: `cmp [ebp+0x1C],0 / je /
 -- mov edx,[ebp+0xC] / mov eax,[ebp-0x20] / mov ecx,[eax+edx*4+flags] / and ecx,0x100000 / jne
 -- <river> / jmp <skip>`. Foam may also take an ocean tile (flag 1, the sea terrain's own flag,
@@ -430,6 +434,19 @@ K.VARIANT_ROWS = {
 -- 66.6: the description line's state (`mov ecx, state` in its renderer) and the kind a menu
 -- button's description has; the game's getText(group, index) on the text manager.
 K.DESCRIBE_STATE, K.DESCRIBE_BUTTON, K.DESCRIBE_CALL = 6, 1, 0x0A
+-- 70.6: the Delete tool's map click starts `xor edi,edi / cmp [..],edi / jne / cmp [..],edi / jne /
+-- cmp dword [subtype],0x27 / jne`: the tool's number and the chosen tool word.
+K.AOB_DELETE_TOOL = "33 FF 39 3D ? ? ? ? 0F 85 ? ? ? ? 39 3D ? ? ? ? 0F 85 ? ? ? ? 83 3D ? ? ? ? 27 0F 85"
+K.DELETE_TOOL = { subtype = 28, value = 32 }
+K.DESTROY_HINT = " (Press [%s] to destroy structures)"
+K.DESTROY_HINT_DE = " (Dr\252cke [%s] um Strukturen zu zerst\246ren)"
+K.KEY_NAMES = { left_ctrl = "Left Ctrl", right_ctrl = "Right Ctrl", left_shift = "Left Shift",
+  right_shift = "Right Shift", shift = "Shift", ctrl = "Ctrl", alt = "Alt", space = "Space", tab = "Tab" }
+K.KEY_NAMES_DE = { left_ctrl = "Strg links", right_ctrl = "Strg rechts", left_shift = "Umschalt links",
+  right_shift = "Umschalt rechts", shift = "Umschalt", ctrl = "Strg", alt = "Alt", space = "Leertaste", tab = "Tab" }
+for _, names in ipairs({ K.KEY_NAMES, K.KEY_NAMES_DE }) do
+  for c = string.byte("a"), string.byte("z") do names["letter_" .. string.char(c)] = string.char(c):upper() end
+end
 K.DESCRIBE_AT = { x = 0x52, y = 0x58 }   -- mov ecx,[x] / mov edi,[y] (camera added and kept)
 K.AOB_GET_TEXT = "8B 44 24 04 8D 50 FB 81 FA ED 00 00 00 56 0F 87"
 K.CAMPFIRE_TYPE = 0x33                   -- the module's barrier is a campfire (placement 58)
@@ -609,7 +626,17 @@ K.COMPASS_PICTURE = { [0] = 0, [2] = 3, [4] = 2, [6] = 1 }
 K.AOB_UNIT_COLOUR = "51 50 50 B9 ? ? ? ? E8 ? ? ? ? 5F 5E 5D 5B 83 C4 1C C3"
 K.UNIT_COLOUR = { site = 1, size = 7, units = 3 }
 K.UNIT_TABS = { [26] = true, [29] = true }
-K.UNIT_COLOUR_PANEL = { x = 330, gap = 4, label = "Unit display player:", selectedLabel = "Selected units:", above = 58 }
+-- 70.2: the preview at the mouse. The sprite list draws a preview sprite (flag 4) in the current
+-- player's colours: `and dl,0x10 / neg dl / ... / and REG,[player]` then `mov [drawColour],REG`.
+-- In the unit tabs of the map editor the unit display player's colour goes there instead.
+-- The first one is hooked at its `mov [drawColour],edx` (offset 23): Building Overlays reads the
+-- `and edx,[player]` before it (`F6 C1 20` between them, its flags kept for the jump after).
+K.AOB_PREVIEW_COLOUR = {
+  { "80 E2 10 F6 DA A3 ? ? ? ? 1B D2 F7 D2 23 15 ? ? ? ? F6 C1 20 89 15", 23, "edx", store = true },
+  { "24 10 F6 D8 1B C0 F7 D0 23 05 ? ? ? ? A3 ? ? ? ? 8B 8E", 8, "eax" },
+  { "80 E1 10 F6 D9 1B C9 F7 D1 23 0D ? ? ? ? 89 0D", 9, "ecx" },
+}
+K.UNIT_COLOUR_PANEL = { x = 190, gap = 4, label = "Unit display player:", selectedLabel = "Selected units:", above = 58 }
 -- The group spawner (TribesState, VAN 0x523030) the castle's unit tools use: `push ebx / push ebp /
 -- push edi / push edi / mov ecx,UnitsState / call spawnUnit / mov esi,eax / test esi,esi / je`.
 K.AOB_GROUP_COLOUR = "53 55 57 57 B9 ? ? ? ? E8 ? ? ? ? 8B F0 85 F6 74 1E"
@@ -1212,6 +1239,15 @@ K.AOB_DELETE_TEST = "8B 0D ? ? ? ? A1 ? ? ? ? 51 52 50 B9 ? ? ? ? E8 ? ? ? ? 39 
 K.FARM_DELETE = { buildings = 0x2029B0, numbers = 0x1DB590, flags = 0x165160, invisible = 2000,
   xLoad = -0x2E, call = 19 }
 K.FARM_PANEL = { cell = 36, gap = 2, rowGap = 4, inset = 2, check = 10 }
+-- 72: placeRock's last loop (each footprint tile: `push ebp / push edi / mov ecx,esi / call
+-- footprint` sets [esi+dx], [esi+dy]; the tile is rows[(y + dy) * 12] + x + dx, y at [esp+0x1C],
+-- x at [esp+0x18]), then `mov edx,[esp+0x1C] / mov eax,[esp+0x18] / push edx / push eax / push 9 /
+-- mov ecx,pathFinding / call walk`. Trees also update each tile's path links; rocks do not.
+K.AOB_ROCK_TAIL = "55 57 8B CE E8 ? ? ? ? 8B 86 ? ? ? ? 03 44 24 1C 66 8B 4C 24 20 8D 04 40 8B 04 85 ? ? ? ? "
+  .. "03 86 ? ? ? ? 83 C7 01 03 44 24 18 88 9C 06 ? ? ? ? 88 9C 06 ? ? ? ? 81 A4 86 ? ? ? ? B6 FF C1 1F "
+  .. "C6 84 06 ? ? ? ? 00 81 8C 86 ? ? ? ? 80 00 00 00 66 89 8C 46 ? ? ? ? 3B BE ? ? ? ? 7C ? "
+  .. "8B 54 24 1C 8B 44 24 18 52 50 6A 09 B9 ? ? ? ? E8"
+K.ROCK_TAIL = { call = 4, dy = 11, rows = 30, dx = 36, count = 101, site = 107, size = 8, pathFinding = 120 }
 K.AOB_PLACE_ROCK = "51 8B 44 24 08 53 55 56 57 33 DB 33 FF 3D 8F 01 00 00 8B F1 BD 01 00 00 00"
 -- 69.5 The quarry stone pile on its own (command 109, building type 21) and its stone count:
 -- where the game adds stone to a building, `push 4 / push edi / mov ecx,BuildingsState / call

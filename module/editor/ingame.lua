@@ -146,9 +146,9 @@ end
 function C.patchEditorTabs(self)
   local site = scan(K.AOB_EDITOR_TABS, "the editor tab buttons") + K.EDITOR_TABS.gate
   local after = site + K.EDITOR_TABS.size
-  -- the unit and ruin tabs (placing units) only while spectating
+  -- 70.7: in every single player game, or only while spectating when that option is on
   gate(self, site, K.EDITOR_TABS.size, after, after + (rd8(after - 1) & 0xFF), alwaysOn(), K.OTHER_EDITOR,
-    false, true)
+    false, C.spectatingOnly == true)
   local ok, problem = pcall(C.patchTabPictures, self)
   if not ok then
     log(WARNING, "The grey unit and ruin tabs are off (the game's hand shows instead): " .. tostring(problem))
@@ -233,6 +233,7 @@ function C.enableInGame(self, wanted)
   end
   try(wanted.pathViews, C.patchPathViews, "The path views in games are off.")
   try(wanted.pause, C.patchEditorPause, "The editor pause in games is off.")
+  C.spectatingOnly = wanted.spectatingOnly
   try(wanted.tabs, C.patchEditorTabs, "The unit and ruin menus in games are off.")
 end
 
@@ -264,7 +265,8 @@ function C.playerSelect(M)
   local toggle, tick = added.playerToggle, added.playerTick
 
   local function shown()
-    return rd32(modes.editor) ~= K.MAP_EDITOR and C.singlePlayer() and C.spectating()
+    -- 70.8: in every single player game, or only while spectating when that option is on
+    return rd32(modes.editor) ~= K.MAP_EDITOR and C.singlePlayer() and (not M.spectatingOnly or C.spectating())
   end
   -- 56: in games the game's own shields stay hidden (they are the editor's, and would not move);
   -- eight copies sit in a 4 x 2 grid above the minimap instead (players 1-4, then 5-8). A click

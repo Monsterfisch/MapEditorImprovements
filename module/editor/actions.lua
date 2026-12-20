@@ -36,6 +36,7 @@ M.SCAN_CODES = {
   end_key = { 0x4F, true }, page_up = { 0x49, true }, page_down = { 0x51, true },
   caps_lock = { 0x3A },
   oem_102 = { 0x56 },              -- the key left of Y/Z on European keyboards: "<", Shift: ">"
+  shift_oem_102 = { 0x56, false, 2 },   -- ">": Shift + that key
 }
 
 ---The Custom Hotkeys proxy when it offers module actions, else nil.
@@ -53,7 +54,7 @@ function M.suggest(name, mods)
   local scan = name ~= nil and M.SCAN_CODES[name] or nil
   mods = mods or 0
   if scan == nil or (name == "f4" and mods & ALT ~= 0) then return false end
-  return { scan = scan[1], extended = scan[2] == true, mods = mods }
+  return { scan = scan[1], extended = scan[2] == true, mods = mods | (scan[3] or 0) }
 end
 
 ---Register one action; true, or false after logging why Custom Hotkeys refused it.
@@ -121,18 +122,19 @@ end
 ---@param select fun(i: number): boolean
 ---The brush size keys: smaller ("<") and larger (">", Shift + "<"). True when both are registered.
 ---@param step fun(step: number): boolean
-function M.brushSize(hotkeys, step)
-  local smaller = register(hotkeys, "brush-smaller", labels.brushSmaller, { kind = "editor" }, M.suggest("oem_102"),
+---@param smallerKey string|nil, largerKey string|nil the key choices ("off" or nil: no key)
+function M.brushSize(hotkeys, step, smallerKey, largerKey)
+  local smaller = register(hotkeys, "brush-smaller", labels.brushSmaller, { kind = "editor" }, M.suggest(smallerKey),
     function() return step(-1) end, "the brush size keys stay the module's own")
-  local larger = register(hotkeys, "brush-larger", labels.brushLarger, { kind = "editor" }, M.suggest("oem_102", 2),
+  local larger = register(hotkeys, "brush-larger", labels.brushLarger, { kind = "editor" }, M.suggest(largerKey),
     function() return step(1) end, "the brush size keys stay the module's own")
   return smaller and larger
 end
 
----Switch ruler mode, unbound: the ruler button cycles too.
+---Switch ruler mode, with the chosen key (or none): the ruler button cycles too.
 ---@param press fun(): boolean
-function M.rulerMode(hotkeys, press)
-  return register(hotkeys, "ruler-mode", labels.rulerMode, { kind = "editor" }, false, press,
+function M.rulerMode(hotkeys, press, key)
+  return register(hotkeys, "ruler-mode", labels.rulerMode, { kind = "editor" }, M.suggest(key), press,
     "it stays on its button")
 end
 

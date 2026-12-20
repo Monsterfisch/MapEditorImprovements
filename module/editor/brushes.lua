@@ -338,15 +338,24 @@ function C.brushMenu(M)
   local function down(key) return (asyncKey(key) % 0x10000) >= 0x8000 end
   local function editor() return rd32(R.gameMode) == K.MAP_EDITOR end
   local function typing() return rd32(R.menuGuard) ~= -1 end
-  local ownSizeKeys = false
+  -- A key press only asks for the step; the brush tick (in the game's own frame) makes it.
+  local ownSizeKeys, pendingStep = false, 0
   if O.sizeKeys then
     local hotkeys = actions.provider()
     ownSizeKeys = hotkeys == nil or not actions.brushSize(hotkeys, function(step)
       if not editor() or typing() then return false end
-      stepBrush(step)
+      pendingStep = step
       return true
-    end)
+    end, O.smallerKey, O.largerKey)
   end
+  -- the module's own keys without Custom Hotkeys: { virtual key, with Shift } per choice
+  local function ownKey(name)
+    if name == "oem_102" then return { K.VK_OEM_102, false } end
+    if name == "shift_oem_102" then return { K.VK_OEM_102, true } end
+    local code = name ~= nil and C.keyCode(name, "select") or nil
+    return code ~= nil and { code, false } or nil
+  end
+  local smallerOwn, largerOwn = ownKey(O.smallerKey), ownKey(O.largerKey)
   local sizeKeyWas = false
 
   -- 62.1 Ruin ground: the bytes clearBuildingFootprintWithEdgeRubble leaves on a destroyed
@@ -414,10 +423,17 @@ function C.brushMenu(M)
     wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
     wr32(tick + ITEM_ACTION, C.luaPad(function()
       if not editor() then return end
+      if pendingStep ~= 0 then
+        stepBrush(pendingStep)
+        pendingStep = 0
+      end
       if ownSizeKeys then
-        local now = down(K.VK_OEM_102)
-        if now and not sizeKeyWas and not typing() then stepBrush(down(K.VK_SHIFT) and 1 or -1) end
-        sizeKeyWas = now
+        local shift = down(K.VK_SHIFT)
+        local step = 0
+        if largerOwn ~= nil and down(largerOwn[1]) and shift == largerOwn[2] then step = 1
+        elseif smallerOwn ~= nil and down(smallerOwn[1]) and shift == smallerOwn[2] then step = -1 end
+        if step ~= 0 and not sizeKeyWas and not typing() then stepBrush(step) end
+        sizeKeyWas = step ~= 0
       end
       updateBrush()
       ruinTick()

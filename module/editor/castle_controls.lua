@@ -1,4 +1,6 @@
 local layout = require("editor.layout")
+-- the game's language, from UCP's global `data` (a parameter named data hides it below)
+local function gameLanguage() return data.version.getGameLanguage() end
 local templates = layout.templates
 local MODULE_NAME = layout.MODULE_NAME
 local ITEM_TYPE = layout.ITEM_TYPE
@@ -26,6 +28,7 @@ local RENDER_SIMPLE = layout.RENDER_SIMPLE
 local RENDER_IMAGE = layout.RENDER_IMAGE
 local IMAGE_INDEX_MASK = layout.IMAGE_INDEX_MASK
 local MENU_X = layout.MENU_X
+local MENU_SCROLL = layout.MENU_SCROLL
 local MENU_Y = layout.MENU_Y
 local K = layout.K
 local C = layout.C
@@ -738,37 +741,108 @@ function C.ruinSizeText(G, B, data, newTable, movedTo)
     end
   end
   local sizes = {}
-  local buffer = core.allocate(32, true)
+  local buffer = core.allocate(128, true)
   local learned = nil                        -- the ruins' text: { group, index }
-  local after = C.luaPad(function()
-    if rd32(state) ~= K.DESCRIBE_BUTTON then return end
-    local group, index = rd32(state + 4), rd32(state + 8)
-    local command = nil
-    for _, ruin in ipairs(ruins) do
-      if rd16(ruin.item + ITEM_HOVERED) ~= 0 then command = ruin.command end
-    end
-    if command ~= nil then
-      learned = { group, index }
-    elseif learned ~= nil and group == learned[1] and index == learned[2] then
-      local tool = rd32(chosenTool)
-      if tool >= first and tool <= last then command = tool end
-    end
-    if command == nil then return end
+  -- 70.6: the Delete tool's hint, after its text; nil when destroying with it is off
+  local hint = nil
+  if data.destroyKey ~= nil then
+    local german = gameLanguage() == "german"
+    local names = german and K.KEY_NAMES_DE or K.KEY_NAMES
+    local name = names[data.destroyKey] or data.destroyKey
+    hint = string.format(german and K.DESTROY_HINT_DE or K.DESTROY_HINT, name)
+  end
+  local deleteSite = scanUnique(K.AOB_DELETE_TOOL, "the Delete tool")
+  local deleteTool = rd8(deleteSite + K.DELETE_TOOL.value) & 0xFF
+  local subtype = rd32(deleteSite + K.DELETE_TOOL.subtype)
+  local deleteText = nil                     -- the Delete button's text: { group, index }
+  local screen = nil                         -- where the line is on the screen
+  local lastDescribed, lastTool = nil, nil
+  local function textOf(group, index)
     local text = getText(G.textManager, group, index)
-    if text == 0 then return end
+    if text == 0 then return nil end
     local length = 0
     while length < 80 and (rd8(text + length) & 0xFF) ~= 0 do length = length + 1 end
-    if sizes[command] == nil then sizes[command] = sizeOf(0, command) end
-    local size = sizes[command]
-    if size < 1 or size > 13 then return end
-    local suffix = string.format(" (%dx%d)", size, size)
+    return text, length
+  end
+  local function isDeleteWord(text, length)
+    local bytes = {}
+    for k = 0, length - 1 do bytes[#bytes + 1] = string.char(rd8(text + k) & 0xFF) end
+    local word = table.concat(bytes)
+    return word == "Delete" or word == "L\246schen"
+  end
+  -- the text after the game's text (x, y: where the game drew it on the map surface)
+  local function suffixAt(text, length, suffix, x, y)
     writeCString(buffer, suffix)
-    local x = rd32(atX) + textWidth(G.textManager, text, length, TOOLTIP_FONT)
     local layer = rd32(G.textLayer)
     wr32(G.textLayer, MAP_LAYER)
-    shadowedText(G.textManager, buffer, x, rd32(atY), ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
+    shadowedText(G.textManager, buffer, x + textWidth(G.textManager, text, length, TOOLTIP_FONT), y,
+      ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
     wr32(G.textLayer, layer)
-  end, "the ruin sizes")
+  end
+  -- the whole line drawn by the module, where the game draws it, while it shows nothing
+  local function lineAt(text, length, suffix)
+    local x, y = screen[1] + rd32(G.cameraX), screen[2] + rd32(G.cameraY)
+    local layer = rd32(G.textLayer)
+    wr32(G.textLayer, MAP_LAYER)
+    shadowedText(G.textManager, text, x, y, ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
+    wr32(G.textLayer, layer)
+    suffixAt(text, length, suffix, x, y)
+  end
+  local function ruinSuffix(command)
+    if sizes[command] == nil then sizes[command] = sizeOf(0, command) end
+    local size = sizes[command]
+    if size < 1 or size > 13 then return nil end
+    return string.format(" (%dx%d)", size, size)
+  end
+  local function chosenRuin()
+    local tool = rd32(chosenTool)
+    if tool >= first and tool <= last then return tool end
+    return nil
+  end
+  local after = C.luaPad(function()
+    local tool = rd32(subtype)
+    -- the Delete button's text: the one the line showed when the Delete tool was chosen
+    if tool ~= lastTool then
+      if tool == deleteTool and deleteText == nil and lastDescribed ~= nil then deleteText = lastDescribed end
+      lastTool = tool
+    end
+    local s = rd32(state)
+    if s == K.DESCRIBE_BUTTON then
+      local group, index = rd32(state + 4), rd32(state + 8)
+      local text, length = textOf(group, index)
+      if text == nil then return end
+      screen = { rd32(atX) - rd32(G.cameraX), rd32(atY) - rd32(G.cameraY) }
+      lastDescribed = { group, index }
+      if deleteText == nil and isDeleteWord(text, length) then deleteText = { group, index } end
+      if hint ~= nil and deleteText ~= nil and group == deleteText[1] and index == deleteText[2] then
+        suffixAt(text, length, hint, rd32(atX), rd32(atY))
+        return
+      end
+      if not data.ruinSizes then return end
+      local command = nil
+      for _, ruin in ipairs(ruins) do
+        if rd16(ruin.item + ITEM_HOVERED) ~= 0 then command = ruin.command end
+      end
+      if command ~= nil then
+        learned = { group, index }
+      elseif learned ~= nil and group == learned[1] and index == learned[2] then
+        command = chosenRuin()
+      end
+      if command == nil then return end
+      local suffix = ruinSuffix(command)
+      if suffix ~= nil then suffixAt(text, length, suffix, rd32(atX), rd32(atY)) end
+    elseif s == 0 and screen ~= nil then
+      -- 70.6, 70.9: nothing under the mouse: the chosen tool's line
+      if hint ~= nil and tool == deleteTool and deleteText ~= nil then
+        local text, length = textOf(deleteText[1], deleteText[2])
+        if text ~= nil then lineAt(text, length, hint) end
+      elseif data.ruinSizes and learned ~= nil and chosenRuin() ~= nil then
+        local text, length = textOf(learned[1], learned[2])
+        local suffix = ruinSuffix(chosenRuin())
+        if text ~= nil and suffix ~= nil then lineAt(text, length, suffix) end
+      end
+    end
+  end, "the description line")
   wr32(description + ITEM_RENDER, core.allocateAssembly(templates.describeThenAfter, {
     ORIGINAL = G.hoverRender, AFTER = after,
   }))
@@ -784,13 +858,14 @@ function C.variantCounts(G, B, into, buttons)
   local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
   local text = core.allocate(16, true)
   local V = K.VARIANT_COUNT
+  -- 70.10: on the menu's own surface (target 0, screen positions), like the ruler button's
+  -- picture: the map surface is under the menu, so boxes drawn there were covered by it.
   C.luaItem(into, 0, 0, 0, 0, nil, function()
-    local ox = rd32(B.menu + MENU_X) + rd32(G.cameraX)
-    local oy = rd32(B.menu + MENU_Y) + rd32(G.cameraY)
+    local ox = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL)
+    local oy = rd32(B.menu + MENU_Y)
     local target = rd32(G.pencil + PENCIL_TARGET)
-    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
-    local layer = rd32(G.textLayer)
-    wr32(G.textLayer, MAP_LAYER)
+    wr32(G.pencil + PENCIL_TARGET, 0)
+    local layer = rd32(G.textLayer)     -- the text goes where the menu's own text goes
     local white = rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF
     for button, count in pairs(buttons) do
       if rd16(button + ITEM_HIDDEN) == 0 and rd32(button + ITEM_WIDTH) > 0 then

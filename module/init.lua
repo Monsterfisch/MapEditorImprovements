@@ -211,6 +211,20 @@ local function shortcut(config, group, choice, enabled, key, kind)
   return configuredKey(config, group, enabled, key)
 end
 
+-- The key for destroying with the demolish tool (62.2), nil when that is off.
+local function destroyKeyOf(config)
+  if setting(config, "castle", "destroy") ~= true then return nil end
+  local value = setting(config, "castle", "destroy_key")
+  return memory.choice(value, C.keyCode(value, "hold") ~= nil, DEFAULTS.castle.destroy_key, "castle.destroy_key")
+end
+
+-- A brush key choice: "off", or a key Custom Hotkeys is offered (actions.SCAN_CODES).
+local function hotkeyChoice(config, key)
+  local value = setting(config, "brushes", key)
+  local valid = value == "off" or (type(value) == "string" and require("editor.actions").SCAN_CODES[value] ~= nil)
+  return memory.choice(value, valid, DEFAULTS.brushes[key], "brushes." .. key)
+end
+
 local function enable(self, config)
   config = checkedSettings(config)
   local spreadOrder, sortedRows = pairedSettings(config, "trees", "spread_order", "sorted_rows")
@@ -296,8 +310,11 @@ local function enable(self, config)
     brushShapes = setting(config, "brushes", "shapes") == true,
     brushChance = setting(config, "brushes", "chance") == true,
     sizeKeys = setting(config, "brushes", "size_keys") == true,
+    smallerKey = hotkeyChoice(config, "smaller_key"),
+    largerKey = hotkeyChoice(config, "larger_key"),
     rulers = setting(config, "brushes", "diagonal_rulers") == true,
     rulerKey = setting(config, "brushes", "ruler_key") == true,
+    rulerModeKey = hotkeyChoice(config, "ruler_mode_key"),
     undo = self.undo,
   }
   if O.eraseWalls and O.eraserChoice and layout.K.ERASER_MODES[layout.K.ERASE_WALLS + 1] == nil then table.insert(layout.K.ERASER_MODES, layout.K.ERASE_WALLS_MODE) end
@@ -325,6 +342,7 @@ local function enable(self, config)
     rotationMoved = setting(config, "castle", "rotation_moved") == true,
     barrierPicture = setting(config, "castle", "barrier_picture") == true,
     ruinSizes = setting(config, "castle", "ruin_sizes") == true,
+    destroyKey = destroyKeyOf(config),
     crenelPanelsLeft = setting(config, "castle", "crenel_panels_left") == true,
     keepBases = setting(config, "castle", "keep_bases") == true,
     farmTiles = setting(config, "castle", "farm_tiles") == true,
@@ -342,6 +360,7 @@ local function enable(self, config)
     allKeeps = setting(config, "castle", "all_keeps") == true,
     playerZero = setting(config, "castle", "player_zero") == true,
     playerSelect = setting(config, "castle", "player_select_in_games") == true,
+    spectatingOnly = setting(config, "castle", "in_games_spectating_only") == true,
     keepCrests = keepCrests,
     crestTooltip = crestTooltip,
     wallTools = setting(config, "castle", "wall_tools") == true,
@@ -362,7 +381,15 @@ local function enable(self, config)
     pathViews = setting(config, "map_settings", "path_views_in_games") == true,
     pause = setting(config, "map_settings", "editor_pause_in_games") == true,
     tabs = setting(config, "castle", "menus_in_games") == true,
+    spectatingOnly = setting(config, "castle", "in_games_spectating_only") == true,
   })
+  if setting(config, "rocks", "update_paths") == true then
+    local ok, problem = pcall(C.patchRockPaths, self)
+    if not ok then
+      log(ERROR, "Rocks blocking paths at once is off.")
+      log(WARNING, tostring(problem))
+    end
+  end
   if fordDepth then
     local ok, problem = pcall(C.patchFordDepth, self)
     if not ok then

@@ -59,7 +59,7 @@ function C.rulerMenu(M)
         if rd32(R.gameMode) ~= K.MAP_EDITOR or rd32(R.menuGuard) ~= -1 then return false end
         C.nextRuler(O.rulers and K.RULER_MODES or K.RULER_MODES_GAME)
         return true
-      end)
+      end, O.rulerModeKey)
     end
   end
   if not O.rulers then return end

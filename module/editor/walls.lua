@@ -236,7 +236,9 @@ function C.wallControls(G, B, data, click, paint, reset)
       end
       extra[1] = { x = l - PANEL_GAP, y = panelTop - PANEL_GAP, w = r - l + 2 * PANEL_GAP, h = b - panelTop + 2 * PANEL_GAP }
     end
-    local left, top = lane.spot(GB, data, laneOwner, total, P.height, panelTop - 3 * PANEL_GAP, extra)
+    -- 70.11: over the wall panels, which sit left with the crenellation panel (66.7)
+    local left, top = lane.spot(GB, data, laneOwner, total, P.height, panelTop - 3 * PANEL_GAP, extra,
+      data.crenelPanelsLeft and K.CRENEL_PANEL_SHIFT or nil)
     local bottom = top + P.height
     local menuX = rd32(B.menu + MENU_X)
     local trackX = left + TOOLTIP_PADDING + labelWidth + TOOLTIP_PADDING

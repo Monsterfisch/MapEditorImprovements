@@ -280,6 +280,14 @@ options:
       type: boolean
       value: false
     header: '{{rocks_remove_lost}}'
+  - url: map-editor-improvements.rocks.update_paths
+    name: map-editor-improvements-rocks-update-paths
+    text: '{{rocks_update_paths_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{rocks_update_paths}}'
   - url: map-editor-improvements.trees.remove_lost
     name: map-editor-improvements-trees-remove-lost
     text: '{{trees_remove_lost_tooltip}}'
@@ -773,8 +781,12 @@ options:
     display: Choice
     contents:
       type: string
-      value: left_shift
+      value: left_ctrl
       choices:
+      - name: left_ctrl
+        text: '{{key_left_ctrl}}'
+      - name: right_ctrl
+        text: '{{key_right_ctrl}}'
       - name: left_shift
         text: '{{key_left_shift}}'
       - name: right_shift
@@ -979,6 +991,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_player_select_in_games}}'
+  - url: map-editor-improvements.castle.in_games_spectating_only
+    name: map-editor-improvements-castle-in-games-spectating-only
+    text: '{{castle_in_games_spectating_only_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_in_games_spectating_only}}'
   - url: map-editor-improvements.castle.unit_colour
     name: map-editor-improvements-castle-unit-colour
     text: '{{castle_unit_colour}}'
@@ -1157,6 +1177,118 @@ options:
       type: boolean
       value: false
     header: '{{brushes_ruler_key}}'
+  - url: map-editor-improvements.brushes.ruler_mode_key
+    name: map-editor-improvements-brushes-ruler-mode-key
+    text: '{{brushes_ruler_mode_key_tooltip}}'
+    enabled: map-editor-improvements.brushes.ruler_key == true
+    display: Choice
+    contents:
+      type: string
+      value: 'off'
+      choices:
+      - name: 'off'
+        text: '{{key_off}}'
+      - name: oem_102
+        text: '{{key_oem_102}}'
+      - name: shift_oem_102
+        text: '{{key_shift_oem_102}}'
+      - name: letter_a
+        text: '{{key_letter_a}}'
+      - name: letter_b
+        text: '{{key_letter_b}}'
+      - name: letter_c
+        text: '{{key_letter_c}}'
+      - name: letter_d
+        text: '{{key_letter_d}}'
+      - name: letter_e
+        text: '{{key_letter_e}}'
+      - name: letter_f
+        text: '{{key_letter_f}}'
+      - name: letter_g
+        text: '{{key_letter_g}}'
+      - name: letter_h
+        text: '{{key_letter_h}}'
+      - name: letter_i
+        text: '{{key_letter_i}}'
+      - name: letter_j
+        text: '{{key_letter_j}}'
+      - name: letter_k
+        text: '{{key_letter_k}}'
+      - name: letter_l
+        text: '{{key_letter_l}}'
+      - name: letter_m
+        text: '{{key_letter_m}}'
+      - name: letter_n
+        text: '{{key_letter_n}}'
+      - name: letter_o
+        text: '{{key_letter_o}}'
+      - name: letter_p
+        text: '{{key_letter_p}}'
+      - name: letter_q
+        text: '{{key_letter_q}}'
+      - name: letter_r
+        text: '{{key_letter_r}}'
+      - name: letter_s
+        text: '{{key_letter_s}}'
+      - name: letter_t
+        text: '{{key_letter_t}}'
+      - name: letter_u
+        text: '{{key_letter_u}}'
+      - name: letter_v
+        text: '{{key_letter_v}}'
+      - name: letter_w
+        text: '{{key_letter_w}}'
+      - name: letter_x
+        text: '{{key_letter_x}}'
+      - name: letter_y
+        text: '{{key_letter_y}}'
+      - name: letter_z
+        text: '{{key_letter_z}}'
+      - name: digit_0
+        text: '{{key_digit_0}}'
+      - name: digit_1
+        text: '{{key_digit_1}}'
+      - name: digit_2
+        text: '{{key_digit_2}}'
+      - name: digit_3
+        text: '{{key_digit_3}}'
+      - name: digit_4
+        text: '{{key_digit_4}}'
+      - name: digit_5
+        text: '{{key_digit_5}}'
+      - name: digit_6
+        text: '{{key_digit_6}}'
+      - name: digit_7
+        text: '{{key_digit_7}}'
+      - name: digit_8
+        text: '{{key_digit_8}}'
+      - name: digit_9
+        text: '{{key_digit_9}}'
+      - name: f1
+        text: '{{key_f1}}'
+      - name: f2
+        text: '{{key_f2}}'
+      - name: f3
+        text: '{{key_f3}}'
+      - name: f4
+        text: '{{key_f4}}'
+      - name: f5
+        text: '{{key_f5}}'
+      - name: f6
+        text: '{{key_f6}}'
+      - name: f7
+        text: '{{key_f7}}'
+      - name: f8
+        text: '{{key_f8}}'
+      - name: f9
+        text: '{{key_f9}}'
+      - name: f10
+        text: '{{key_f10}}'
+      - name: f11
+        text: '{{key_f11}}'
+      - name: f12
+        text: '{{key_f12}}'
+    header: '{{brushes_ruler_mode_key}}'
   - url: map-editor-improvements.brushes.chance
     name: map-editor-improvements-brushes-chance
     text: '{{brushes_chance_tooltip}}'
@@ -1173,6 +1305,230 @@ options:
       type: boolean
       value: false
     header: '{{brushes_size_keys}}'
+  - url: map-editor-improvements.brushes.smaller_key
+    name: map-editor-improvements-brushes-smaller-key
+    text: '{{brushes_smaller_key_tooltip}}'
+    enabled: map-editor-improvements.brushes.size_keys == true
+    display: Choice
+    contents:
+      type: string
+      value: oem_102
+      choices:
+      - name: 'off'
+        text: '{{key_off}}'
+      - name: oem_102
+        text: '{{key_oem_102}}'
+      - name: shift_oem_102
+        text: '{{key_shift_oem_102}}'
+      - name: letter_a
+        text: '{{key_letter_a}}'
+      - name: letter_b
+        text: '{{key_letter_b}}'
+      - name: letter_c
+        text: '{{key_letter_c}}'
+      - name: letter_d
+        text: '{{key_letter_d}}'
+      - name: letter_e
+        text: '{{key_letter_e}}'
+      - name: letter_f
+        text: '{{key_letter_f}}'
+      - name: letter_g
+        text: '{{key_letter_g}}'
+      - name: letter_h
+        text: '{{key_letter_h}}'
+      - name: letter_i
+        text: '{{key_letter_i}}'
+      - name: letter_j
+        text: '{{key_letter_j}}'
+      - name: letter_k
+        text: '{{key_letter_k}}'
+      - name: letter_l
+        text: '{{key_letter_l}}'
+      - name: letter_m
+        text: '{{key_letter_m}}'
+      - name: letter_n
+        text: '{{key_letter_n}}'
+      - name: letter_o
+        text: '{{key_letter_o}}'
+      - name: letter_p
+        text: '{{key_letter_p}}'
+      - name: letter_q
+        text: '{{key_letter_q}}'
+      - name: letter_r
+        text: '{{key_letter_r}}'
+      - name: letter_s
+        text: '{{key_letter_s}}'
+      - name: letter_t
+        text: '{{key_letter_t}}'
+      - name: letter_u
+        text: '{{key_letter_u}}'
+      - name: letter_v
+        text: '{{key_letter_v}}'
+      - name: letter_w
+        text: '{{key_letter_w}}'
+      - name: letter_x
+        text: '{{key_letter_x}}'
+      - name: letter_y
+        text: '{{key_letter_y}}'
+      - name: letter_z
+        text: '{{key_letter_z}}'
+      - name: digit_0
+        text: '{{key_digit_0}}'
+      - name: digit_1
+        text: '{{key_digit_1}}'
+      - name: digit_2
+        text: '{{key_digit_2}}'
+      - name: digit_3
+        text: '{{key_digit_3}}'
+      - name: digit_4
+        text: '{{key_digit_4}}'
+      - name: digit_5
+        text: '{{key_digit_5}}'
+      - name: digit_6
+        text: '{{key_digit_6}}'
+      - name: digit_7
+        text: '{{key_digit_7}}'
+      - name: digit_8
+        text: '{{key_digit_8}}'
+      - name: digit_9
+        text: '{{key_digit_9}}'
+      - name: f1
+        text: '{{key_f1}}'
+      - name: f2
+        text: '{{key_f2}}'
+      - name: f3
+        text: '{{key_f3}}'
+      - name: f4
+        text: '{{key_f4}}'
+      - name: f5
+        text: '{{key_f5}}'
+      - name: f6
+        text: '{{key_f6}}'
+      - name: f7
+        text: '{{key_f7}}'
+      - name: f8
+        text: '{{key_f8}}'
+      - name: f9
+        text: '{{key_f9}}'
+      - name: f10
+        text: '{{key_f10}}'
+      - name: f11
+        text: '{{key_f11}}'
+      - name: f12
+        text: '{{key_f12}}'
+    header: '{{brushes_smaller_key}}'
+  - url: map-editor-improvements.brushes.larger_key
+    name: map-editor-improvements-brushes-larger-key
+    text: '{{brushes_larger_key_tooltip}}'
+    enabled: map-editor-improvements.brushes.size_keys == true
+    display: Choice
+    contents:
+      type: string
+      value: shift_oem_102
+      choices:
+      - name: 'off'
+        text: '{{key_off}}'
+      - name: oem_102
+        text: '{{key_oem_102}}'
+      - name: shift_oem_102
+        text: '{{key_shift_oem_102}}'
+      - name: letter_a
+        text: '{{key_letter_a}}'
+      - name: letter_b
+        text: '{{key_letter_b}}'
+      - name: letter_c
+        text: '{{key_letter_c}}'
+      - name: letter_d
+        text: '{{key_letter_d}}'
+      - name: letter_e
+        text: '{{key_letter_e}}'
+      - name: letter_f
+        text: '{{key_letter_f}}'
+      - name: letter_g
+        text: '{{key_letter_g}}'
+      - name: letter_h
+        text: '{{key_letter_h}}'
+      - name: letter_i
+        text: '{{key_letter_i}}'
+      - name: letter_j
+        text: '{{key_letter_j}}'
+      - name: letter_k
+        text: '{{key_letter_k}}'
+      - name: letter_l
+        text: '{{key_letter_l}}'
+      - name: letter_m
+        text: '{{key_letter_m}}'
+      - name: letter_n
+        text: '{{key_letter_n}}'
+      - name: letter_o
+        text: '{{key_letter_o}}'
+      - name: letter_p
+        text: '{{key_letter_p}}'
+      - name: letter_q
+        text: '{{key_letter_q}}'
+      - name: letter_r
+        text: '{{key_letter_r}}'
+      - name: letter_s
+        text: '{{key_letter_s}}'
+      - name: letter_t
+        text: '{{key_letter_t}}'
+      - name: letter_u
+        text: '{{key_letter_u}}'
+      - name: letter_v
+        text: '{{key_letter_v}}'
+      - name: letter_w
+        text: '{{key_letter_w}}'
+      - name: letter_x
+        text: '{{key_letter_x}}'
+      - name: letter_y
+        text: '{{key_letter_y}}'
+      - name: letter_z
+        text: '{{key_letter_z}}'
+      - name: digit_0
+        text: '{{key_digit_0}}'
+      - name: digit_1
+        text: '{{key_digit_1}}'
+      - name: digit_2
+        text: '{{key_digit_2}}'
+      - name: digit_3
+        text: '{{key_digit_3}}'
+      - name: digit_4
+        text: '{{key_digit_4}}'
+      - name: digit_5
+        text: '{{key_digit_5}}'
+      - name: digit_6
+        text: '{{key_digit_6}}'
+      - name: digit_7
+        text: '{{key_digit_7}}'
+      - name: digit_8
+        text: '{{key_digit_8}}'
+      - name: digit_9
+        text: '{{key_digit_9}}'
+      - name: f1
+        text: '{{key_f1}}'
+      - name: f2
+        text: '{{key_f2}}'
+      - name: f3
+        text: '{{key_f3}}'
+      - name: f4
+        text: '{{key_f4}}'
+      - name: f5
+        text: '{{key_f5}}'
+      - name: f6
+        text: '{{key_f6}}'
+      - name: f7
+        text: '{{key_f7}}'
+      - name: f8
+        text: '{{key_f8}}'
+      - name: f9
+        text: '{{key_f9}}'
+      - name: f10
+        text: '{{key_f10}}'
+      - name: f11
+        text: '{{key_f11}}'
+      - name: f12
+        text: '{{key_f12}}'
+    header: '{{brushes_larger_key}}'
 - display: GroupBox
   category:
   - '{{qol}}'

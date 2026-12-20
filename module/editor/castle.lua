@@ -647,6 +647,23 @@ function C.unitColours(self, G, B, data, panel, crests)
   patchJump(self, site, K.UNIT_COLOUR.size, stub)
   for _, patch in ipairs(groupStubs) do patchJump(self, patch[1], group.size, patch[2]) end
   data.unitColour = colour
+  -- 70.2: the preview at the mouse in the same colours
+  for _, spot in ipairs(K.AOB_PREVIEW_COLOUR) do
+    local at = scan(spot[1], "the preview colour") + spot[2]
+    if spot.store then
+      if rd32(at - 7) ~= player then error("the preview colour does not read the current player", 0) end
+      patchJump(self, at, 6, core.allocateAssembly(templates.previewColourStore:gsub("REG", spot[3]), {
+        GAME_MODE = G.gameMode, MAP_EDITOR = K.MAP_EDITOR, ACTIVE_TAB = G.activeTab, TAB_A = 26, TAB_B = 29,
+        COLOUR = colour, DRAW_COLOUR = rd32(at + 2), BACK = at + 6,
+      }))
+    else
+      if rd32(at + 2) ~= player then error("the preview colour does not read the current player", 0) end
+      patchJump(self, at, 6, core.allocateAssembly(templates.previewColour:gsub("REG", spot[3]), {
+        GAME_MODE = G.gameMode, MAP_EDITOR = K.MAP_EDITOR, ACTIVE_TAB = G.activeTab, TAB_A = 26, TAB_B = 29,
+        COLOUR = colour, PLAYER = rd32(at + 2), BACK = at + 6,
+      }))
+    end
+  end
   local kept, problem = pcall(C.keepUnitColours, self, G)
   if not kept then
     log(ERROR, "Some unit types may still show their owner's color.")

@@ -107,12 +107,33 @@ function C.patchEraseStacks(self, G)
   end
 end
 
+-- 72: placeRock updates each footprint tile's path links (as placeTree does), before its walk
+-- layer update: the rock blocks walking and shows in the Connect and Path views at once.
+function C.patchRockPaths(self)
+  local T = K.ROCK_TAIL
+  local found = memory.scanUnique(K.AOB_ROCK_TAIL, "placeRock's end")
+  local tail = scan(K.AOB_HEIGHT_TAIL, "the height brush")
+  patchJump(self, found + T.site, T.size, core.allocateAssembly(templates.rockPaths, {
+    FOOTPRINT = readCallTarget(found, T.call, "the rock footprint"), STEP_Y = rd32(found + T.dy),
+    ROWS = rd32(found + T.rows), STEP_X = rd32(found + T.dx), COUNT = rd32(found + T.count),
+    PATHFINDING = rd32(found + T.pathFinding), LINKS = readCallTarget(tail, K.HEIGHT_TAIL.links, "the path links"),
+    BACK = found + T.site + T.size,
+  }))
+end
+
 -- Foam and small waves: setTerrain leaves the brush area river for them (see K.TERRAIN_LAND).
 function C.patchRiverDecorations(self)
   local site = scan(K.AOB_TERRAIN_LAND, "the terrain brush") + K.TERRAIN_LAND.site
   patchJump(self, site, K.TERRAIN_LAND.size, core.allocateAssembly(templates.riverDecorations, {
     RIVER = K.RIVER_TERRAIN, SKIP_LAND = site + K.TERRAIN_LAND.size + (rd8(site + K.TERRAIN_LAND.size - 1) & 0xFF),
     BACK = site + K.TERRAIN_LAND.size,
+  }))
+  -- 70.12: on a river tile they keep its height: the river branch's "lower a high tile to its
+  -- base less 8" is skipped for decoration 0x10 and 0x20.
+  local H = K.RIVER_HEIGHT
+  local at = scan(K.AOB_RIVER_HEIGHT, "the river height")
+  patchJump(self, at, H.size, core.allocateAssembly(templates.riverKeepHeight, {
+    SKIP = at + H.jl + 2 + (rd8(at + H.jl + 1) & 0xFF), BACK = at + H.size,
   }))
 end
 

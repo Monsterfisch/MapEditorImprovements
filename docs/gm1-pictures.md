@@ -113,9 +113,9 @@ these show, the game never draws them; they look like Stronghold 1 leftovers.
   are not flattened: they keep their normal picture (the earlier "rocks use 37-44" was wrong).
 - **33-36 (spikes), 42 and 44 (wooden stairs) are never read**: no category reaches them and no
   wall/stairs case picks them.
-- Adding pictures at the end of the file is safe for the game (see 67.4: only frozen pictures of
-  later files shift, and the 17 files after it are animations, the sea edges and interface
-  pictures).
+- Adding pictures at the end of the file is safe for the game itself, but **not for frozen
+  pictures of later files**: they shift by the number of pictures added (see 71.3, which corrects
+  an earlier "only animations and interface pictures come after it").
 - To use them: add a category (8 pictures: 2 x 4) and point building types at it in the table at
   0xB44220, e.g. category 6 = pictures 49-56. That is a small module patch (the table is plain
   data), run in the game.
@@ -194,3 +194,60 @@ and no map uses them.
 - **69.5 Quarry stone pile**: the game has a placement command for a standalone pile, **109**
   (building type 21), with no menu button. The pile's stone count is a building field
   (`currentNumberOfResource`, +0x184 in OpenSHC's layout), which a module can set after placing.
+
+## 71 Follow-up answers
+
+### 71.1 Building variants from another gm1, and ruins
+
+- A building's pictures are `first picture of its type's gm + the building's picture offset`.
+  The gm comes from a **fixed table by building type** (the same one the module's variant
+  thumbnails read), not from the building record, so the record cannot name another gm1.
+- Global numbers run on from one file into the next, so an offset past the end of the type's
+  file does reach the next file's pictures. That works only as long as no gm1 in between changes
+  its picture count, the same weakness as frozen pictures, and it is untested. In practice:
+  **same gm1 only**; another file's picture of the same size is a frozen picture, not a variant.
+- **Ruins are different**: their look is their variant number (building +0x29C, 13 entries in a
+  fixed table), not a picture offset the module can set freely, so a ruin can only be one of
+  those 13 (see 67.3).
+
+### 71.2 Rock records and the view direction
+
+A rock record stores **one** picture offset (`gfx`, +0x00), its gm (+0x0E), size (+0x16) and its
+own orientation (+0x18). The tile picture is computed when the block is rebuilt (VAN 0x4FB770):
+
+`first[gm] + gfx + tile index in the footprint + ((orientation + view turn) mod 8) / 2 * size * size - 1`
+
+So the four views are **four consecutive blocks of size x size pictures** after `gfx`; the record
+cannot give each view its own offset, and cannot make all four the same. A rock that looks the
+same from every side needs four identical blocks in the gm1 (or a module hook). For size 1 that
+is four identical single pictures in a row.
+
+### 71.3 "Sea edges" and extending tile_flatties
+
+The files after tile_flatties (slot 157) are slots 158-207: mostly animations and unit bodies,
+plus **tile_sea_new_01 (166, the sea and its edges)**, floats_new (172) and anim_whitecaps (173).
+Because global picture numbers run on file after file, adding N pictures to tile_flatties shifts
+every picture of slots 158-207 by N. Tiles the game rebuilds (all normal sea) are unaffected, but
+**a frozen sea tile (or any frozen picture from those files) would show another picture**. The
+earlier "safe" holds only for maps without such frozen tiles. Adding pictures to a gm1 near the
+**end** of the list (after slot 166) would avoid it for the sea.
+
+### 71.4 Visual variants without any module in the game
+
+| Kind | What is possible | Limits |
+| --- | --- | --- |
+| Ground textures | Any picture of the existing gm1 files, as a **frozen** tile (invisible rock + the picture's global number in the ground layer) | The tile is blocked (it holds a rock). One view only for pictures made of several tiles. The global number shifts if any earlier gm1 changes its picture count. |
+| Rocks | Any picture of the existing gm1 files that the record's gm and offset reach | One offset per rock; the views are the next 3 blocks of size x size pictures (71.2). Pictures of another gm1 need the record's gm changed; vanilla draws it, but the four-block rule still applies. |
+| Vegetation | Static shrubs only, as frozen pictures | Trees and animated shrubs get their picture from their type and growth stage every tick (67.2). |
+| Buildings | Existing building types only, pictures of **their own** gm1 (offset set after placing, if the game does not reset it) | No other gm1 (71.1). Ruins only through their 13 variants. Gardens, cesspits, statues, shrines and ponds only through their variant tables. Each new variant needs a check that the game keeps it. |
+
+### 71.5 tile_burnt
+
+The check covered every map and save of this install (867 files, see the top of this file) and a
+search of both exes for a direct reference to gm slot 48 and to its first-picture entry; none was
+found. That the 13 saves with it are all Extreme saves can be coincidence: the code that writes it
+was not found, so nothing ties it to Extreme. What is left to check: the code path that picks the
+slot indirectly (for example a fire or burnt-ground table indexed by something), found by
+watching a live game write a picture of that file. A **Burnt ground** entry in the ground texture
+menu (frozen tile_burnt pictures as 8 x 8 patches) is not in 1.0.130; it is a follow-up.
+

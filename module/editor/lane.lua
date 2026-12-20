@@ -275,8 +275,9 @@ end
 ---tab shows or of the tab shown. An owner the menu draws later keeps clear of this one instead, so neither
 ---depends on the other's last frame, and a panel left up on another tab does not count.
 ---@param extra table[]|nil more rects to keep clear of (the panel a slider stands on)
+---@param shift number|nil how far right of the screen's centre its preferred centre is
 ---@return number left, number top
-function M.spot(G, data, owner, width, height, bottom, extra)
+function M.spot(G, data, owner, width, height, bottom, extra, shift)
   local rd32 = core.readInteger
   register(data, owner)
   -- Menu coordinates to the screen: the menu's x less its scroll, as the menu draws its items.
@@ -305,7 +306,7 @@ function M.spot(G, data, owner, width, height, bottom, extra)
     end
   end
   local left, top = M.place(width, height, {
-    left = PANEL_MARGIN - menuX, right = screen - PANEL_MARGIN - menuX, centre = screen / 2 - menuX,
+    left = PANEL_MARGIN - menuX, right = screen - PANEL_MARGIN - menuX, centre = screen / 2 - menuX + (shift or 0),
     inner = cache.span, bottom = bottom or PANEL_BOTTOM, keepOut = keepOut, gap = PANEL_GAP,
   })
   data.lanePlaced[owner] = { x = left, y = top, w = width, h = height }

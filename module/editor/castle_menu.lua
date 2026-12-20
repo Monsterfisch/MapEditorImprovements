@@ -210,6 +210,7 @@ function C.build(G, B, O, barrierGM)
     if O.damagedWalls then
       choices(K.TAB_CASTLE, { K.STAIRS, K.LOW_WALL, K.HIGH_WALL }, data.damagedWalls, { { 1, K.DAMAGED_LABEL } })
       data.wallPanel = panels[#panels]
+      if O.crenelPanelsLeft then data.wallPanel.shift = K.CRENEL_PANEL_SHIFT end   -- 70.11: with the crenellations
     end
     local labels = {}
     for _, choice in ipairs(K.CRENEL_LABELS) do
@@ -219,6 +220,7 @@ function C.build(G, B, O, barrierGM)
     choices(K.TAB_CASTLE, { K.CRENEL_WALL }, C.wallWords().mode, labels)
     data.crenelPanel = panels[#panels]
     if O.crenelPanelsLeft then data.crenelPanel.shift = K.CRENEL_PANEL_SHIFT end   -- 66.7: clear of the counts
+    data.crenelPanelsLeft = O.crenelPanelsLeft
   elseif O.damagedWalls then
     choices(K.TAB_CASTLE, K.WALLS, data.damagedWalls, { { 1, K.DAMAGED_LABEL } })
   end
@@ -493,7 +495,8 @@ function C.build(G, B, O, barrierGM)
   if O.playerSelect then
     data.playerSelect = core.allocate(4, true)
     local counts = #guarded
-    local ok, problem = pcall(C.playerSelect, { G = G, B = B, data = data, added = added, guarded = guarded })
+    local ok, problem = pcall(C.playerSelect, { G = G, B = B, data = data, added = added, guarded = guarded,
+      spectatingOnly = O.spectatingOnly })
     if ok then
       data.playerSelectReady = true
     else
@@ -539,10 +542,11 @@ function C.build(G, B, O, barrierGM)
   -- The band the floating panels share: this menu's items and its description line, which the
   -- building hover text move shifts left.
   lane.prepare(data, newTable, nil, G.hoverRender, O.hoverTextLeft and K.HOVER_TEXT_SHIFT or 0)
-  if O.ruinSizes then
+  if O.ruinSizes or O.destroyKey ~= nil then
+    data.ruinSizes, data.destroyKey = O.ruinSizes, O.destroyKey
     local ok, problem = pcall(C.ruinSizeText, G, B, data, newTable, movedTo)
     if not ok then
-      log(ERROR, "Ruin sizes on the description line are off.")
+      log(ERROR, "Ruin sizes and the Delete hint on the description line are off.")
       log(WARNING, tostring(problem))
     end
   end
