@@ -10,8 +10,9 @@ layers of 867 map and save files (120 official maps, 430 Extreme maps, 221 user 
   52, `tile_flatties` 157 ...). Each file's first picture gets a **global number**: 1 + the picture
   counts of all files before it (`GMTotalPicturesProcessed`, VAN 0xD7CE90, filled at 0x455CCF).
   Today there are 61,033 pictures in all.
-- The map's ground picture layers are saved in the map: section 1001 (GfxLayer), 1033 (alpha
-  overlay), 1002 (pillars), 1009 (walls). They hold **global** numbers (16-bit).
+- The map's picture layers are saved in the map; **section 1033 holds the ground pictures**
+  (grass, sand, tile_land3 stones, tile_burnt ...), 1002 cliffs, 1009 walls. (An earlier version of
+  this file called 1001 the ground layer; it is not.) They hold **global** numbers (16-bit).
 - But they are **rebuilt from the logic layers** whenever a 40 x 40 block is redrawn
   (`updateGfxLayer`, VAN 0x509180): as tiles change, and for the whole map when the view turns
   (`processMapOrientationChange` 0x512920, then the rebuild, at 0x45CE7C..0x45CED3; also when a
@@ -78,28 +79,56 @@ blending, walkability, farms, resources) would all need to learn it.
 | --- | --- | --- | --- |
 | tile_land_macros (55) | yes | all 11 terrain blocks, **the last block (1497-1648) included**, picked by one function (VAN 0x4FD5E4...) by terrain and macro size | none (pictures 485-486, 790, 941-942, 1222 never showed up in any map, just rare) |
 | tile_land_and_stones (60) | yes (its 512 pictures take numbers) | **nothing**: no code reads its first number, not one of the 867 files contains its pictures | all 512 |
-| tile_land3 (12) | yes | 33-146 (stone piles, stone floors, arches, stairs, rubble), 239-254 (burnt rubble), 304-315 (arches, wall ends), all from `updateGfxLayer` | 1-32 (dark rock lumps), 147-238 (dirt and sand tiles), 255-258 (overgrown rubble), 259-290 (numbered height marks), 291-298 (spikes), 299-303 (stone stairs) |
+| tile_land3 (12) | yes | all from `updateGfxLayer` (VAN 0x509180), by terrain flag: 33-64 **pebbles** (terrain 0x40000, the module's Gravel), 65-96 boulders (0x20000), 97-112 stone floors, 113-137 wall bases, stairs and arches, 139-146 rubble at wall bases, **239-254 iron ore** (terrain 0x80000; earlier wrongly called "burnt rubble"), 304-315 arches and wall ends | 1-32 (dark rock lumps), 147-238 (flat sand/dirt tiles), 255-258 (overgrown rubble), 259-290 (numbered height marks), 291-298 (palisade spike tops), 299-303 (wooden stairs) |
 | tile_ruins (149) | yes | 1-24 ground rubble of destroyed buildings; 25-100 the editor's 13 ruins (singles 25-28, 2x2 29-52, 4x4 53-100) | **101-112** (three 2x2 groups) |
-| tile_flatties (157) | yes | all 46, flat view only | none |
-| tile_burnt (48) | yes | all 64, as scorched ground after fires (seen in current saves, ground and overlay layers); reached through a computed gm number, not a fixed one | none |
+| tile_flatties (157) | yes | 1-32, 37-41, 43, 45-46 (flat view only, see 68.5) | **33-36, 42, 44** |
+| tile_burnt (48) | yes | all 64, as one **8 x 8 scorched patch** in the ground layer (13 saves, all Extreme; one has 94 patches); no fixed reference in either exe, the writer was not found (see 68.6) | none |
 | tile_buildings1 (6) | yes | 1-23 construction scaffolds and markers, 24-312 areas, gardens, ponds, 317 signpost, 321-442 ponds | **313-316** (four wooden palisade stakes) |
 | tile_castle (52) | yes | towers, gatehouses, keeps, drawbridge, doors, lookout towers; see 68.8 | see 68.8 |
 
-The module's **Gravel** is not tile_land_and_stones: it is a terrain type the game already has
-(map editor command 13), drawn from tile_land8 and tile_land_macros like the other grounds.
+The module's **Gravel** is not tile_land_and_stones: it is the game's own **pebbles** terrain
+(flag 0x40000, map editor command 13, Stronghold 1's "pebbles"), drawn with **tile_land3 33-64**
+(16 single tiles at offset 0x20 and 16 at 0x30, by the tile's position). An earlier version of
+this file said tile_land8 / tile_land_macros; that was wrong.
+
+Where the wrong names came from: the descriptions here ("burnt rubble", "stone stairs", "spikes")
+were this file's own guesses from looking at the pictures. OpenSHC names building types and
+functions, but not pictures, so the mistakes were not OpenSHC's. Its building type names are
+mostly fine, with one trap: OpenSHC's `BT_CAMPFIRE` is type 51 (the 4x4 area, picture 297) and
+`BT_CAMPGROUND` is type 55 (the keep's 7x7 area with the fire, picture 24).
+
+**tile_land3 147-238** (the user's "beach in shade"): no code reads them and no map holds them.
+Shade on beaches and hills is not a picture of its own: the renderer passes a brightness per
+tile (from the lighting tables at VAN 0x1A96A48) and darkens the normal picture. So whatever
+these show, the game never draws them; they look like Stronghold 1 leftovers.
 
 ### 68.5 tile_flatties
 
 - Flat view picks a building's picture as `first + category * 8 + (building id & 1) * 4 + random
   0..3`, the category coming from **one table by building type** (VAN 0xB44220, 110 entries: -1
-  none, 0 castle, 1 stone buildings, 2 wooden buildings, 3 farms and woodcutter/hunter with their
-  own pictures 25-32). Walls, stairs and rocks use 37-44.
+  none, 0 castle 1-8, 1 stone buildings 9-16, 2 wooden buildings 17-24, 3 types 3, 7, 30-33 with
+  pictures 25-32 picked by type).
+- Tiles without a building (VAN 0x4E9971 and 0x4EBC74): **stairs 41**, or 43 where the ground
+  picture is tile_land3 135 or 137; **walls with crenels 37-40**; **damaged walls 45-46**. Rocks
+  are not flattened: they keep their normal picture (the earlier "rocks use 37-44" was wrong).
+- **33-36 (spikes), 42 and 44 (wooden stairs) are never read**: no category reaches them and no
+  wall/stairs case picks them.
 - Adding pictures at the end of the file is safe for the game (see 67.4: only frozen pictures of
   later files shift, and the 17 files after it are animations, the sea edges and interface
   pictures).
 - To use them: add a category (8 pictures: 2 x 4) and point building types at it in the table at
   0xB44220, e.g. category 6 = pictures 49-56. That is a small module patch (the table is plain
   data), run in the game.
+
+### 68.6 tile_burnt
+
+It is drawn, not skipped: the saves hold it in the ground layer (section 1033) like any other
+ground picture, as complete 8 x 8 patches (pictures 1-64 laid out in a diamond) on earth terrain.
+All 13 saves with it are Extreme saves ("lazy fireman" has 94 patches, most others 1-4 patches or
+a few single picture-64 tiles). Neither exe names its gm slot (48) as a constant, and no table of
+gm slots holds 48, so the code that writes it picks the slot indirectly; it was not found. That
+it only turns up in Extreme saves, and as 8 x 8 patches, suggests an Extreme-only effect rather
+than ordinary fires, but this is not confirmed. Not found either: anything that hides it.
 
 ### 68.7 tile_buildings1, the four pictures before the last five
 
@@ -108,13 +137,24 @@ and no map uses them.
 
 ### 68.8 tile_castle
 
-- **1-12, three 2x2 wooden platforms**: no placeable building uses them. Building types 43 and 44
-  (unused keep slots "keep four / five") have picture 1 as a placeholder, which is how they show
-  up in 5 official missions. Not usable: those types count as **keeps** for their owner.
-- **352 and 361, the 3x3 wooden gatehouses**: building type 47 ("wooden gate 1", open and
-  closed pictures). **The game still has placement commands for it: 140-143** (one per turn) -
-  just no menu button. Placing it is possible; whether it works as a gate (opening, walls joining)
-  needs a test.
+- **1-12, three 2x2 wooden platforms**: no placeable building uses them. **No map has a building
+  of type 43 or 44** (checked: every building record of all 550 maps in maps and mapsExtreme); the
+  earlier "5 official missions" was wrong. What those missions (crusaders_mission1a, 1c, 2b, 2e,
+  3d) do have are a few tile_castle pictures left in their ground layer with no building on them:
+  in crusaders_mission3d the twelve platform pictures sit together on tiles 9015-9986 (around
+  x 150-190, y 22-24 in the 400-wide tile index). Types 43/44 count as **keeps** for their owner.
+- **352 and 361, the 3x3 wooden gatehouses**: building type 47 ("wooden gate 1"). Commands
+  140-143 map to it (VAN 0x409370) and go through the gatehouse placement check (VAN 0x5037B0,
+  same case as commands 100-103), which is why a preview shows. **But placeBuilding's per-type
+  switch (VAN 0x516633) sends type 47 straight past every placer**, so a click creates nothing.
+  The preview looks broken because it draws the gatehouse layout with the stone gatehouse's
+  picture offsets. Making it work would need a new placer (the building, its walls and gate
+  links), not just a button.
+- **Command 104** ("postern gate", German "Hintertor") maps to **type 48** (`BT_WOODGATE2`), 2x2,
+  placed by the generic placer. Its picture offset points into the middle of the stone keep's
+  pictures, hence the broken look, and nothing gives it gate behaviour: a Stronghold 1 leftover.
+- **Wooden stairs**: there is no wooden stairs type or terrain left; walls and stairs are tile
+  flags (0x100, 0x800), and stairs are always drawn with tile_land3's stone stairs.
 - **812 and 861, the 7x7 wooden keep**: no building type points at them (type 48 "wooden gate 2"
   points into the middle of the stone keep's pictures, apparently broken). Only usable as a
   frozen picture.
@@ -129,14 +169,22 @@ and no map uses them.
   be harmless. **Type 55 (the keep's campfire area) registers as the player's campfire** (main
   building category 8, which replaces and removes the previous one): a standalone campfire would
   move where peasants gather and arrive away from the keep, which is why it should not be offered.
+  **Several campfires per player** (asked after 12 and 42): the same idea is possible in
+  principle (let the editor keep extra campgrounds and choose one as the player's active one, as
+  for keeps), but type 55 has no placement command, so it first needs a new command mapped to the
+  type and a check of the preview, cost and registration code. Not built: not clearly doable
+  without in-game tests.
   None of these types has a placement command, so an entry needs a new command mapped to the type
   (the game's command-to-type function, VAN 0x409370) and checks that the menu text, cost and
   preview code cope with it.
 - **69.2 Tent** (tile_buildings2 pictures 10-25, 4x4): no building type, no code, no map uses it.
   Placeable only as a frozen picture (blocked tiles, right only in the view direction it was
   placed from).
-- **69.3 Goods stacks**: a stack is a slot of the stockpile building, not a building of its own,
-  so a working standalone stack is not possible. A decorative one is a frozen 2x2 picture (same
+- **69.3 Goods stacks**: placing a stockpile (command 52, type 10) runs one placer (VAN 0x508540)
+  that creates one building record and marks its 3x3 tiles from a table. Why the building counter
+  shows 4 entries per stockpile was not settled here. A lone working stack would need the game to
+  accept a stockpile with no neighbours as a store (deliveries, the granary/stockpile links);
+  not shown to be safe, so still treated as not possible without testing. A decorative one is a frozen 2x2 picture (same
   view-direction caveat). Layout of tile_goods (2x2 groups, 4 pictures each; amount n is base +
   (n - 1) * 4): covered 1, stone floor 5, wood 9 (48), pitch 201 (16), stone 265 (48), wheat 457
   (32), hops 585 (16), ale 649 (16), iron 713 (48), flour 905 (32).
