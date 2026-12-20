@@ -1013,6 +1013,15 @@ ret
 ]]
 
 -- 69.5: a lua pad (it keeps the registers and the stack), then the menu action.
+-- Every frame while a Delete click on the map is held: the lua that deletes farm tiles under the mouse.
+templates.farmDelete = [[
+cmp dword [DELETING],0
+je farm_delete_out
+call PAD
+farm_delete_out:
+ret
+]]
+
 templates.luaThenAction = [[
 call PAD
 jmp ACTION

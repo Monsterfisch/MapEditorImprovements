@@ -53,6 +53,7 @@ local makeRockPictures = sprites.makeRockPictures
 local storeRawPicture = sprites.storeRawPicture
 local drawTooltipOnTop = require("editor.ui").drawTooltipOnTop
 local lane = require("editor.lane")
+local frame = require("editor.frame")
 
 -- The tab whose buttons include all these commands.
 local function tabOf(B, commands)
@@ -117,8 +118,13 @@ local function drawing(G)
     writeCString(buffer, text)
     shadowedText(G.textManager, buffer, x, y, ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
   end
-  function D.outline(l, t, r, b)
-    local white = rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF
+  -- a colour from 0..255 parts, in the screen's pixel format
+  function D.rgb(r, g, b)
+    if rd32(G.pixelFormat) == 0x565 then return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3) end
+    return ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)
+  end
+  function D.outline(l, t, r, b, colour)
+    local white = colour or (rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF)
     D.colourBox(G.pencil, l, t, r, t + 1, white)
     D.colourBox(G.pencil, l, b - 1, r, b, white)
     D.colourBox(G.pencil, l, t, l + 1, b, white)
@@ -303,14 +309,14 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     core.exposeCode(G.footprint, 3, 1)(T, 0, 1)
     local part = rd32(T + K.TILE_MAP.tilePicture)
     frameOf = function(i) return first + i - 1 end
-    local dark = 0x0421                  -- near black (0 can be see-through)
+    local light = D.rgb(200, 192, 176)  -- a light line around each picture
     pictures, thumbs = {}, {}
     local box = { width = F.thumb.width - 2, height = F.thumb.height - 2 }
     for i = 1, F.pictures do
       pictures[i] = tilePicture(1, i - part, 0, F.gm, true)
       local small = pictures[i] and C.shrink(G, pictures[i], box) or nil
       if small ~= nil and small.pixels == nil then small = nil end
-      thumbs[i] = small and outlined(small, dark) or nil
+      thumbs[i] = small and outlined(small, light) or nil
     end
     return true
   end
@@ -320,6 +326,7 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     local tile = rd32(R.rows + y * 12) + x
     if tile == lastTile or tile < 0 or tile >= K.MAP_TILES then return end
     lastTile = tile
+    if O.undo ~= nil then O.undo.beginEdit() end
     if frozen then
       local was = rd32(invisible)
       wr32(invisible, 1)
@@ -360,6 +367,26 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     return held
   end
 
+  -- a picture enlarged by 0x10000 / scale (nearest pixel), kept per entry and scale
+  local zoomed = {}
+  local function enlarged(i, picture, scale)
+    if scale == 0x10000 then return picture end
+    local key = i .. "/" .. scale
+    if zoomed[key] ~= nil then return zoomed[key] end
+    local w = math.max(1, picture.width * 0x10000 // scale)
+    local h = math.max(1, picture.height * 0x10000 // scale)
+    local source, pixels = picture.pixels, {}
+    for y = 0, h - 1 do
+      local sy = y * scale // 0x10000
+      for x = 0, w - 1 do
+        local v = source[sy * picture.width + x * scale // 0x10000 + 1]
+        if v ~= nil then pixels[y * w + x + 1] = v end
+      end
+    end
+    zoomed[key] = { address = storeRawPicture(w, h, pixels), width = w, height = h }
+    return zoomed[key]
+  end
+
   local function tool(held)
     if not held then lastTile = nil end
     if rd32(G.onMap) == 0 then return end
@@ -374,11 +401,14 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     local camX, camY = rd32(G.cameraX), rd32(G.cameraY)
     local scale = scaleAt ~= nil and rd32(scaleAt) or 0x10000
     if scale <= 0 then scale = 0x10000 end
+    -- the map picture is enlarged from the camera corner after it is drawn (zoom): the preview
+    -- goes where the enlarged map shows the tile, enlarged as much
     local sx = camX + (drawX - camX) * 0x10000 // scale
     local sy = camY + (drawY - (picture.height - K.TILE_HEIGHT) - camY) * 0x10000 // scale
+    local shown = enlarged(nextPick or chosen, picture, scale)
     local target = rd32(G.pencil + PENCIL_TARGET)
     wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
-    D.blit(picture.address, sx, sy)
+    D.blit(shown.address, sx, sy)
     wr32(G.pencil + PENCIL_TARGET, target)
   end
 
@@ -445,12 +475,10 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
         end
         if O.farmRandom then              -- the check box over the picture's bottom right corner
           local bl, bt = l + P.cell - P.check - 1, t + row.height - P.check - 1
-          local black = 0x0421
-          D.colourBox(G.pencil, bl, bt, bl + P.check, bt + P.check, black)
-          D.outline(bl, bt, bl + P.check, bt + P.check)
+          D.colourBox(G.pencil, bl, bt, bl + P.check, bt + P.check, D.rgb(40, 36, 30))
+          D.outline(bl, bt, bl + P.check, bt + P.check, D.rgb(120, 112, 96))
           if ticked[i] then
-            local white = rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF
-            D.colourBox(G.pencil, bl + 3, bt + 3, bl + P.check - 3, bt + P.check - 3, white)
+            D.colourBox(G.pencil, bl + 3, bt + 3, bl + P.check - 3, bt + P.check - 3, D.rgb(170, 160, 140))
           end
         end
       end
@@ -484,14 +512,16 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     local walk = core.exposeCode(R.walk, 4, 1)
     local redrawMinimap = core.exposeCode(R.redraw, 2, 1)
     local FT = FD
-    local function remove()
-      if rd32(R.gameMode) ~= K.MAP_EDITOR or pictures == nil or frameOf == nil then return end
-      local x, y = rd32(clickX), rd32(clickY)
-      if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return end
+    local deleting = core.allocate(4, true)   -- a Delete click is held: keep deleting under the mouse
+    local lastDeleted = nil
+    local function removeAt(x, y)
       local tile = rd32(R.rows + y * 12) + x
+      if tile == lastDeleted then return end
+      lastDeleted = tile
       local picture = rd16(T + K.TILE_MAP.gfx + tile * 2) & 0xFFFF
       if picture < frameOf(1) or picture > frameOf(F.pictures) then return end
       if rd16(T + FT.buildings + tile * 2) ~= 0 then return end
+      if O.undo ~= nil then O.undo.beginEdit() end
       if (rd16(T + FT.numbers + tile * 2) & 0xFFFF) == FT.invisible then
         wr32(T + FT.flags + tile * 4, rd32(T + FT.flags + tile * 4) & ~K.ROCK_TILE_FLAG)
         wr16(T + FT.numbers + tile * 2, 0)
@@ -503,10 +533,32 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
       walk(R.pathFinding, 1, x, y)
       redrawMinimap(R.minimap, 2)
     end
+    -- the Delete tool's click: its tile, then every tile the held click moves over
+    local function remove()
+      if rd32(R.gameMode) ~= K.MAP_EDITOR or pictures == nil or frameOf == nil then return end
+      local x, y = rd32(clickX), rd32(clickY)
+      if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return end
+      lastDeleted = nil
+      removeAt(x, y)
+      wr32(deleting, 1)
+    end
+    local function held()
+      if not down(K.LEFT_BUTTON) or rd32(R.gameMode) ~= K.MAP_EDITOR then
+        wr32(deleting, 0)
+        lastDeleted = nil
+        return
+      end
+      if rd32(G.onMap) == 0 then return end
+      local x, y = mouseTile()
+      if x ~= nil then removeAt(x, y) end
+    end
     local call = site + FD.call
     local target = readCallTarget(call, 0, "the Delete tool's click test")
     C.patchCall(C.owner, call, core.allocateAssembly(templates.luaThenAction, {
       PAD = C.luaPad(remove, "the farm tile delete"), ACTION = target,
+    }))
+    frame.add("farmDelete", core.allocateAssembly(templates.farmDelete, {
+      DELETING = deleting, PAD = C.luaPad(held, "the farm tile delete"),
     }))
   end
 end
