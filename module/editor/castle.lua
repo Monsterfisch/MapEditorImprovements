@@ -708,7 +708,11 @@ function C.unitColours(self, G, B, data, panel, crests)
     top = PANEL_BOTTOM - height
   end
   local function placeAbove()
-    left = (rd32(G.screenWidth) - width) // 2 - rd32(B.menu + MENU_X)
+    -- 70.3: centred over the units, 140 px left of the screen's centre, and clear of the
+    -- building counts on its right
+    left = (rd32(G.screenWidth) - width) // 2 - rd32(B.menu + MENU_X) - P.aboveLeft
+    local counts = data.laneExtra and data.laneExtra.counts or nil
+    if counts ~= nil and left + width > counts.x - P.gap then left = math.max(0, counts.x - P.gap - width) end
     crestsLeft = left + (width - crestsWidth) // 2
     crestsTop = top + 2 * TOOLTIP_PADDING + TOOLTIP_LINE
     for p = 0, K.PLAYERS do

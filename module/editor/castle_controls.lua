@@ -756,19 +756,12 @@ function C.ruinSizeText(G, B, data, newTable, movedTo)
   local subtype = rd32(deleteSite + K.DELETE_TOOL.subtype)
   local deleteText = nil                     -- the Delete button's text: { group, index }
   local screen = nil                         -- where the line is on the screen
-  local lastDescribed, lastTool = nil, nil
   local function textOf(group, index)
     local text = getText(G.textManager, group, index)
     if text == 0 then return nil end
     local length = 0
     while length < 80 and (rd8(text + length) & 0xFF) ~= 0 do length = length + 1 end
     return text, length
-  end
-  local function isDeleteWord(text, length)
-    local bytes = {}
-    for k = 0, length - 1 do bytes[#bytes + 1] = string.char(rd8(text + k) & 0xFF) end
-    local word = table.concat(bytes)
-    return word == "Delete" or word == "L\246schen"
   end
   -- the text after the game's text (x, y: where the game drew it on the map surface)
   local function suffixAt(text, length, suffix, x, y)
@@ -799,29 +792,31 @@ function C.ruinSizeText(G, B, data, newTable, movedTo)
     if tool >= first and tool <= last then return tool end
     return nil
   end
+  -- 70.6: the Delete button is the main button with param -3 (it chooses tool 0x27).
+  local deleteButton = (B.buttons[0] or {})[K.DELETE_BUTTON]
+  local deleteItem = deleteButton ~= nil and item(newTable, movedTo[deleteButton.index]) or nil
+  if hint ~= nil and deleteItem == nil then log(WARNING, MODULE_NAME .. ": the Delete button was not found; no Delete hint") end
+  local function hovered(address) return address ~= nil and rd16(address + ITEM_HIDDEN) == 0 and rd16(address + ITEM_HOVERED) ~= 0 end
   local after = C.luaPad(function()
     local tool = rd32(subtype)
-    -- the Delete button's text: the one the line showed when the Delete tool was chosen
-    if tool ~= lastTool then
-      if tool == deleteTool and deleteText == nil and lastDescribed ~= nil then deleteText = lastDescribed end
-      lastTool = tool
-    end
     local s = rd32(state)
-    if s == K.DESCRIBE_BUTTON then
+    if K.DESCRIBE_TEXT_STATES[s] then
       local group, index = rd32(state + 4), rd32(state + 8)
       local text, length = textOf(group, index)
       if text == nil then return end
       screen = { rd32(atX) - rd32(G.cameraX), rd32(atY) - rd32(G.cameraY) }
-      lastDescribed = { group, index }
-      if deleteText == nil and isDeleteWord(text, length) then deleteText = { group, index } end
+      if hovered(deleteItem) then deleteText = { group, index } end
       if hint ~= nil and deleteText ~= nil and group == deleteText[1] and index == deleteText[2] then
         suffixAt(text, length, hint, rd32(atX), rd32(atY))
         return
       end
       if not data.ruinSizes then return end
       local command = nil
-      for _, ruin in ipairs(ruins) do
-        if rd16(ruin.item + ITEM_HOVERED) ~= 0 then command = ruin.command end
+      -- only the ruins tab's own buttons (a hidden button can keep its hovered flag)
+      if rd32(G.activeTab) == K.TAB_RUINS then
+        for _, ruin in ipairs(ruins) do
+          if hovered(ruin.item) then command = ruin.command end
+        end
       end
       if command ~= nil then
         learned = { group, index }
@@ -836,7 +831,7 @@ function C.ruinSizeText(G, B, data, newTable, movedTo)
       if hint ~= nil and tool == deleteTool and deleteText ~= nil then
         local text, length = textOf(deleteText[1], deleteText[2])
         if text ~= nil then lineAt(text, length, hint) end
-      elseif data.ruinSizes and learned ~= nil and chosenRuin() ~= nil then
+      elseif data.ruinSizes and learned ~= nil and chosenRuin() ~= nil and rd32(G.activeTab) == K.TAB_RUINS then
         local text, length = textOf(learned[1], learned[2])
         local suffix = ruinSuffix(chosenRuin())
         if text ~= nil and suffix ~= nil then lineAt(text, length, suffix) end

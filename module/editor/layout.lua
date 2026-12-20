@@ -438,6 +438,9 @@ K.DESCRIBE_STATE, K.DESCRIBE_BUTTON, K.DESCRIBE_CALL = 6, 1, 0x0A
 -- cmp dword [subtype],0x27 / jne`: the tool's number and the chosen tool word.
 K.AOB_DELETE_TOOL = "33 FF 39 3D ? ? ? ? 0F 85 ? ? ? ? 39 3D ? ? ? ? 0F 85 ? ? ? ? 83 3D ? ? ? ? 27 0F 85"
 K.DELETE_TOOL = { subtype = 28, value = 32 }
+K.DELETE_BUTTON = -3                      -- the main button's param (its click chooses tool 0x27)
+-- The describer's states that show a cr.tex text by group (+4) and index (+8) at the line's position.
+K.DESCRIBE_TEXT_STATES = { [1] = true, [4] = true, [8] = true, [9] = true }
 K.DESTROY_HINT = " (Press [%s] to destroy structures)"
 K.DESTROY_HINT_DE = " (Dr\252cke [%s] um Strukturen zu zerst\246ren)"
 K.KEY_NAMES = { left_ctrl = "Left Ctrl", right_ctrl = "Right Ctrl", left_shift = "Left Shift",
@@ -636,7 +639,7 @@ K.AOB_PREVIEW_COLOUR = {
   { "24 10 F6 D8 1B C0 F7 D0 23 05 ? ? ? ? A3 ? ? ? ? 8B 8E", 8, "eax" },
   { "80 E1 10 F6 D9 1B C9 F7 D1 23 0D ? ? ? ? 89 0D", 9, "ecx" },
 }
-K.UNIT_COLOUR_PANEL = { x = 190, gap = 4, label = "Unit display player:", selectedLabel = "Selected units:", above = 58 }
+K.UNIT_COLOUR_PANEL = { aboveLeft = 140, x = 190, gap = 4, label = "Unit display player:", selectedLabel = "Selected units:", above = 58 }
 -- The group spawner (TribesState, VAN 0x523030) the castle's unit tools use: `push ebx / push ebp /
 -- push edi / push edi / mov ecx,UnitsState / call spawnUnit / mov esi,eax / test esi,esi / je`.
 K.AOB_GROUP_COLOUR = "53 55 57 57 B9 ? ? ? ? E8 ? ? ? ? 8B F0 85 F6 74 1E"
