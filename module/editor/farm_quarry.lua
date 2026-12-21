@@ -924,19 +924,40 @@ specNames = function(S)
   return names
 end
 
--- 75 The frozen ground panel above the Textures menu (the landscape menu; its items are in every
--- tab, shown only with the Textures menu).
+-- 73.1, 75 The landscape menu's frozen tile panels: above the Water menu (snow) and above the
+-- Textures menu (unused ground pictures). Their items are in every tab, each panel shown only
+-- with its menu.
+local function landscapeSpecs(O)
+  local specs = {}
+  if O.frozenWater then
+    specs[#specs + 1] = { prefix = "waterTile", what = "the frozen water panel", tool = K.FROZEN_WATER.tool,
+      rows = K.FROZEN_WATER.rows, tab = K.WATER }
+  end
+  if O.frozenGround then
+    specs[#specs + 1] = { prefix = "groundTile", what = "the frozen ground panel", tool = K.FROZEN_GROUND.tool,
+      rows = K.FROZEN_GROUND.rows, tab = layout.TEXTURES }
+  end
+  return specs
+end
+
 function C.frozenGroundItems(O)
-  if not O.frozenGround then return {} end
-  return specNames({ prefix = "groundTile", rows = K.FROZEN_GROUND.rows })
+  local names = {}
+  for _, S in ipairs(landscapeSpecs(O)) do
+    for _, name in ipairs(specNames(S)) do names[#names + 1] = name end
+  end
+  return names
 end
 
 function C.frozenGroundMenu(M)
   local G, O = M.G, M.O
-  frozenPanel(G, G.menu, O, M.data, M.added, M.guarded, 0, {
-    prefix = "groundTile", what = "the frozen ground panel", tool = K.FROZEN_GROUND.tool,
-    rows = K.FROZEN_GROUND.rows,
-    shown = function() return rd32(G.activeTab) == layout.TEXTURES end })
+  for _, S in ipairs(landscapeSpecs(O)) do
+    S.shown = function() return rd32(G.activeTab) == S.tab end
+    local ok, problem = pcall(frozenPanel, G, G.menu, O, M.data, M.added, M.guarded, 0, S)
+    if not ok then
+      log(ERROR, MODULE_NAME .. ": " .. S.what .. " is off.")
+      log(WARNING, tostring(problem))
+    end
+  end
 end
 
 ---------------------------------------------------------------------------------------

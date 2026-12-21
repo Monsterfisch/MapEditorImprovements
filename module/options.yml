@@ -239,6 +239,14 @@ options:
       type: boolean
       value: false
     header: '{{water_foam_on_sea}}'
+  - url: map-editor-improvements.water.snow
+    name: map-editor-improvements-water-snow
+    text: '{{water_snow_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{water_snow}}'
 - display: GroupBox
   category:
   - '{{qol}}'

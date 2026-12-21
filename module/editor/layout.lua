@@ -13,7 +13,7 @@ local DEFAULTS = {
     rocks_and_water = false, plant_variants = false, plant_colours = false, remove_lost = false },
   textures = { burnt_ground = false, frozen_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
-  water = { decorations = false, foam_on_sea = false },
+  water = { decorations = false, foam_on_sea = false, snow = false },
   brushes = { full_shape = false, shapes = false, chance = false, size_keys = false, diagonal_rulers = false,
     ruler_key = false, smaller_key = "oem_102", larger_key = "shift_oem_102", ruler_mode_key = "off" },
   undo = { enabled = false },
@@ -1269,6 +1269,9 @@ K.FROZEN_PARTS = {
   { tool = 0x201, command = 87, label = "Mercenary post" },
   { tool = 0x202, command = 86, label = "Barracks" } }
 K.FROZEN_PART_TILES = { tiles(6, { 97 }), tiles(6, { 122 }) }
+-- 73.1 Above the Water menu: snow, the river foam decoration's ground picture (updateGfxLayer gives
+-- a river tile with decoration 0x10 or 0x40 tile_sea8 0x2FC + 1 = 765), frozen on any ground.
+K.FROZEN_WATER = { tool = 0x204, rows = { { tiles(5, { 765 }) } } }
 -- 75 Above the Textures menu: unused ground pictures (75.1), then tile_land_and_stones (75.2):
 -- 16 sets of 32 (one per height range in Stronghold 1; in a set 1-12 plain, then five shade
 -- steps of 4), as 8 pairs of sets, each pair in three groups: plain (1-16 of both sets), half

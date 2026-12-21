@@ -1025,7 +1025,7 @@ local function buildTable(G, O, bins)
     local count = #guarded
     local ok, problem = pcall(C.frozenGroundMenu, { G = G, O = O, data = data, added = added, guarded = guarded })
     if not ok then
-      log(ERROR, "The frozen ground panel is off.")
+      log(ERROR, "The frozen ground and water panels are off.")
       log(WARNING, tostring(problem))
       for i = #guarded, count + 1, -1 do guarded[i] = nil end
       for _, kind in ipairs(frozenGround) do
