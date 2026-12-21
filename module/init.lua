@@ -355,6 +355,7 @@ local function enable(self, config)
     farmDelete = setting(config, "castle", "farm_tiles_delete") == true,
     frozenGateTiles = setting(config, "castle", "frozen_gate_tiles") == true,
     buildingPartTiles = setting(config, "castle", "building_part_tiles") == true,
+    playerTransfer = setting(config, "castle", "player_transfer") == true,
     randomRuins = setting(config, "castle", "random_ruins") == true,
     variantCounts = setting(config, "castle", "variant_counts") == true,
     unitColourAbove = setting(config, "castle", "unit_colour_above") == true,
@@ -428,7 +429,7 @@ local function enable(self, config)
       or castle.moatRemoval or castle.ruinedCathedral or castle.allPlayers or castle.allKeeps or castle.playerZero or castle.keepCrests or castle.wallTools
       or castle.keepGround or castle.rotation or castle.compass or castle.unitColour or castle.playerSelect
       or castle.farmTiles or castle.stonePiles or castle.randomRuins
-      or castle.frozenGateTiles or castle.buildingPartTiles then
+      or castle.frozenGateTiles or castle.buildingPartTiles or castle.playerTransfer then
     local ok, problem = pcall(C.enable, self, castle)
     if not ok then
       log(ERROR, "Castle editor menu changes are off.")

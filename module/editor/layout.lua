@@ -30,7 +30,7 @@ local DEFAULTS = {
     wall_tools = false, menus_in_games = false, player_select_in_games = false, in_games_spectating_only = false, destroy = false,
     rotation_moved = false, rotation_no_place = false, barrier_picture = false, ruin_sizes = false,
     crenel_panels_left = false, keep_bases = false, variant_counts = false, unit_colour_above = false,
-    farm_tiles = false, farm_tiles_random = false, farm_tiles_delete = false, frozen_gate_tiles = false, building_part_tiles = false, stone_piles = false, random_ruins = false,
+    farm_tiles = false, farm_tiles_random = false, farm_tiles_delete = false, player_transfer = false, frozen_gate_tiles = false, building_part_tiles = false, stone_piles = false, random_ruins = false,
     destroy_key = "left_ctrl" },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false, walls = false },
@@ -1243,6 +1243,16 @@ K.AOB_DELETE_TEST = "8B 0D ? ? ? ? A1 ? ? ? ? 51 52 50 B9 ? ? ? ? E8 ? ? ? ? 39 
 K.FARM_DELETE = { buildings = 0x2029B0, numbers = 0x1DB590, flags = 0x165160, invisible = 2000,
   xLoad = -0x2E, call = 19 }
 K.FARM_PANEL = { cell = 36, gap = 2, rowGap = 4, inset = 2, check = 10 }
+-- Player transfer: the game's changePlayerOwnership(from, to) (OpenSHC, VAN 0x457A70), the cede
+-- step of the scenario events: units (not the court), buildings and the player's building
+-- records, tribes, walls, moats and entities of `from` become `to`'s. Its body is six
+-- `push esi / push edi / mov ecx,<state> / call` then `pop edi / pop esi / ret 8`.
+K.AOB_CHANGE_OWNER = "56 8B 74 24 0C 57 8B 7C 24 0C" .. string.rep(" 56 57 B9 ? ? ? ? E8 ? ? ? ?", 6) .. " 5F 5E C2 08 00"
+-- Its caller in the events, for its `this`: `mov edx,[esi+0x154] / mov eax,[player] / push edx /
+-- push eax / mov ecx,GameState / call`.
+K.AOB_CHANGE_OWNER_CALL = "8B 96 54 01 00 00 A1 ? ? ? ? 52 50 B9 ? ? ? ? E8"
+K.CHANGE_OWNER_THIS = 14
+K.TRANSFER = { fromLabel = "Move all of player %d", toLabel = "to player %d", goLabel = "Move" }
 -- 74-75 Frozen tile panels: each entry paints, per tile, one picture chosen at random from its
 -- list (1-based in its gm file, as the gm slot list numbers them) under an invisible rock. The gm
 -- files by slot, with the picture count the lists assume.

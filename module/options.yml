@@ -958,6 +958,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_building_part_tiles}}'
+  - url: map-editor-improvements.castle.player_transfer
+    name: map-editor-improvements-castle-player-transfer
+    text: '{{castle_player_transfer_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_player_transfer}}'
   - url: map-editor-improvements.castle.stone_piles
     name: map-editor-improvements-castle-stone-piles
     text: '{{castle_stone_piles_tooltip}}'

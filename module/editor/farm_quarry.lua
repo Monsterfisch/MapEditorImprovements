@@ -94,6 +94,13 @@ function C.farmQuarryItems(B, O)
       lists[#lists + 1] = { tab, names }
     end
   end
+  if O.playerTransfer then
+    if B.buttons[K.TAB_KEEPS] == nil or B.blockEnd[K.TAB_KEEPS] == nil then
+      log(ERROR, "Moving a player's things to another player is off: the keeps menu was not found.")
+    else
+      lists[#lists + 1] = { K.TAB_KEEPS, { "transferFrom", "transferTo", "transferGo", "transferPanel" } }
+    end
+  end
   for _, S in ipairs(castleFrozenSpecs(B, O)) do lists[#lists + 1] = { S.tab, specNames(S), S } end
   if O.randomRuins then
     if B.buttons[K.TAB_RUINS] == nil or B.blockEnd[K.TAB_RUINS] == nil then
@@ -961,6 +968,83 @@ function C.frozenGroundMenu(M)
 end
 
 ---------------------------------------------------------------------------------------
+-- Player transfer: above the keeps menu, "Move all of player A to player B": the game's own cede
+-- step (changePlayerOwnership) hands everything player A owns to player B, as one undo step.
+---------------------------------------------------------------------------------------
+local function transferPanel(G, B, O, data, added, guarded, tab)
+  local GB = setmetatable({ menu = B.menu }, { __index = G })
+  local R = C.resolvePipette(G)
+  local D = drawing(G)
+  local change = core.exposeCode(scanUnique(K.AOB_CHANGE_OWNER, "the cede step"), 3, 1)
+  local this = rd32(scanUnique(K.AOB_CHANGE_OWNER_CALL, "the cede event") + K.CHANGE_OWNER_THIS)
+  local redrawMinimap = core.exposeCode(R.redraw, 2, 1)
+  local from, to = 1, 2
+  local items = {}
+  local function step(n) return n % K.PLAYERS + 1 end
+  clickable(added.transferFrom, function() from = step(from) end, "the player transfer", items, guarded, tab)
+  clickable(added.transferTo, function() to = step(to) end, "the player transfer", items, guarded, tab)
+  clickable(added.transferGo, function()
+    if rd32(R.gameMode) ~= K.MAP_EDITOR or from == to then return end
+    if O.undo ~= nil then O.undo.beginEdit() end
+    change(this, from, to)
+    redrawMinimap(R.minimap, 1)
+    log(INFO, string.format("%s: everything of player %d moved to player %d", MODULE_NAME, from, to))
+  end, "the player transfer", items, guarded, tab)
+  local owner = { items = items }
+  local rect = C.takeRect(data)
+  local P = K.QUARRY_PANEL
+  local box = K.CHECK_BOX_SIZE
+  painter(added.transferPanel, function()
+    for _, address in ipairs(items) do wr16(address + ITEM_HIDDEN, 1) end
+    if rd32(R.gameMode) ~= K.MAP_EDITOR then
+      C.markRect(rect, 0, 0, 0, 0)
+      return
+    end
+    local T = K.TRANSFER
+    local entries = {
+      { item = added.transferFrom, label = string.format(T.fromLabel, from), button = true },
+      { item = added.transferTo, label = string.format(T.toLabel, to), button = true },
+      { item = added.transferGo, label = T.goLabel, button = true, dim = from == to },
+    }
+    local rowWidth = -P.gap
+    for _, entry in ipairs(entries) do
+      entry.width = D.width(entry.label) + 2 * TOOLTIP_PADDING
+      rowWidth = rowWidth + entry.width + P.gap
+    end
+    local total, height = rowWidth + 2 * TOOLTIP_PADDING, box + 2 * TOOLTIP_PADDING
+    local left, top = lane.spot(GB, data, owner, total, height)
+    C.markRect(rect, left, top, total, height)
+    local x, y = left + TOOLTIP_PADDING, top + TOOLTIP_PADDING
+    for _, entry in ipairs(entries) do
+      entry.x = x
+      D.place(entry.item, x, y, entry.width, box)
+      x = x + entry.width + P.gap
+    end
+    local offsetX = rd32(B.menu + MENU_X) - rd32(B.menu + MENU_SCROLL) + rd32(G.cameraX)
+    local offsetY = rd32(B.menu + MENU_Y) + rd32(G.cameraY)
+    local target = rd32(G.pencil + PENCIL_TARGET)
+    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+    D.roundedBox(G.pencil, offsetX + left, offsetY + top, offsetX + left + total, offsetY + top + height, BOX_BLEND)
+    local edge = D.rgb(120, 112, 96)
+    for _, entry in ipairs(entries) do
+      local l, t = offsetX + entry.x, offsetY + y
+      if rd16(entry.item + ITEM_HOVERED) ~= 0 and not entry.dim then
+        D.roundedBox(G.pencil, l, t, l + entry.width, t + box, BOX_BLEND)
+      end
+      D.outline(l, t + 3, l + entry.width, t + box - 3, edge)
+    end
+    wr32(G.pencil + PENCIL_TARGET, target)
+    local layer = rd32(G.textLayer)
+    wr32(G.textLayer, MAP_LAYER)
+    for _, entry in ipairs(entries) do
+      D.write(entry.label, offsetX + entry.x + TOOLTIP_PADDING, offsetY + y + (box - TOOLTIP_LINE) // 2 + 2)
+    end
+    wr32(G.textLayer, layer)
+    drawTooltipOnTop(data)
+  end, "the player transfer")
+end
+
+---------------------------------------------------------------------------------------
 -- 69.5 The quarry panel
 ---------------------------------------------------------------------------------------
 
@@ -1255,6 +1339,12 @@ function C.farmQuarry(G, B, O, data, added, guarded, lists)
       local ok, problem = pcall(ruinPanel, G, B, data, added, guarded, tab)
       if not ok then
         log(ERROR, "The random ruin button is off.")
+        log(WARNING, tostring(problem))
+      end
+    elseif added.transferPanel ~= nil and list[2][#list[2]] == "transferPanel" then
+      local ok, problem = pcall(transferPanel, G, B, O, data, added, guarded, tab)
+      if not ok then
+        log(ERROR, "Moving a player's things to another player is off.")
         log(WARNING, tostring(problem))
       end
     elseif list[3] ~= nil and added[list[3].prefix .. "Panel"] ~= nil then
