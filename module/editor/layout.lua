@@ -1252,6 +1252,15 @@ K.AOB_CHANGE_OWNER = "56 8B 74 24 0C 57 8B 7C 24 0C" .. string.rep(" 56 57 B9 ? 
 -- push eax / mov ecx,GameState / call`.
 K.AOB_CHANGE_OWNER_CALL = "8B 96 54 01 00 00 A1 ? ? ? ? 52 50 B9 ? ? ? ? E8"
 K.CHANGE_OWNER_THIS = 14
+-- The cede step's first call (body + 17, `mov ecx,UnitsState` before it, its value at body + 13)
+-- moves every living unit of `from` but the court (lord 55, lady 56, jester 57), which it sends
+-- away (state 0x6E). Its loop: `lea eax,[ecx+TYPE] / mov ebx,COUNT / mov edi,0x6E`, a unit's
+-- type at eax, alive (2) at eax-2, owner at eax+8, `add eax,STRIDE` at +0x9D.
+K.CEDE_UNITS = { this = 13, call = 17, type = 14, count = 19, stride = 0x9E, strideOp = 0x9D,
+  alive = -2, owner = 8, colourOwner = -0x7E, teleport = 0x29E }
+K.AOB_CEDE_UNITS = "53 55 8B 6C 24 0C 56 8B 74 24 14 57 8D 81 ? ? ? ? BB ? ? ? ? BF 6E 00 00 00"
+K.COURT = { [55] = true, [56] = true, [57] = true }
+K.LORD = 55
 K.TRANSFER = { fromLabel = "Move all of player %d", toLabel = "to player %d", goLabel = "Move" }
 -- 74-75 Frozen tile panels: each entry paints, per tile, one picture chosen at random from its
 -- list (1-based in its gm file, as the gm slot list numbers them) under an invisible rock. The gm

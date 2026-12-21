@@ -978,6 +978,31 @@ local function transferPanel(G, B, O, data, added, guarded, tab)
   local change = core.exposeCode(scanUnique(K.AOB_CHANGE_OWNER, "the cede step"), 3, 1)
   local this = rd32(scanUnique(K.AOB_CHANGE_OWNER_CALL, "the cede event") + K.CHANGE_OWNER_THIS)
   local redrawMinimap = core.exposeCode(R.redraw, 2, 1)
+  -- The units, as the cede step walks them.
+  local CU = K.CEDE_UNITS
+  local body = scanUnique(K.AOB_CHANGE_OWNER, "the cede step")
+  local walkUnits = readCallTarget(body + CU.call, 0, "the cede step's unit transfer")
+  if not core.matchesAOB(K.AOB_CEDE_UNITS, walkUnits) then error("the cede step's unit transfer is not the one this module knows", 0) end
+  memory.expectBytes(walkUnits + CU.strideOp, { 0x05 }, "the cede step's unit transfer")
+  local unitBase = rd32(body + CU.this) + rd32(walkUnits + CU.type)
+  local unitCount, unitStride = rd32(walkUnits + CU.count), rd32(walkUnits + CU.stride)
+  -- The court (lord, lady, jester) of `from` goes with everything else when `to` has no lord of
+  -- its own: a player with a keep but no lord is not in the match. Otherwise the cede step sends
+  -- it away, as in the game.
+  local function moveCourt(from, to)
+    for k = 0, unitCount - 1 do
+      local p = unitBase + k * unitStride
+      if rd16(p + CU.alive) == 2 and rd16(p) == K.LORD and rd16(p + CU.owner) == to then return false end
+    end
+    for k = 0, unitCount - 1 do
+      local p = unitBase + k * unitStride
+      if rd16(p + CU.alive) == 2 and K.COURT[rd16(p)] and rd16(p + CU.owner) == from then
+        wr16(p + CU.owner, to)
+        if rd8(p + CU.teleport) == 0 or rd32(p + CU.colourOwner) ~= 0 then wr32(p + CU.colourOwner, to) end
+      end
+    end
+    return true
+  end
   local from, to = 1, 2
   local items = {}
   local function step(n) return n % K.PLAYERS + 1 end
@@ -986,6 +1011,7 @@ local function transferPanel(G, B, O, data, added, guarded, tab)
   clickable(added.transferGo, function()
     if rd32(R.gameMode) ~= K.MAP_EDITOR or from == to then return end
     if O.undo ~= nil then O.undo.beginEdit() end
+    moveCourt(from, to)
     change(this, from, to)
     redrawMinimap(R.minimap, 1)
     log(INFO, string.format("%s: everything of player %d moved to player %d", MODULE_NAME, from, to))
