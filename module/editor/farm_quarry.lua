@@ -65,6 +65,9 @@ local function tabOf(B, commands)
   return nil
 end
 
+-- 74 the castle menu's frozen tile panels (defined further down)
+local castleFrozenSpecs, specNames
+
 -- The item names C.build inserts for these panels, by the tab they go in: { tab, names }.
 function C.farmQuarryItems(B, O)
   local lists = {}
@@ -91,6 +94,7 @@ function C.farmQuarryItems(B, O)
       lists[#lists + 1] = { tab, names }
     end
   end
+  for _, S in ipairs(castleFrozenSpecs(B, O)) do lists[#lists + 1] = { S.tab, specNames(S), S } end
   if O.randomRuins then
     if B.buttons[K.TAB_RUINS] == nil or B.blockEnd[K.TAB_RUINS] == nil then
       log(ERROR, "The random ruin button is off: the ruins menu was not found.")
@@ -199,6 +203,96 @@ local function hideUnder(data, owner, l, t, w, h)
         end
       end
     end
+  end
+end
+
+---------------------------------------------------------------------------------------
+-- The castle menu's Delete tool on painted tiles (farm tiles, the frozen tile panels): with no
+-- building on the tile, the invisible rock under it goes and the ground is redrawn from the map
+-- as the terrain tools do. Which pictures it takes: frozenNumbers[global picture number] = true
+-- (only under an invisible rock) or false (also without one).
+---------------------------------------------------------------------------------------
+local frozenNumbers = {}
+local deleteInstalled = false
+
+-- The tile under the mouse, as the click handlers work it out.
+local function mouseTileOf(R)
+  local mouseSetup, flatSetup = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
+  return function()
+    if rd32(R.flatView) ~= 0 then flatSetup(R.viewport) else mouseSetup(R.viewport) end
+    local x, y = rd32(R.mouseX), rd32(R.mouseY)
+    if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return nil end
+    return x, y
+  end
+end
+
+local function installDelete(G, O)
+  if deleteInstalled then return end
+  deleteInstalled = true
+  local R = C.resolvePipette(G)
+  local T = R.tileMap
+  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
+  local function down(key) return (asyncKey(key) % 0x10000) >= 0x8000 end
+  local mouseTile = mouseTileOf(R)
+  do
+    local FD = K.FARM_DELETE
+    local site = scanUnique(K.AOB_DELETE_TEST, "the Delete tool's click")
+    memory.expectBytes(site + FD.xLoad, { 0x8B, 0x15 }, "the Delete tool's click")
+    local clickX, clickY = rd32(site + FD.xLoad + 2), rd32(site + 2)
+    local walk = core.exposeCode(R.walk, 4, 1)
+    local redrawMinimap = core.exposeCode(R.redraw, 2, 1)
+    local FT = FD
+    local deleting = core.allocate(4, true)   -- a Delete click is held: keep deleting under the mouse
+    local lastDeleted = nil
+    local function removeAt(x, y)
+      local tile = rd32(R.rows + y * 12) + x
+      if tile == lastDeleted then return end
+      lastDeleted = tile
+      local picture = rd16(T + K.TILE_MAP.gfx + tile * 2) & 0xFFFF
+      local rockOnly = frozenNumbers[picture]
+      if rockOnly == nil then return end
+      local frozen = (rd16(T + FT.numbers + tile * 2) & 0xFFFF) == FT.invisible
+      if rockOnly and not frozen then return end
+      if rd16(T + FT.buildings + tile * 2) ~= 0 then return end
+      if O.undo ~= nil then O.undo.beginEdit() end
+      if frozen then
+        wr32(T + FT.flags + tile * 4, rd32(T + FT.flags + tile * 4) & ~K.ROCK_TILE_FLAG)
+        wr16(T + FT.numbers + tile * 2, 0)
+      end
+      -- 0 is plain ground: the game's ground rebuild fills only tiles whose picture is 0
+      wr16(T + K.TILE_MAP.gfx + tile * 2, 0)
+      wr32(T + R.logicFlag, 1)
+      wr32(R.macroFlag, 1)
+      walk(R.pathFinding, 1, x, y)
+      redrawMinimap(R.minimap, 2)
+    end
+    -- the Delete tool's click: its tile, then every tile the held click moves over
+    local function remove()
+      if rd32(R.gameMode) ~= K.MAP_EDITOR or next(frozenNumbers) == nil then return end
+      local x, y = rd32(clickX), rd32(clickY)
+      if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return end
+      lastDeleted = nil
+      removeAt(x, y)
+      wr32(deleting, 1)
+    end
+    local function held()
+      if not down(K.LEFT_BUTTON) or rd32(R.gameMode) ~= K.MAP_EDITOR then
+        wr32(deleting, 0)
+        lastDeleted = nil
+        return
+      end
+      if rd32(G.onMap) == 0 then return end
+      local x, y = mouseTile()
+      if x ~= nil then removeAt(x, y) end
+    end
+    local call = site + FD.call
+    local target = readCallTarget(call, 0, "the Delete tool's click test")
+    C.patchCall(C.owner, call, core.allocateAssembly(templates.luaThenAction, {
+      PAD = C.luaPad(remove, "the painted tile delete"), ACTION = target,
+    }))
+    frame.add("farmDelete", core.allocateAssembly(templates.farmDelete, {
+      DELETING = deleting, PAD = C.luaPad(held, "the painted tile delete"),
+    }))
   end
 end
 
@@ -331,6 +425,8 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     core.exposeCode(G.footprint, 3, 1)(T, 0, 1)
     local part = rd32(T + K.TILE_MAP.tilePicture)
     frameOf = function(i) return first + i - 1 end
+    -- the Delete tool takes these off, frozen or not
+    for i = 1, F.pictures do frozenNumbers[frameOf(i)] = false end
     local light = D.rgb(200, 192, 176)  -- a light line around each picture
     pictures, thumbs = {}, {}
     local box = { width = F.thumb.width - 2, height = F.thumb.height - 2 }
@@ -526,65 +622,321 @@ local function farmPanel(G, B, O, data, added, guarded, tab)
     drawTooltipOnTop(data)
   end, "the farm tile panel")
 
-  -- The castle menu's Delete tool takes painted farm tiles off too (no building on the tile): the
-  -- invisible rock under one goes, and the ground is redrawn from the map as the terrain tools do.
-  if O.farmDelete then
-    local FD = K.FARM_DELETE
-    local site = scanUnique(K.AOB_DELETE_TEST, "the Delete tool's click")
-    memory.expectBytes(site + FD.xLoad, { 0x8B, 0x15 }, "the Delete tool's click")
-    local clickX, clickY = rd32(site + FD.xLoad + 2), rd32(site + 2)
-    local walk = core.exposeCode(R.walk, 4, 1)
-    local redrawMinimap = core.exposeCode(R.redraw, 2, 1)
-    local FT = FD
-    local deleting = core.allocate(4, true)   -- a Delete click is held: keep deleting under the mouse
-    local lastDeleted = nil
-    local function removeAt(x, y)
-      local tile = rd32(R.rows + y * 12) + x
-      if tile == lastDeleted then return end
-      lastDeleted = tile
-      local picture = rd16(T + K.TILE_MAP.gfx + tile * 2) & 0xFFFF
-      if picture < frameOf(1) or picture > frameOf(F.pictures) then return end
-      if rd16(T + FT.buildings + tile * 2) ~= 0 then return end
-      if O.undo ~= nil then O.undo.beginEdit() end
-      if (rd16(T + FT.numbers + tile * 2) & 0xFFFF) == FT.invisible then
-        wr32(T + FT.flags + tile * 4, rd32(T + FT.flags + tile * 4) & ~K.ROCK_TILE_FLAG)
-        wr16(T + FT.numbers + tile * 2, 0)
+  if O.farmDelete then installDelete(G, O) end
+end
+
+---------------------------------------------------------------------------------------
+-- 74, 75 The frozen tile panels: rows of entries above a menu. A tile entry paints, per tile,
+-- one picture chosen at random from its list, under an invisible rock (as the farm tile panel);
+-- a building entry chooses the game's own command. S: prefix (item names), what, tool (the
+-- chosen tool while a tile entry is chosen), rows, shown(subtype), toolbar (building entries).
+---------------------------------------------------------------------------------------
+
+-- "74 69 ... 00": a gm name as the GM table holds it
+local function nameBytes(name)
+  local parts = {}
+  for i = 1, #name do parts[#parts + 1] = string.format("%02X", name:byte(i)) end
+  parts[#parts + 1] = "00"
+  return table.concat(parts, " ")
+end
+
+local function frozenPanel(G, menu, O, data, added, guarded, tab, S)
+  local GB = setmetatable({ menu = menu }, { __index = G })
+  local R = C.resolvePipette(G)
+  local T = R.tileMap
+  local D = drawing(G)
+  local surface = makeSurface(R)
+  local render = modules["map-render"]
+  local scaleAt = render ~= nil and render:binding().scale or nil
+  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
+  local function down(key) return (asyncKey(key) % 0x10000) >= 0x8000 end
+  C.placeRockAt = C.placeRockAt or scanUnique(K.AOB_PLACE_ROCK, "placeRock")
+  local placeRock = core.exposeCode(C.placeRockAt, 4, 1)
+  local invisible = C.invisibleRockFlag()
+  C.patchInvisibleRocks(C.owner, { invisibleRocks = invisible })
+  local names = rd32(scan(K.AOB_GM_LIST, "the GM table loader") + K.GM_LIST.address)
+  local entries = {}
+  for _, row in ipairs(S.rows) do
+    for _, entry in ipairs(row) do
+      entries[#entries + 1] = entry
+      if entry.gm ~= nil then
+        local gm = K.FROZEN_GMS[entry.gm]
+        if not core.matchesAOB(nameBytes(gm[1]), names + (entry.gm - 1) * K.GM_RECORD_SIZE) then
+          error("GM " .. entry.gm .. " is not " .. gm[1], 0)
+        end
       end
-      -- 0 is plain ground: the game's ground rebuild fills only tiles whose picture is 0
-      wr16(T + K.TILE_MAP.gfx + tile * 2, 0)
-      wr32(T + R.logicFlag, 1)
-      wr32(R.macroFlag, 1)
-      walk(R.pathFinding, 1, x, y)
-      redrawMinimap(R.minimap, 2)
     end
-    -- the Delete tool's click: its tile, then every tile the held click moves over
-    local function remove()
-      if rd32(R.gameMode) ~= K.MAP_EDITOR or pictures == nil or frameOf == nil then return end
-      local x, y = rd32(clickX), rd32(clickY)
-      if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return end
-      lastDeleted = nil
-      removeAt(x, y)
-      wr32(deleting, 1)
-    end
-    local function held()
-      if not down(K.LEFT_BUTTON) or rd32(R.gameMode) ~= K.MAP_EDITOR then
-        wr32(deleting, 0)
-        lastDeleted = nil
-        return
-      end
-      if rd32(G.onMap) == 0 then return end
-      local x, y = mouseTile()
-      if x ~= nil then removeAt(x, y) end
-    end
-    local call = site + FD.call
-    local target = readCallTarget(call, 0, "the Delete tool's click test")
-    C.patchCall(C.owner, call, core.allocateAssembly(templates.luaThenAction, {
-      PAD = C.luaPad(remove, "the farm tile delete"), ACTION = target,
-    }))
-    frame.add("farmDelete", core.allocateAssembly(templates.farmDelete, {
-      DELETING = deleting, PAD = C.luaPad(held, "the farm tile delete"),
-    }))
   end
+
+  local items, chosen = {}, nil
+  local direct = nil
+  if S.toolbar ~= nil then
+    direct = core.allocateAssembly(templates.directTool, {
+      DIRECT = memory.dwordList({}), SUBTYPE = G.subtype, TOOLBAR = S.toolbar,
+    })
+  end
+  for i, entry in ipairs(entries) do
+    entry.item = added[S.prefix .. i]
+    if entry.command ~= nil then
+      clickable(entry.item, direct, S.what, items, guarded, tab, entry.command)
+    else
+      clickable(entry.item, function()
+        chosen = entry
+        wr32(G.subtype, S.tool)
+      end, S.what, items, guarded, tab)
+    end
+  end
+  local owner = { items = items }
+  local rect = C.takeRect(data)
+  local P = K.FARM_PANEL
+  local F = K.FARMLAND
+
+  -- The pictures, once every gm is loaded: the global numbers of each list, the first one's
+  -- picture for the map preview and small for the panel.
+  local ready, broken = false, false
+  local function makePictures()
+    for _, entry in ipairs(entries) do
+      if entry.gm ~= nil then
+        local first, after = rd32(G.firstPictures + entry.gm * 4), rd32(G.firstPictures + (entry.gm + 1) * 4)
+        if first <= 0 then return false end
+        local want = K.FROZEN_GMS[entry.gm]
+        if after - first ~= want[2] then
+          broken = true
+          log(ERROR, string.format("%s: %s has %d pictures, not %d; %s is off",
+            MODULE_NAME, want[1], after - first, want[2], S.what))
+          return false
+        end
+      end
+    end
+    if G.footprint == nil then resolveRocks(G) end
+    local tilePicture = makeRockPictures(G)
+    core.exposeCode(G.footprint, 3, 1)(T, 0, 1)
+    local part = rd32(T + K.TILE_MAP.tilePicture)
+    local light = D.rgb(200, 192, 176)
+    local box = { width = F.thumb.width - 2, height = F.thumb.height - 2 }
+    for _, entry in ipairs(entries) do
+      if entry.gm ~= nil then
+        local first = rd32(G.firstPictures + entry.gm * 4)
+        entry.numbers = {}
+        for k, p in ipairs(entry.list) do
+          entry.numbers[k] = first + p - 1
+          if frozenNumbers[first + p - 1] == nil then frozenNumbers[first + p - 1] = true end
+        end
+        entry.picture = tilePicture(1, entry.list[1] - part, 0, entry.gm, true)
+        local small = entry.picture and C.shrink(G, entry.picture, box) or nil
+        if small ~= nil and small.pixels == nil then small = nil end
+        entry.thumb = small and outlined(small, light) or nil
+      end
+    end
+    ready = true
+    return true
+  end
+
+  local lastTile = nil
+  local function paint(x, y)
+    local tile = rd32(R.rows + y * 12) + x
+    if tile == lastTile or tile < 0 or tile >= K.MAP_TILES then return end
+    lastTile = tile
+    if O.undo ~= nil then O.undo.beginEdit() end
+    local was = rd32(invisible)
+    wr32(invisible, 1)
+    placeRock(T, x, y, 0)
+    wr32(invisible, was)
+    wr16(T + K.TILE_MAP.gfx + tile * 2, chosen.numbers[math.random(#chosen.numbers)])
+    wr16(T + K.TILE_MAP.gfxFlags + tile * 2, rd16(T + K.TILE_MAP.gfxFlags + tile * 2) & K.TILE_MAP.gfxKeep)
+  end
+
+  local mouseTile = mouseTileOf(R)
+  local isMouseInside = core.exposeCode(G.isMouseInside, 5, 1)
+  -- A click paints only when it began on the map, not on the panel.
+  local wasHeld, pressOnMap = false, false
+  local shownAt = nil
+  local function overPanel()
+    if shownAt == nil then return false end
+    local x = rd32(menu + MENU_X) - rd32(menu + MENU_SCROLL) + shownAt[1]
+    local y = rd32(menu + MENU_Y) + shownAt[2]
+    return isMouseInside(G.mouse, x, y, shownAt[3], shownAt[4]) ~= 0
+  end
+  local function track()
+    local held = down(K.LEFT_BUTTON)
+    if held and not wasHeld then pressOnMap = rd32(G.onMap) ~= 0 and not overPanel() end
+    if not held then pressOnMap = false end
+    wasHeld = held
+    return held
+  end
+
+  -- the preview picture enlarged by 0x10000 / scale (nearest pixel), kept per entry and scale
+  local function enlarged(entry, scale)
+    local picture = entry.picture
+    if scale == 0x10000 then return picture end
+    entry.zoomed = entry.zoomed or {}
+    if entry.zoomed[scale] ~= nil then return entry.zoomed[scale] end
+    local w = math.max(1, picture.width * 0x10000 // scale)
+    local h = math.max(1, picture.height * 0x10000 // scale)
+    local source, pixels = picture.pixels, {}
+    for y = 0, h - 1 do
+      local sy = y * scale // 0x10000
+      for x = 0, w - 1 do
+        local v = source[sy * picture.width + x * scale // 0x10000 + 1]
+        if v ~= nil then pixels[y * w + x + 1] = v end
+      end
+    end
+    entry.zoomed[scale] = { address = storeRawPicture(w, h, pixels), width = w, height = h }
+    return entry.zoomed[scale]
+  end
+
+  local function tool(held)
+    if not held then lastTile = nil end
+    if rd32(G.onMap) == 0 then return end
+    local x, y = mouseTile()
+    if x == nil then return end
+    if held and pressOnMap and not overPanel() then paint(x, y) end
+    local picture = chosen.picture
+    if picture == nil then return end
+    local drawX, drawY = surface(x, y, rd32(R.rows + y * 12) + x)
+    if drawX == nil then return end
+    local camX, camY = rd32(G.cameraX), rd32(G.cameraY)
+    local scale = scaleAt ~= nil and rd32(scaleAt) or 0x10000
+    if scale <= 0 then scale = 0x10000 end
+    local sx = camX + (drawX - camX) * 0x10000 // scale
+    local sy = camY + (drawY - (picture.height - K.TILE_HEIGHT) - camY) * 0x10000 // scale
+    local shown = enlarged(chosen, scale)
+    local target = rd32(G.pencil + PENCIL_TARGET)
+    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+    D.blit(shown.address, sx, sy)
+    wr32(G.pencil + PENCIL_TARGET, target)
+  end
+
+  painter(added[S.prefix .. "Panel"], function()
+    for _, address in ipairs(items) do wr16(address + ITEM_HIDDEN, 1) end
+    local subtype = rd32(G.subtype)
+    if rd32(R.gameMode) ~= K.MAP_EDITOR or broken or not ((subtype == S.tool and chosen ~= nil) or S.shown(subtype)) then
+      C.markRect(rect, 0, 0, 0, 0)
+      shownAt = nil
+      return
+    end
+    if not ready and not makePictures() then return end
+    local held = track()
+    if subtype == S.tool and chosen ~= nil then tool(held) end
+    -- rows: tile entries as wide as a farm tile cell, building entries as wide as their name
+    local rows, panelWidth = {}, 0
+    for r, list in ipairs(S.rows) do
+      local row = { height = 0, width = -P.gap, cells = list }
+      for _, entry in ipairs(list) do
+        entry.width = entry.command ~= nil and D.width(entry.label) + 2 * TOOLTIP_PADDING or P.cell
+        if entry.thumb then row.height = math.max(row.height, entry.thumb.height) end
+        row.width = row.width + entry.width + P.gap
+      end
+      row.height = math.max(row.height + 2 * P.inset, TOOLTIP_LINE + 2 * P.inset + 4)
+      panelWidth = math.max(panelWidth, row.width)
+      rows[r] = row
+    end
+    local height = 2 * TOOLTIP_PADDING - P.rowGap
+    for _, row in ipairs(rows) do height = height + row.height + P.rowGap end
+    local total = panelWidth + 2 * TOOLTIP_PADDING
+    local left, top = lane.spot(GB, data, owner, total, height)
+    C.markRect(rect, left, top, total, height)
+    shownAt = { left, top, total, height }
+    local y = top + TOOLTIP_PADDING
+    for _, row in ipairs(rows) do
+      row.y = y
+      local x = left + TOOLTIP_PADDING + (panelWidth - row.width) // 2
+      for _, entry in ipairs(row.cells) do
+        entry.x = x
+        D.place(entry.item, x, y, entry.width, row.height)
+        x = x + entry.width + P.gap
+      end
+      y = y + row.height + P.rowGap
+    end
+
+    local offsetX = rd32(menu + MENU_X) - rd32(menu + MENU_SCROLL) + rd32(G.cameraX)
+    local offsetY = rd32(menu + MENU_Y) + rd32(G.cameraY)
+    local target = rd32(G.pencil + PENCIL_TARGET)
+    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+    D.roundedBox(G.pencil, offsetX + left, offsetY + top, offsetX + left + total, offsetY + top + height, BOX_BLEND)
+    for _, row in ipairs(rows) do
+      for _, entry in ipairs(row.cells) do
+        local l, t = offsetX + entry.x, offsetY + row.y
+        if rd16(entry.item + ITEM_HOVERED) ~= 0 then
+          D.roundedBox(G.pencil, l, t, l + entry.width, t + row.height, BOX_BLEND)
+        end
+        local isChosen = (entry.command ~= nil and subtype == entry.command) or (entry == chosen and subtype == S.tool)
+        if isChosen then D.outline(l, t, l + entry.width, t + row.height) end
+        if entry.thumb then
+          D.blit(entry.thumb.address, l + (entry.width - entry.thumb.width) // 2, t + row.height - P.inset - entry.thumb.height)
+        end
+      end
+    end
+    wr32(G.pencil + PENCIL_TARGET, target)
+    local layer = rd32(G.textLayer)
+    wr32(G.textLayer, MAP_LAYER)
+    for _, row in ipairs(rows) do
+      for _, entry in ipairs(row.cells) do
+        if entry.command ~= nil then
+          D.write(entry.label, offsetX + entry.x + TOOLTIP_PADDING, offsetY + row.y + (row.height - TOOLTIP_LINE) // 2 + 2)
+        end
+      end
+    end
+    wr32(G.textLayer, layer)
+    drawTooltipOnTop(data)
+  end, S.what)
+  installDelete(G, O)
+end
+
+-- The specs of the castle menu's frozen tile panels, by their panel item's name.
+castleFrozenSpecs = function(B, O)
+  local specs = {}
+  if O.frozenGateTiles then
+    local tab = K.TAB_GATEHOUSES
+    if B.buttons[tab] == nil or B.blockEnd[tab] == nil then
+      log(ERROR, "The frozen defensive tile panel is off: the gatehouses menu was not found.")
+    else
+      local own = B.buttons[tab]
+      specs[#specs + 1] = { tab = tab, prefix = "gateTile", what = "the frozen defensive tile panel",
+        tool = K.FROZEN_GATE.tool, rows = K.FROZEN_GATE.rows,
+        shown = function(subtype) return own[subtype] == nil end }
+    end
+  end
+  if O.buildingPartTiles then
+    for n, part in ipairs(K.FROZEN_PARTS) do
+      local tab = tabOf(B, { part.command })
+      if tab == nil then
+        log(ERROR, "The " .. part.label:lower() .. " panel is off: its menu button was not found.")
+      else
+        -- each panel its own entry tables (they keep their item and pictures)
+        local row = { { command = part.command, label = part.label } }
+        for _, t in ipairs(K.FROZEN_PART_TILES) do row[#row + 1] = { gm = t.gm, list = t.list } end
+        specs[#specs + 1] = { tab = tab, prefix = "partTile" .. n .. "_", what = "the " .. part.label:lower() .. " panel",
+          tool = part.tool, rows = { row }, needsToolbar = true,
+          shown = function(subtype) return subtype == part.command end }
+      end
+    end
+  end
+  return specs
+end
+
+-- The item names of a spec's panel.
+specNames = function(S)
+  local names, count = {}, 0
+  for _, row in ipairs(S.rows) do count = count + #row end
+  for i = 1, count do names[#names + 1] = S.prefix .. i end
+  names[#names + 1] = S.prefix .. "Panel"
+  return names
+end
+
+-- 75 The frozen ground panel above the Textures menu (the landscape menu; its items are in every
+-- tab, shown only with the Textures menu).
+function C.frozenGroundItems(O)
+  if not O.frozenGround then return {} end
+  return specNames({ prefix = "groundTile", rows = K.FROZEN_GROUND.rows })
+end
+
+function C.frozenGroundMenu(M)
+  local G, O = M.G, M.O
+  frozenPanel(G, G.menu, O, M.data, M.added, M.guarded, 0, {
+    prefix = "groundTile", what = "the frozen ground panel", tool = K.FROZEN_GROUND.tool,
+    rows = K.FROZEN_GROUND.rows,
+    shown = function() return rd32(G.activeTab) == layout.TEXTURES end })
 end
 
 ---------------------------------------------------------------------------------------
@@ -882,6 +1234,14 @@ function C.farmQuarry(G, B, O, data, added, guarded, lists)
       local ok, problem = pcall(ruinPanel, G, B, data, added, guarded, tab)
       if not ok then
         log(ERROR, "The random ruin button is off.")
+        log(WARNING, tostring(problem))
+      end
+    elseif list[3] ~= nil and added[list[3].prefix .. "Panel"] ~= nil then
+      local S = list[3]
+      if S.needsToolbar then S.toolbar = B.toolbar end
+      local ok, problem = pcall(frozenPanel, G, B.menu, O, data, added, guarded, tab, S)
+      if not ok then
+        log(ERROR, MODULE_NAME .. ": " .. S.what .. " is off.")
         log(WARNING, tostring(problem))
       end
     elseif added.quarryPanel ~= nil and list[2][#list[2]] == "quarryPanel" then

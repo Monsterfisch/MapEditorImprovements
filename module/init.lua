@@ -309,6 +309,7 @@ local function enable(self, config)
     compass = setting(config, "menu", "compass") == true,
     ruins = setting(config, "textures", "ruins") == true,
     burnt = setting(config, "textures", "burnt_ground") == true,
+    frozenGround = setting(config, "textures", "frozen_ground") == true,
     brushShapes = setting(config, "brushes", "shapes") == true,
     brushChance = setting(config, "brushes", "chance") == true,
     sizeKeys = setting(config, "brushes", "size_keys") == true,
@@ -351,6 +352,8 @@ local function enable(self, config)
     stonePiles = setting(config, "castle", "stone_piles") == true,
     farmRandom = setting(config, "castle", "farm_tiles_random") == true,
     farmDelete = setting(config, "castle", "farm_tiles_delete") == true,
+    frozenGateTiles = setting(config, "castle", "frozen_gate_tiles") == true,
+    buildingPartTiles = setting(config, "castle", "building_part_tiles") == true,
     randomRuins = setting(config, "castle", "random_ruins") == true,
     variantCounts = setting(config, "castle", "variant_counts") == true,
     unitColourAbove = setting(config, "castle", "unit_colour_above") == true,
@@ -423,7 +426,8 @@ local function enable(self, config)
       or castle.damagedWalls or castle.hoverTextLeft or castle.undo or castle.moatKinds or castle.moatOnMarsh
       or castle.moatRemoval or castle.ruinedCathedral or castle.allPlayers or castle.allKeeps or castle.playerZero or castle.keepCrests or castle.wallTools
       or castle.keepGround or castle.rotation or castle.compass or castle.unitColour or castle.playerSelect
-      or castle.farmTiles or castle.stonePiles or castle.randomRuins then
+      or castle.farmTiles or castle.stonePiles or castle.randomRuins
+      or castle.frozenGateTiles or castle.buildingPartTiles then
     local ok, problem = pcall(C.enable, self, castle)
     if not ok then
       log(ERROR, "Castle editor menu changes are off.")

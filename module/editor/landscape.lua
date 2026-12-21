@@ -34,7 +34,7 @@ local function hasMenuOptions(O)
     or O.undo or O.pipette or O.treePreview or O.maxHeight or O.heightTools or O.lostRocks
     or O.lostShrubs or O.textureMask or O.birdButtons or O.animalBin or O.groupWarning or O.eraserChoice or O.eraseGulls
     or O.spreadOrder or O.spreadOutlines or O.compass or O.rockPlaced or O.tileTools or O.belowObjects or O.rockGround
-    or O.plantVariants or O.plantColours or O.ruins or O.burnt or O.brushShapes or O.brushChance or O.sizeKeys
+    or O.plantVariants or O.plantColours or O.ruins or O.burnt or O.frozenGround or O.brushShapes or O.brushChance or O.sizeKeys
     or O.rulers or O.rulerKey
 end
 
@@ -100,12 +100,13 @@ local function enableMenu(self, O)
   local bins = C.resolveAnimalBins(G, O)
   if #bins == 0 then O.birdButtons, O.animalBin = false, false end
   if not hasMenuOptions(O) then return end
+  C.owner = C.owner or self               -- for patches the frozen ground panel makes
   local newTable, data = buildTable(G, O, bins)
   installTable(G, newTable)
   patchTrees(self, G, O, data)
   if data.rockTabs > 0 then patchRocks(self, G, data) end
   if O.herds then patchHerds(self, G, data) end
-  if O.invisibleRocks or O.burnt then C.patchInvisibleRocks(self, data) end
+  if O.invisibleRocks or O.burnt or O.frozenGround then C.patchInvisibleRocks(self, data) end
   if data.belowPanel then
     local ok, problem = pcall(C.patchBelowObjects, self, data)
     if not ok then

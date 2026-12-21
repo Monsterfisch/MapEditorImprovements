@@ -11,7 +11,7 @@ local DEFAULTS = {
   trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
     rocks_and_water = false, plant_variants = false, plant_colours = false, remove_lost = false },
-  textures = { burnt_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
+  textures = { burnt_ground = false, frozen_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
   water = { decorations = false, foam_on_sea = false },
   brushes = { full_shape = false, shapes = false, chance = false, size_keys = false, diagonal_rulers = false,
@@ -30,7 +30,7 @@ local DEFAULTS = {
     wall_tools = false, menus_in_games = false, player_select_in_games = false, in_games_spectating_only = false, destroy = false,
     rotation_moved = false, rotation_no_place = false, barrier_picture = false, ruin_sizes = false,
     crenel_panels_left = false, keep_bases = false, variant_counts = false, unit_colour_above = false,
-    farm_tiles = false, farm_tiles_random = false, farm_tiles_delete = false, stone_piles = false, random_ruins = false,
+    farm_tiles = false, farm_tiles_random = false, farm_tiles_delete = false, frozen_gate_tiles = false, building_part_tiles = false, stone_piles = false, random_ruins = false,
     destroy_key = "left_ctrl" },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false, walls = false },
@@ -1243,6 +1243,54 @@ K.AOB_DELETE_TEST = "8B 0D ? ? ? ? A1 ? ? ? ? 51 52 50 B9 ? ? ? ? E8 ? ? ? ? 39 
 K.FARM_DELETE = { buildings = 0x2029B0, numbers = 0x1DB590, flags = 0x165160, invisible = 2000,
   xLoad = -0x2E, call = 19 }
 K.FARM_PANEL = { cell = 36, gap = 2, rowGap = 4, inset = 2, check = 10 }
+-- 74-75 Frozen tile panels: each entry paints, per tile, one picture chosen at random from its
+-- list (1-based in its gm file, as the gm slot list numbers them) under an invisible rock. The gm
+-- files by slot, with the picture count the lists assume.
+K.FROZEN_GMS = { [5] = { "tile_sea8", 1060 }, [6] = { "tile_buildings1", 442 }, [12] = { "tile_land3", 315 },
+  [48] = { "tile_burnt", 64 }, [52] = { "tile_castle", 1596 }, [60] = { "tile_land_and_stones", 512 },
+  [139] = { "killing_pits", 16 }, [140] = { "pitch_ditches", 8 }, [157] = { "tile_flatties", 46 } }
+local function span(a, b)
+  local list = {}
+  for i = a, b do list[#list + 1] = i end
+  return list
+end
+local function tiles(gm, list) return { gm = gm, list = list } end
+-- 74.3 Above the gatehouses menu while none of its entries is chosen.
+K.FROZEN_GATE = { tool = 0x200, rows = {
+  { tiles(52, span(97, 104)), tiles(52, span(105, 112)), tiles(52, { 133 }), tiles(52, { 134 }), tiles(52, { 135 }),
+    tiles(52, { 136 }), tiles(52, { 137 }), tiles(52, { 1592 }), tiles(52, { 1593 }) },
+  { tiles(139, span(1, 8)), tiles(139, span(9, 16)), tiles(140, span(1, 8)), tiles(5, { 205 }), tiles(5, { 236 }),
+    tiles(12, span(291, 298)), tiles(12, { 299 }), tiles(12, { 300 }), tiles(12, { 301 }), tiles(12, { 302 }),
+    tiles(12, { 303 }) } } }
+-- 74.1, 74.2 Above the menu while the mercenary post (command 87) or the barracks (86) is chosen:
+-- the building itself, then the parade grounds' tall pole and archery target (tile_buildings1
+-- 97 and 122, the top tiles of the first two 5x5 areas after the 7x7 campfire area).
+K.FROZEN_PARTS = {
+  { tool = 0x201, command = 87, label = "Mercenary post" },
+  { tool = 0x202, command = 86, label = "Barracks" } }
+K.FROZEN_PART_TILES = { tiles(6, { 97 }), tiles(6, { 122 }) }
+-- 75 Above the Textures menu: unused ground pictures (75.1), then tile_land_and_stones (75.2):
+-- 16 sets of 32 (one per height range in Stronghold 1; in a set 1-12 plain, then five shade
+-- steps of 4), as 8 pairs of sets, each pair in three groups: plain (1-16 of both sets), half
+-- shade (17-24 of both) and full shade (25-32 of both).
+local function stones(pair, from, to)
+  local list = {}
+  for set = 2 * pair - 1, 2 * pair do
+    for i = from, to do list[#list + 1] = (set - 1) * 32 + i end
+  end
+  return tiles(60, list)
+end
+K.FROZEN_GROUND = { tool = 0x203, rows = {
+  { tiles(12, span(1, 16)), tiles(12, span(17, 32)), tiles(12, span(255, 258)), tiles(157, { 26 }) },
+  { tiles(48, span(1, 8)), tiles(48, span(9, 16)), tiles(48, span(17, 24)), tiles(48, span(25, 32)),
+    tiles(48, span(33, 40)), tiles(48, span(41, 48)), tiles(48, span(49, 56)), tiles(48, span(57, 64)) },
+  {}, {}, {} } }
+for pair = 1, 8 do
+  local rows = K.FROZEN_GROUND.rows
+  rows[3][pair] = stones(pair, 1, 16)
+  rows[4][pair] = stones(pair, 17, 24)
+  rows[5][pair] = stones(pair, 25, 32)
+end
 -- 72: placeRock's last loop (each footprint tile: `push ebp / push edi / mov ecx,esi / call
 -- footprint` sets [esi+dx], [esi+dy]; the tile is rows[(y + dy) * 12] + x + dx, y at [esp+0x1C],
 -- x at [esp+0x18]), then `mov edx,[esp+0x1C] / mov eax,[esp+0x18] / push edx / push eax / push 9 /

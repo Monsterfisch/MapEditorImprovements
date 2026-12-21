@@ -205,6 +205,14 @@ options:
       type: boolean
       value: false
     header: '{{textures_burnt_ground}}'
+  - url: map-editor-improvements.textures.frozen_ground
+    name: map-editor-improvements-textures-frozen-ground
+    text: '{{textures_frozen_ground_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{textures_frozen_ground}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -926,6 +934,22 @@ options:
       type: boolean
       value: false
     header: '{{castle_farm_tiles_delete}}'
+  - url: map-editor-improvements.castle.frozen_gate_tiles
+    name: map-editor-improvements-castle-frozen-gate-tiles
+    text: '{{castle_frozen_gate_tiles_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_frozen_gate_tiles}}'
+  - url: map-editor-improvements.castle.building_part_tiles
+    name: map-editor-improvements-castle-building-part-tiles
+    text: '{{castle_building_part_tiles_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_building_part_tiles}}'
   - url: map-editor-improvements.castle.stone_piles
     name: map-editor-improvements-castle-stone-piles
     text: '{{castle_stone_piles_tooltip}}'

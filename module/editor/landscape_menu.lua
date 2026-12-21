@@ -129,6 +129,8 @@ local function buildTable(G, O, bins)
   local brushTicks, brushPanel = C.brushItems(O)
   for _, kind in ipairs(brushTicks) do insert(MAP_CLICK_ITEM, kind) end
   for _, kind in ipairs(brushPanel) do insert(INFO_BEFORE_ITEM, kind) end
+  local frozenGround = C.frozenGroundItems(O)
+  for _, kind in ipairs(frozenGround) do insert(INFO_BEFORE_ITEM, kind) end
   if O.eraserChoice then
     for i = 1, #K.ERASER_MODES do insert(INFO_BEFORE_ITEM, "eraserMode" .. i) end
     insert(INFO_BEFORE_ITEM, "eraserPanel")
@@ -1012,6 +1014,23 @@ local function buildTable(G, O, bins)
           wr32(into + ITEM_WIDTH, 0)
           wr32(into + ITEM_HEIGHT, 0)
           wr32(into + ITEM_ACTION, 0)
+          wr32(into + ITEM_RENDER, 0)
+          wr32(into + ITEM_RENDER_TYPE, RENDER_NONE)
+          wr16(into + ITEM_HIDDEN, 1)
+        end
+      end
+    end
+  end
+  if #frozenGround > 0 then
+    local count = #guarded
+    local ok, problem = pcall(C.frozenGroundMenu, { G = G, O = O, data = data, added = added, guarded = guarded })
+    if not ok then
+      log(ERROR, "The frozen ground panel is off.")
+      log(WARNING, tostring(problem))
+      for i = #guarded, count + 1, -1 do guarded[i] = nil end
+      for _, kind in ipairs(frozenGround) do
+        local into = added[kind]
+        if into ~= nil then
           wr32(into + ITEM_RENDER, 0)
           wr32(into + ITEM_RENDER_TYPE, RENDER_NONE)
           wr16(into + ITEM_HIDDEN, 1)
