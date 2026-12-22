@@ -1267,13 +1267,19 @@ K.TRANSFER = { fromLabel = "Move all of player %d", toLabel = "to player %d", go
 -- files by slot, with the picture count the lists assume.
 K.FROZEN_GMS = { [5] = { "tile_sea8", 1060 }, [6] = { "tile_buildings1", 442 }, [12] = { "tile_land3", 315 },
   [48] = { "tile_burnt", 64 }, [52] = { "tile_castle", 1596 }, [60] = { "tile_land_and_stones", 512 },
-  [139] = { "killing_pits", 16 }, [140] = { "pitch_ditches", 8 }, [157] = { "tile_flatties", 46 } }
+  [55] = { "tile_land_macros", 1648 }, [139] = { "killing_pits", 16 }, [140] = { "pitch_ditches", 8 },
+  [157] = { "tile_flatties", 46 }, [166] = { "tile_sea_new_01", 1536 } }
 local function span(a, b)
   local list = {}
   for i = a, b do list[#list + 1] = i end
   return list
 end
-local function tiles(gm, list) return { gm = gm, list = list } end
+local function tiles(gm, list, name) return { gm = gm, list = list, name = name } end
+local function pick(...)
+  local list = {}
+  for _, n in ipairs({ ... }) do list[#list + 1] = n end
+  return list
+end
 -- 74.3 Above the gatehouses menu while none of its entries is chosen.
 K.FROZEN_GATE = { tool = 0x200, rows = {
   { tiles(52, span(97, 104)), tiles(52, span(105, 112)), tiles(52, { 133 }), tiles(52, { 134 }), tiles(52, { 135 }),
@@ -1288,9 +1294,39 @@ K.FROZEN_PARTS = {
   { tool = 0x201, command = 87, label = "Mercenary post" },
   { tool = 0x202, command = 86, label = "Barracks" } }
 K.FROZEN_PART_TILES = { tiles(6, { 97 }), tiles(6, { 122 }) }
--- 73.1 Above the Water menu: snow, the river foam decoration's ground picture (updateGfxLayer gives
--- a river tile with decoration 0x10 or 0x40 tile_sea8 0x2FC + 1 = 765), frozen on any ground.
-K.FROZEN_WATER = { tool = 0x204, rows = { { tiles(5, { 765 }) } } }
+-- 73 Above the Water menu, "Frozen water textures", each entry a random picture of its list:
+-- 73.2 sea, tile_sea_new_01: 6 sets of 246 (no shade to full shade), in a set 1-42 open sea,
+-- 43-144 next to beach, 145-246 next to other shores; 1477-1536 the wave loop by cliffs.
+-- 73.1 snow, the river foam decoration's 16 frames (updateGfxLayer gives a river tile with
+-- decoration 0x10 or 0x40 tile_sea8 0x2FC + 1 = 765 and on).
+-- 73.3 swamp, tile_land_macros 1-152: 1-20 five shade steps of 2 edge + 2 open tiles, 21-28 edge,
+-- 29-36 open, then four 2x2, four 3x3 and four 4x4 areas (37-152), all open.
+-- 73.4 beach, tile_land_macros 913-1064: 913-932 five shade steps of 4, 933-948 plain, then the
+-- 2x2, 3x3 and 4x4 areas (949-1064). A frozen tile keeps its picture at any height, so swamp
+-- needs no height 8.
+local function seaRow(from, to, name)
+  local row = {}
+  for s = 0, 5 do
+    row[#row + 1] = tiles(166, span(s * 246 + from, s * 246 + to),
+      name .. (s == 0 and "" or string.format(" (shade %d of 5)", s)))
+  end
+  return row
+end
+local seaOpen = seaRow(1, 42, "Frozen open sea")
+seaOpen[#seaOpen + 1] = tiles(166, span(1477, 1536), "Frozen wave by cliffs")
+K.FROZEN_WATER = { tool = 0x204, title = "Frozen water textures", rows = {
+  seaOpen,
+  seaRow(43, 144, "Frozen sea next to beach"),
+  seaRow(145, 246, "Frozen sea next to shore"),
+  { tiles(5, span(765, 780), "Snow (river foam)"),
+    tiles(55, span(37, 152), "Frozen wide open swamp"),
+    tiles(55, span(29, 36), "Frozen open swamp"),
+    tiles(55, pick(3, 4, 7, 8, 11, 12, 15, 16, 19, 20), "Frozen open swamp (shaded)"),
+    tiles(55, span(21, 28), "Frozen swamp edge"),
+    tiles(55, pick(1, 2, 5, 6, 9, 10, 13, 14, 17, 18), "Frozen swamp edge (shaded)"),
+    tiles(55, span(949, 1064), "Frozen beach (wide)"),
+    tiles(55, span(933, 948), "Frozen beach"),
+    tiles(55, span(913, 932), "Frozen beach (shaded)") } } }
 -- 75 Above the Textures menu: unused ground pictures (75.1), then tile_land_and_stones (75.2):
 -- 16 sets of 32 (one per height range in Stronghold 1; in a set 1-12 plain, then five shade
 -- steps of 4), as 8 pairs of sets, each pair in three groups: plain (1-16 of both sets), half
@@ -1302,7 +1338,7 @@ local function stones(pair, from, to)
   end
   return tiles(60, list)
 end
-K.FROZEN_GROUND = { tool = 0x203, rows = {
+K.FROZEN_GROUND = { tool = 0x203, title = "Frozen ground textures", rows = {
   { tiles(12, span(1, 16)), tiles(12, span(17, 32)), tiles(12, span(255, 258)), tiles(157, { 26 }) },
   { tiles(48, span(1, 8)), tiles(48, span(9, 16)), tiles(48, span(17, 24)), tiles(48, span(25, 32)),
     tiles(48, span(33, 40)), tiles(48, span(41, 48)), tiles(48, span(49, 56)), tiles(48, span(57, 64)) },

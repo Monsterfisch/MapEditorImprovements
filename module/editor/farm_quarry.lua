@@ -838,13 +838,25 @@ local function frozenPanel(G, menu, O, data, added, guarded, tab, S)
       panelWidth = math.max(panelWidth, row.width)
       rows[r] = row
     end
-    local height = 2 * TOOLTIP_PADDING - P.rowGap
+    -- a title line on top, which names the entry under the mouse while there is one
+    local title, titleHeight = S.title, 0
+    if title ~= nil then
+      for _, entry in ipairs(entries) do
+        if entry.name ~= nil and rd16(entry.item + ITEM_HOVERED) ~= 0 then title = entry.name end
+      end
+      titleHeight = TOOLTIP_LINE + P.rowGap
+      for _, entry in ipairs(entries) do
+        if entry.name ~= nil then panelWidth = math.max(panelWidth, D.width(entry.name)) end
+      end
+      panelWidth = math.max(panelWidth, D.width(S.title))
+    end
+    local height = 2 * TOOLTIP_PADDING - P.rowGap + titleHeight
     for _, row in ipairs(rows) do height = height + row.height + P.rowGap end
     local total = panelWidth + 2 * TOOLTIP_PADDING
     local left, top = lane.spot(GB, data, owner, total, height)
     C.markRect(rect, left, top, total, height)
     shownAt = { left, top, total, height }
-    local y = top + TOOLTIP_PADDING
+    local y = top + TOOLTIP_PADDING + titleHeight
     for _, row in ipairs(rows) do
       row.y = y
       local x = left + TOOLTIP_PADDING + (panelWidth - row.width) // 2
@@ -877,6 +889,9 @@ local function frozenPanel(G, menu, O, data, added, guarded, tab, S)
     wr32(G.pencil + PENCIL_TARGET, target)
     local layer = rd32(G.textLayer)
     wr32(G.textLayer, MAP_LAYER)
+    if title ~= nil then
+      D.write(title, offsetX + left + TOOLTIP_PADDING + (panelWidth - D.width(title)) // 2, offsetY + top + TOOLTIP_PADDING + 2)
+    end
     for _, row in ipairs(rows) do
       for _, entry in ipairs(row.cells) do
         if entry.command ~= nil then
@@ -938,11 +953,11 @@ local function landscapeSpecs(O)
   local specs = {}
   if O.frozenWater then
     specs[#specs + 1] = { prefix = "waterTile", what = "the frozen water panel", tool = K.FROZEN_WATER.tool,
-      rows = K.FROZEN_WATER.rows, tab = K.WATER }
+      rows = K.FROZEN_WATER.rows, tab = K.WATER, title = K.FROZEN_WATER.title }
   end
   if O.frozenGround then
     specs[#specs + 1] = { prefix = "groundTile", what = "the frozen ground panel", tool = K.FROZEN_GROUND.tool,
-      rows = K.FROZEN_GROUND.rows, tab = layout.TEXTURES }
+      rows = K.FROZEN_GROUND.rows, tab = layout.TEXTURES, title = K.FROZEN_GROUND.title }
   end
   return specs
 end
