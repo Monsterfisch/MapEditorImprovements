@@ -23,7 +23,9 @@ end
 -- setTerrain's moat modes: permanent moat (mode 4), and a removal (mode 3) that only touches
 -- moat tiles and leaves their ground as it is.
 function C.patchMoatModes(self, permanent, keepGround, anyHeight, dugKeep, keepHeight)
-  local base = scan(K.AOB_MOAT_MODE, "the moat modes")
+  -- shared: the other moat patch changes these bytes
+  C.moatModeAt = C.moatModeAt or scan(K.AOB_MOAT_MODE, "the moat modes")
+  local base = C.moatModeAt
   local gameMode = rd32(scan(AOB_GAME_MODE, "the game mode") + GAME_MODE_OPERAND)
   local keepEditor = keepHeight and K.MAP_EDITOR or 0xFFFFFFFF
   local D = K.MOAT_MODE
@@ -72,7 +74,9 @@ local function keepHeightAt(self, site, size, gameMode, what)
 end
 function C.patchWaterAnyHeight(self)
   local gameMode = rd32(scan(AOB_GAME_MODE, "the game mode") + GAME_MODE_OPERAND)
-  local base = scan(K.AOB_MOAT_MODE, "the moat modes")
+  -- shared: the other moat patch changes these bytes
+  C.moatModeAt = C.moatModeAt or scan(K.AOB_MOAT_MODE, "the moat modes")
+  local base = C.moatModeAt
   local writes = {}
   for i, at in ipairs(K.MOAT_HEIGHT_WRITES) do
     writes[i] = base + at
