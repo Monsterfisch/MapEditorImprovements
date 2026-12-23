@@ -13,7 +13,7 @@ local DEFAULTS = {
     rocks_and_water = false, plant_variants = false, plant_colours = false, remove_lost = false },
   textures = { burnt_ground = false, frozen_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
-  water = { decorations = false, foam_on_sea = false, snow = false },
+  water = { decorations = false, foam_on_sea = false, snow = false, any_height = false },
   brushes = { full_shape = false, shapes = false, chance = false, size_keys = false, diagonal_rulers = false,
     ruler_key = false, smaller_key = "oem_102", larger_key = "shift_oem_102", ruler_mode_key = "off" },
   undo = { enabled = false },
@@ -751,6 +751,23 @@ K.MOAT_CLICK_SIZE = 8
 K.AOB_MOAT_MODE = "8B 55 E0 03 55 0C 0F B6 82 ? ? ? ? 83 F8 0C 7E 05 E9 ? ? ? ? 83 7D 1C 00 75 52"
 K.MOAT_MODE = { site = 23, size = 6, height = 9, logic = 9, clear = 0x46, done = 0x4D, decoration = 0x80,
   addEntry = 0x9E, heightTest = 13, heightTestSize = 10 }
+-- Moat, beach and swamp on any height (water.any_height), in the map editor: setTerrain's height
+-- writes are skipped - the moat branch's mode 2 (dig: height 8, then 0) and mode 3 (fill: 8) at
+-- these distances from K.AOB_MOAT_MODE, each `mov reg,[ebp-0x20] / add reg,[ebp+0xC] / mov byte
+-- [reg+HEIGHT],n` (13 bytes); marsh's `height and base height = 8` and beach's `= 0` (26 bytes
+-- each, after the pattern's first SKIP bytes).
+K.MOAT_HEIGHT_WRITES = { 0xBF, 0x155, 0x17A }
+K.HEIGHT_WRITE_SIZE = 13
+K.AOB_MARSH_HEIGHT = "74 05 E9 ? ? ? ? 8B 55 E0 03 55 0C C6 82 ? ? ? ? 08 8B 45 E0 03 45 0C C6 80 ? ? ? ? 08 8B 4D 0C"
+K.AOB_BEACH_HEIGHT = "83 7D 1C 20 75 1C 8B 55 E0 03 55 0C C6 82 ? ? ? ? 00 8B 45 E0 03 45 0C C6 80 ? ? ? ? 00 EB 1A"
+K.MARSH_HEIGHT, K.BEACH_HEIGHT, K.HEIGHTS_SIZE = 7, 6, 26
+-- updateGfxLayer's land picture: `cmp ecx,8 / jge HIGH` on the tile's height (ebp-0xE4 the
+-- TileMapState); below 8 a tile gets the low ground picture, at 8 and up a marsh tile its swamp
+-- picture. Marsh takes the HIGH way at any height. The tile index's offset is read from the
+-- `mov eax,[edx+TILE]` after it.
+K.AOB_SWAMP_PICTURE = "8B 85 1C FF FF FF 0F B6 8C 10 ? ? ? ? 83 F9 08 0F 8D ? ? ? ? 8B 95 1C FF FF FF"
+K.SWAMP_PICTURE = { site = 14, size = 9, tile = 31 }
+K.MARSH_FLAG, K.LOGIC_LAYER = 0x20000000, 0x165160
 -- Mode 5: dug moat that keeps the ground under it (the plain flag and the decoration byte, which
 -- mode 2 clears). Permanent moat on any height goes PERMANENT_DROP lower (at least 0).
 K.MOAT_DUG_KEEP, K.MOAT_DUG_KEEP_MODE = 3, 5

@@ -1671,6 +1671,8 @@ test eax,MOAT_FLAGS
 je DONE
 test eax,DUG
 je moat_unplan
+cmp dword [GAME_MODE],KEEP_EDITOR
+je moat_unplan
 mov byte [ecx+edx+HEIGHT],GROUND
 moat_unplan:
 and dword [ecx+edx*4+LOGIC],UNMOAT
@@ -1710,6 +1712,9 @@ mov eax,[ecx+edx*4+LOGIC]
 and eax,UNPLAN
 or eax,DUG
 mov [ecx+edx*4+LOGIC],eax
+mov eax,LOWER_DUG
+test eax,eax
+je DONE
 mov byte [ecx+edx+HEIGHT],0
 jmp DONE
 moat_game:
@@ -1723,11 +1728,39 @@ jmp PLAN
 templates.moatHeight = [[
 cmp dword [ebp+0x1C],PERMANENT
 je moat_height_pass
+cmp dword [GAME_MODE],KEEP_EDITOR
+je moat_height_pass
 cmp eax,0x0C
 jle moat_height_pass
 jmp SKIP
 moat_height_pass:
 jmp PASS
+]]
+
+-- Moat, beach and swamp on any height: a height write of setTerrain (its bytes as ORIGINAL), not
+-- done in the map editor.
+templates.keepHeight = [[
+cmp dword [GAME_MODE],MAP_EDITOR
+je keep_height_skip
+ORIGINAL
+keep_height_skip:
+jmp BACK
+]]
+
+-- updateGfxLayer's land picture, replacing `cmp ecx,8 / jge HIGH` (ecx: the tile's height): a
+-- marsh tile gets its swamp picture at any height.
+templates.swampPicture = [[
+cmp ecx,8
+jge HIGH
+push eax
+push ecx
+mov eax,[ebp-0xE4]
+mov ecx,[eax+TILE]
+test dword [eax+ecx*4+LOGIC],MARSH
+pop ecx
+pop eax
+jne HIGH
+jmp BACK
 ]]
 
 -- The moat branch's marsh test, replacing `and eax,0x20000000` (before `je <go on>`): in the map

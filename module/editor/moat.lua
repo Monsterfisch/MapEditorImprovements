@@ -22,8 +22,10 @@ end
 
 -- setTerrain's moat modes: permanent moat (mode 4), and a removal (mode 3) that only touches
 -- moat tiles and leaves their ground as it is.
-function C.patchMoatModes(self, permanent, keepGround, anyHeight, dugKeep)
+function C.patchMoatModes(self, permanent, keepGround, anyHeight, dugKeep, keepHeight)
   local base = scan(K.AOB_MOAT_MODE, "the moat modes")
+  local gameMode = rd32(scan(AOB_GAME_MODE, "the game mode") + GAME_MODE_OPERAND)
+  local keepEditor = keepHeight and K.MAP_EDITOR or 0xFFFFFFFF
   local D = K.MOAT_MODE
   local site = base + D.site
   local plan = site + D.size
@@ -37,18 +39,69 @@ function C.patchMoatModes(self, permanent, keepGround, anyHeight, dugKeep)
     expectBytes(test, { 0x83, 0xF8, 0x0C, 0x7E, 0x05, 0xE9 }, "the moat height test")
     patchJump(self, test, D.heightTestSize, core.allocateAssembly(templates.moatHeight, {
       PERMANENT = K.MOAT_PERMANENT_MODE, SKIP = test + D.heightTestSize + rd32(test + 6), PASS = site,
+      GAME_MODE = gameMode, KEEP_EDITOR = keepEditor,
     }))
+    C.moatHeightPatched = true
   end
   patchJump(self, site, D.size, core.allocateAssembly(templates.moatModes, {
     PERMANENT = permanent and K.MOAT_PERMANENT_MODE or 0xFFFFFFFF, KEEP_GROUND = keepGround and 1 or 0,
     DUG_KEEP = (permanent and dugKeep) and K.MOAT_DUG_KEEP_MODE or 0xFFFFFFFF,
-    PERMANENT_DROP = anyHeight and K.MOAT_PERMANENT_DROP or 0xFF, UNPLAN = ~K.MOAT_PLANNED_FLAG & 0xFFFFFFFF,
+    PERMANENT_DROP = keepHeight and 0 or (anyHeight and K.MOAT_PERMANENT_DROP or 0xFF),
+    UNPLAN = ~K.MOAT_PLANNED_FLAG & 0xFFFFFFFF, GAME_MODE = gameMode, KEEP_EDITOR = keepEditor,
+    LOWER_DUG = keepHeight and 0 or 1,
     ADD_ENTRY = readCallTarget(nextMode, D.addEntry, "the moat list entry"),
     LOGIC = rd32(plan + D.logic), HEIGHT = rd32(base + D.height), DECORATION = rd32(nextMode + D.decoration + 2),
     MOAT_FLAGS = K.MOAT_FLAGS, DUG = K.MOAT_DUG_FLAG, GROUND = K.GROUND_HEIGHT,
     UNMOAT = ~K.MOAT_FLAGS & 0xFFFFFFFF, UNMOAT_PLAIN = ~(K.MOAT_FLAGS | K.PLAIN2_FLAG) & 0xFFFFFFFF,
     CLEAR_DATA = readCallTarget(nextMode, D.clear, "clearMoatDataAtTile"),
     DONE = plan + D.done + 5 + rd32(plan + D.done + 1), PLAN = plan, NEXT = nextMode,
+  }))
+end
+
+-- Moat, beach and swamp on any height (water.any_height): in the map editor setTerrain leaves the
+-- height of moat, beach and marsh tiles as it is (also the moat's height limit of 12 goes, unless
+-- the castle moat patch already lifted it), and marsh tiles show swamp at any height.
+local function signed(v) return v >= 0x80000000 and v - 0x100000000 or v end
+local function keepHeightAt(self, site, size, gameMode, what)
+  local bytes = core.readBytes(site, size)
+  local list = {}
+  for i, b in ipairs(bytes) do list[i] = string.format("0x%02X", b) end
+  patchJump(self, site, size, core.allocateAssembly(templates.keepHeight:gsub("ORIGINAL", "db " .. table.concat(list, ",")), {
+    GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR, BACK = site + size,
+  }))
+end
+function C.patchWaterAnyHeight(self)
+  local gameMode = rd32(scan(AOB_GAME_MODE, "the game mode") + GAME_MODE_OPERAND)
+  local base = scan(K.AOB_MOAT_MODE, "the moat modes")
+  local writes = {}
+  for i, at in ipairs(K.MOAT_HEIGHT_WRITES) do
+    writes[i] = base + at
+    expectBytes(writes[i], { 0x8B }, "a moat height write")
+    expectBytes(writes[i] + 3, { 0x03 }, "a moat height write")
+    expectBytes(writes[i] + 6, { 0xC6 }, "a moat height write")
+    if rd32(writes[i] + 8) ~= rd32(base + K.MOAT_MODE.height) then error("a moat height write is not the one this module knows", 0) end
+  end
+  local marsh = scan(K.AOB_MARSH_HEIGHT, "the marsh height") + K.MARSH_HEIGHT
+  local beach = scan(K.AOB_BEACH_HEIGHT, "the beach height") + K.BEACH_HEIGHT
+  local S = K.SWAMP_PICTURE
+  local pictureBase = scan(K.AOB_SWAMP_PICTURE, "the swamp picture")
+  local picture = pictureBase + S.site
+  expectBytes(pictureBase + S.tile - 2, { 0x8B, 0x82 }, "the swamp picture's tile")
+  local high = picture + S.size + signed(rd32(picture + 5))
+  if not C.moatHeightPatched then
+    local D = K.MOAT_MODE
+    local test = base + D.heightTest
+    expectBytes(test, { 0x83, 0xF8, 0x0C, 0x7E, 0x05, 0xE9 }, "the moat height test")
+    patchJump(self, test, D.heightTestSize, core.allocateAssembly(templates.moatHeight, {
+      PERMANENT = 0xFFFFFFFF, SKIP = test + D.heightTestSize + rd32(test + 6), PASS = base + D.site,
+      GAME_MODE = gameMode, KEEP_EDITOR = K.MAP_EDITOR,
+    }))
+  end
+  for _, site in ipairs(writes) do keepHeightAt(self, site, K.HEIGHT_WRITE_SIZE, gameMode) end
+  keepHeightAt(self, marsh, K.HEIGHTS_SIZE, gameMode)
+  keepHeightAt(self, beach, K.HEIGHTS_SIZE, gameMode)
+  patchJump(self, picture, S.size, core.allocateAssembly(templates.swampPicture, {
+    HIGH = high, TILE = rd32(pictureBase + S.tile), LOGIC = K.LOGIC_LAYER, MARSH = K.MARSH_FLAG, BACK = picture + S.size,
   }))
 end
 

@@ -377,6 +377,7 @@ local function enable(self, config)
     moatRemoval = setting(config, "castle", "moat_removal_keeps_ground") == true,
     moatAnyHeight = setting(config, "castle", "moat_any_height") == true,
     moatDugKeep = setting(config, "castle", "moat_dug_keep_ground") == true,
+    waterAnyHeight = setting(config, "water", "any_height") == true,
     undo = self.undo,
   }
   -- Fords like rivers: the flags every height change lowers (read by the patches below).
@@ -433,6 +434,13 @@ local function enable(self, config)
     local ok, problem = pcall(C.enable, self, castle)
     if not ok then
       log(ERROR, "Castle editor menu changes are off.")
+      log(WARNING, tostring(problem))
+    end
+  end
+  if castle.waterAnyHeight then
+    local ok, problem = pcall(C.patchWaterAnyHeight, self)
+    if not ok then
+      log(ERROR, "Moat, beach and swamp on any height is off.")
       log(WARNING, tostring(problem))
     end
   end
