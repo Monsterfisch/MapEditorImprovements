@@ -1128,7 +1128,16 @@ local function quarryPanel(G, B, data, added, guarded, tab)
   local quarry, pile = added.quarryEntry, added.pileEntry
   clickable(quarry, direct, "the quarry panel", items, guarded, tab, K.QUARRY_COMMAND)
   local toggle = C.luaPad(function() open = not open end, "the quarry panel")
-  clickable(pile, core.allocateAssembly(templates.luaThenAction, { PAD = toggle, ACTION = direct }),
+  -- the pile's command has no menu button, so the game's button code refuses it: pick the quarry
+  -- (which sets the building tool up), then switch the chosen command to the pile
+  local pileTool = core.allocateAssembly([[
+push QUARRY
+call TOOLBAR
+add esp,4
+mov dword [SUBTYPE],PILE
+ret
+]], { QUARRY = K.QUARRY_COMMAND, TOOLBAR = B.toolbar, SUBTYPE = G.subtype, PILE = K.QUARRY_PILE_COMMAND })
+  clickable(pile, core.allocateAssembly(templates.luaThenAction, { PAD = toggle, ACTION = pileTool }),
     "the quarry panel", items, guarded, tab, K.QUARRY_PILE_COMMAND)
   local justChosen = false     -- a count was just chosen: its click kept off the map until let go
   for i = 1, K.PILE_MOST do
