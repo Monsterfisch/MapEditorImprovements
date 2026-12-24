@@ -171,7 +171,7 @@ function C.buttonDrawer(S, G)
     return rd32(S.rect), rd32(S.rect + 4), rd32(S.rect + 8), rd32(S.rect + 12)
   end
   local D = {}
-  function D.button(text, chosen, box)
+  function D.button(text, chosen, box, font, down)
     local hovered = rd32(S.hover)
     wr32(S.hover, (chosen or hovered ~= 0) and 1 or 0)
     background(S.buttons, 0, -1)
@@ -189,8 +189,8 @@ function C.buttonDrawer(S, G)
       if box then G.colourBoxFn(G.pencil, l + 3, t + 3, l + s - 3, t + s - 3, white) end
       textX = textX + (K.CHECK_INSET + s) // 2
     end
-    renderText(S.textManager, buffer(text), textX, y + K.BUTTON_TEXT_DOWN, 1,
-      hovered ~= 0 and K.TEXT_HOVERED or K.TEXT_NORMAL, K.BUTTON_FONT, 0, 0)
+    renderText(S.textManager, buffer(text), textX, y + (down or K.BUTTON_TEXT_DOWN), 1,
+      hovered ~= 0 and K.TEXT_HOVERED or K.TEXT_NORMAL, font or K.BUTTON_FONT, 0, 0)
   end
   function D.text(text, font, down)
     local x, y, w = rect()

@@ -22,6 +22,16 @@ trees_plant_variants: "Strauchfarben und Kaktusbilder"
 trees_plant_variants_tooltip: "Bei Auswahl eines Strauchs oder Kaktus in Vegetation erscheint eine Reihe mit allen 10 Farben des Strauchs bzw. jedem Bild des Kaktus und Zufall."
 trees_plant_colours: "Farbreihe für Bäume und Kakteen"
 trees_plant_colours_tooltip: "Bei Auswahl eines Baums oder Kaktus in Vegetation erscheint darüber eine Reihe: Standard (die Farbe des Spiels), Farbe 1 bis 10 oder Zufall."
+trees_dead_stay: "Tote Bäume bleiben"
+trees_dead_stay_tooltip: "Im Karteneditor gesetzte tote Bäume (die zwei größten Wachstumsstufen und der tote Apfelbaum) verschwinden nie, auch in Spielen ohne dieses Modul."
+trees_stumps: "Baumstümpfe"
+trees_stumps_tooltip: "Die Reihe der gefällten Bäume bekommt für die vier Bäume am Ende einen Baumstumpf. Stümpfe ändern sich nie, Holzfäller lassen sie stehen und Feuer verbrennt sie nicht."
+trees_apple_variants: "Apfelbaumfarben und Stumpf"
+trees_apple_variants_tooltip: "Die Wahl des Apfelbaums unter Vegetation zeigt eine Reihe mit seinen 7 Farbvarianten, einem Apfelbaumstumpf und ? (die Wahl des Spiels)."
+trees_plant_ticks: "Häkchen für zufällige Pflanzen"
+trees_plant_ticks_tooltip: "Die Reihen der Sträucher, Kakteen und des Apfelbaums bekommen ein Häkchenfeld auf jedem Bild. Mit Häkchen ist jede gesetzte Pflanze zufällig eine davon."
+trees_stage_hint: "Hinweis zu Wachstumsstufe 5"
+trees_stage_hint_tooltip: "Mit Wachstumsstufe 5 gewählt sagt die Reihe der gefällten Bäume, dass Holzfäller solche Bäume stehen lassen und lebende zu Stufe 4 zurückkehren."
 trees_preview: Vegetation als Vorschau am Mauszeiger anzeigen
 trees_preview_tooltip: Zeige bei normalem Zoom auf die Karte, um den gewählten Baum oder Strauch als Vorschau zu sehen.
 trees_no_stacking: Gestapelte Vegetation verhindern
@@ -232,6 +242,8 @@ map_settings_menu: Erweiterte Karteneinstellungen
 map_settings_menu_tooltip: Drücke im Editor „Alt+,“. Ziehe den Regler „Map size“ und lass ihn los, um die Größe zu übernehmen. Die Schaltfläche „Map Settings“ über „Zur Karte“ ist standardmäßig aktiv.
 map_settings_extreme_maps: "Extreme- und normale Karten"
 map_settings_extreme_maps_tooltip: "In Crusader Extreme bekommt der Dialog „Karte speichern“ im Editor „Speichern (Nicht-Extreme)“ über Speichern (jetzt „Speichern (Extreme)“): Die Karte wird so gespeichert, dass normales Crusader sie laden kann. Einheiten und Objekte, die nicht hineinpassen, fallen nach einer Warnung weg. In normalem Crusader fragt das Laden einer Extreme-Karte zuerst nach und wandelt sie dann beim Laden um; die Datei bleibt unverändert."
+map_settings_export_copy: "Exportkopie beim Speichern von Karten"
+map_settings_export_copy_tooltip: "Der Speichern-Dialog des Editors bekommt ein Häkchenfeld 'Exportieren nach: Maps' (Extreme) oder 'Exportieren nach: MapsExtreme' (Crusader). Mit Häkchen wird jede gespeicherte Karte auch in diesen Ordner kopiert. Gibt es dort schon eine Karte mit dem Namen, wählst du: ersetzen, auslassen oder eine Nummer anhängen (_E1, _E2, ...). Nach dem Laden einer Karte ist das Häkchen weg."
 map_settings_size_refresh: Kleinere Karten sofort anwenden
 map_settings_size_refresh_tooltip: Wendet beim Bearbeiten sofort eine kleinere Kartengröße an und zeigt die neuen Ränder direkt.
 map_settings_camera_edge: Vollen Kartenrand anzeigen

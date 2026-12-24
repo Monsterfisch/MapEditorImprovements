@@ -10,7 +10,8 @@ local DEFAULTS = {
     hide_new_ui = false, hide_occupation_icons = false },
   trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
-    rocks_and_water = false, plant_variants = false, plant_colours = false, remove_lost = false },
+    rocks_and_water = false, plant_variants = false, plant_colours = false, remove_lost = false,
+    dead_stay = false, stumps = false, apple_variants = false, plant_ticks = false, stage_hint = false },
   textures = { burnt_ground = false, frozen_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
   water = { decorations = false, foam_on_sea = false, snow = false, any_height = false },
@@ -35,7 +36,7 @@ local DEFAULTS = {
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false, walls = false },
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false,
-    path_views_in_games = false, editor_pause_in_games = false, extreme_maps = false, hide_button = false,
+    path_views_in_games = false, editor_pause_in_games = false, extreme_maps = false, export_copy = false, hide_button = false,
     freebuild_name = false },
   heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false,
     ford_depth = false },
@@ -211,6 +212,32 @@ K.COLOUR_ROW_TOOLTIP = { "Tree colour of the next trees placed:", "Default: the 
   "1 - 10: always this one of the tree's 10 colours", "?: a random colour for each tree" }
 K.COLOUR_ROW_LABELS = { [0] = "Default", [K.RANDOM_COLOUR] = "?" }
 K.COLOUR_ROW_WIDTH, K.COLOUR_ROW_DEFAULT_WIDTH, K.COLOUR_ROW_HEIGHT = 22, 56, 14
+-- 76: stumps, apple tree colours, dead trees that stay, tick boxes in the plant panels.
+-- A static plant: tree type 20 has no update function (its picture and gm stay as set), fire
+-- leaves it alone (lightUpTree knows types 1 .. 19 only), lying (no growth, no wind) with no
+-- logs (woodcutters pass it by) at stage 6 (woodcutters take stages below 4 only).
+K.STATIC_PLANT = { type = 20, stage = 6, lying = 2 }
+-- The felled tree panel's stump entry (its log value) and the pictures: the last of a tree gm
+-- (148, the game's own stump of the flat view) and of tree_apple.gm1 (101).
+K.STUMP_LOGS = 0x42
+K.TREE_STUMP_PICTURE, K.APPLE_STUMP_PICTURE = 148, 101
+-- applyTreeBrushToLogicalLayer(slot, clear): the tree room flags of a tree's tiles (thiscall).
+K.AOB_TREE_ROOM_FLAGS = "83 EC 0C 53 55 56 57 8B 7C 24 20 69 FF 9C 00 00 00 8B 87 ? ? ? ? 8B F1 0F BF 8F"
+-- Apple trees: their update picks the colour table from the slot's random number & 7 each
+-- frame (variants 1 .. 7; 6 and 7 give the same colours), the stump is variant 8.
+K.APPLE_VARIANTS, K.APPLE_STUMP_VARIANT = 7, 8
+-- the first picture of each apple stage (stage 0 and the dead stage 6 share it)
+K.APPLE_STAGE_PICTURE = { [0] = 1, 26, 76, 51, 76, 76, 1 }
+-- Dead trees: stage 5 and 6 (regular trees, shown as growth stages 6 and 7), 6 (apple trees).
+-- Their age counter starts at the lowest number, so they never get old enough to go.
+K.TREE_TRACKER = 0x84
+K.DEAD_STAGE, K.APPLE_DEAD_STAGE = 5, 6
+K.PLANT_TICK_COMMANDS = 27                      -- tick masks for commands 130 .. 156
+K.STAGE_HINT_STAGE = 4                          -- shown with growth stage 5 chosen
+K.STAGE_HINT = {
+  en = "Trees with this growth stage (5) are ignored by woodcutters. Living ones eventually revert to growth stage (4).",
+  de = "B\228ume dieser Wachstumsstufe (5) werden von Holzf\228llern ignoriert. Lebende kehren irgendwann zu Wachstumsstufe (4) zur\252ck." }
+K.PANEL_TITLE_ROOM = 16
 
 -- Invisible rocks: placeRock's `push edx / mov ecx, LandscapeState / call createRock / xor
 -- edi,edi / add eax, 2000 / mov [esp+0x20],eax` (the rock number the tiles get: 2000 + slot,

@@ -22,6 +22,16 @@ trees_plant_variants: "Colores de arbustos e imágenes de cactus"
 trees_plant_variants_tooltip: "Al elegir un arbusto o cactus en Vegetación aparece una fila con los 10 colores del arbusto o cada imagen del cactus, y Aleatorio."
 trees_plant_colours: "Fila de colores para árboles y cactus"
 trees_plant_colours_tooltip: "Al elegir un árbol o cactus en Vegetación aparece encima una fila: Predeterminado (el color del juego), color 1 a 10 o Aleatorio."
+trees_dead_stay: "Dead trees stay"
+trees_dead_stay_tooltip: "Dead trees placed in the map editor (the two largest growth stages, and the dead apple tree) never disappear, also in games without this module."
+trees_stumps: "Tree stumps"
+trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
+trees_apple_variants: "Apple tree colours and stump"
+trees_apple_variants_tooltip: "Choosing the apple tree in Vegetation shows a row with its 7 colour variants, an apple tree stump and ? (the game's own choice)."
+trees_plant_ticks: "Tick boxes for random plants"
+trees_plant_ticks_tooltip: "The shrub, cactus and apple tree rows get a tick box on each picture. With some ticked, each plant placed is one of them at random."
+trees_stage_hint: "Growth stage 5 hint"
+trees_stage_hint_tooltip: "With growth stage 5 chosen, the felled tree row says that woodcutters leave such trees and that living ones go back to stage 4."
 trees_preview: Previsualizar vegetación bajo el cursor
 trees_preview_tooltip: Con zoom normal, apunta al mapa para previsualizar el árbol o arbusto elegido.
 trees_no_stacking: Evitar vegetación apilada
@@ -232,6 +242,8 @@ map_settings_menu: Ajustes del mapa ampliados
 map_settings_menu_tooltip: Pulsa Alt+, en el editor. Arrastra el control Map size y suéltalo para aplicar el tamaño. El botón Map Settings, sobre Ir al mapa, está activo por defecto.
 map_settings_extreme_maps: "Mapas Extreme y normales"
 map_settings_extreme_maps_tooltip: "En Crusader Extreme, el diálogo Guardar mapa del editor recibe \"Guardar (no Extreme)\" sobre Guardar (ahora \"Guardar (Extreme)\"): guarda el mapa para que Crusader normal pueda cargarlo. Las unidades y objetos que no caben se descartan tras un aviso. En Crusader normal, cargar un mapa Extreme pregunta primero y luego lo convierte al cargarlo; el archivo no cambia."
+map_settings_export_copy: "Export copy when saving maps"
+map_settings_export_copy_tooltip: "The editor's Save dialog gets a check box 'Export to: Maps' (Extreme) or 'Export to: MapsExtreme' (Crusader). Ticked, each saved map is also copied into that folder. If a map of that name is there, you choose: replace it, skip it or append a number (_E1, _E2, ...). The box is off after loading a map."
 map_settings_size_refresh: Aplicar mapas más pequeños al instante
 map_settings_size_refresh_tooltip: Aplica un tamaño menor mientras editas y muestra los nuevos bordes al instante.
 map_settings_camera_edge: Mostrar el borde completo del mapa

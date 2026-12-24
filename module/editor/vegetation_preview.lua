@@ -147,7 +147,9 @@ function C.makeTreePreview(G, O, data)
       local logs = data.felledLogs ~= nil and rd32(data.felledLogs) or 0
       local ours = data.felledCommand ~= nil and rd32(data.felledCommand) == command
       if ours and (logs == K.RANDOM_FELLED or logs == K.RANDOM_STANDING) then randomEntry = true end
-      if ours and logs == K.RANDOM_FELLED then
+      if ours and logs == K.STUMP_LOGS then
+        shown, palette = K.TREE_STUMP_PICTURE, FELLED_PALETTE
+      elseif ours and logs == K.RANDOM_FELLED then
         -- the log count the next random choice gives (templates.felledTree)
         local felledStage = math.max(stage, K.SMALLEST_FELLED_STAGE)
         local most = rd32(G.logs + (treeType * STAGES + (stage == 0 and K.SMALLEST_FELLED_STAGE or stage)) * 4)
@@ -161,7 +163,7 @@ function C.makeTreePreview(G, O, data)
           stage = nextRandom(stage + 1)               -- the stage the next random choice gives
         end
         shown = picture(treeType, stage)
-        if shown then palette, shown = C.plantPreview(G, data, command, treeType, palette, shown, nextRandom) end
+        if shown then palette, shown = C.plantPreview(G, data, command, treeType, palette, shown, nextRandom, stage) end
       end
     end
     if not shown then return end

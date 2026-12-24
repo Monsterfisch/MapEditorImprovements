@@ -6,6 +6,10 @@ local ITEM_WIDTH = layout.ITEM_WIDTH
 local ITEM_HEIGHT = layout.ITEM_HEIGHT
 local ITEM_ACTION = layout.ITEM_ACTION
 local ITEM_RENDER = layout.ITEM_RENDER
+local ITEM_X = layout.ITEM_X
+local ITEM_Y = layout.ITEM_Y
+local ITEM_PARAM = layout.ITEM_PARAM
+local win = require("editor.win")
 local TYPE_GROUP_START = layout.TYPE_GROUP_START
 local TYPE_END = layout.TYPE_END
 local K = layout.K
@@ -49,7 +53,19 @@ K.TILES = 80400
 
 -- Dialogs: the yes/no box (modal 11), its renderer and action; the map dialog's load start.
 K.QUESTION_MODAL = 0x0B
-K.CODE_SAVE, K.CODE_LOAD = 0x7E50, 0x7E51
+K.CODE_SAVE, K.CODE_LOAD, K.CODE_EXPORT = 0x7E50, 0x7E51, 0x7E52
+-- 77: the Save dialog's export copy, the smaller button text, the yes/no box's third button.
+K.EXPORT_BUTTON = { x = 50, y = 270, width = 210, height = 27 }   -- Extreme: below Save (Non-Extreme)
+K.SAVE_Y, K.SAVE_UP_Y = 310, 270                                  -- regular Crusader: Save moves up
+K.SAVE_TEXT_FONT, K.SAVE_TEXT_DOWN = 0x12, 7                      -- the game's own button text
+K.SAVE_TEXT_SITE = 0xB6                                           -- in the Save group renderer
+K.AOB_SAVE_TEXT = "A1 ? ? ? ? 8B 0D ? ? ? ? 99 2B C2 6A 01 83 C1 07 D1 F8 03 05 ? ? ? ? 51 50 56 6A 4A B9"
+K.AOB_SAVE_ACTION = "81 EC F4 03 00 00 A1 ? ? ? ? 33 C4 89 84 24 F0 03 00 00 8B 84 24 F8 03 00 00 83 C0 02 83 F8 13"
+K.AOB_QUESTION_MENU = "68 ? ? ? ? 68 ? ? ? ? 50 68 00 02 00 00 68 96 00 00 00 68 C2 01 00 00 6A FF 6A FF 6A 0B B9"
+K.ANSWER = { yes = 0x16, no = 0x17, yesX = 105, noX = 245, threeYes = 25, threeNo = 150,
+  third = { x = 275, y = 103, width = 150, height = 27 } }
+K.MAP_PATH = { at = 0x7AEE0, type = 0xF, stride = 0x3E9 }
+K.EXPORT_FOLDER = { extreme = { from = "mapsextreme", to = "Maps" }, regular = { from = "maps", to = "MapsExtreme" } }
 K.AOB_QUESTION_RENDER = "8B 15 ? ? ? ? 55 33 ED 8B C2 83 C9 FF 83 F8 2C"
 K.QUESTION_RENDER = { size = 9, box = 0x7F, text = 0xCC, done = 0xDB }
 K.AOB_QUESTION_ACTION = "8B 44 24 04 83 E8 16 53 56 57 74"
@@ -73,6 +89,12 @@ K.AOB_LOAD_END = "8B 46 10 50 E8 ? ? ? ? 8B 4C 24 18 51"
 local TEXT = {
   saveExtreme = { en = "Save (Extreme)", de = "Speichern (Extreme)" },
   saveRegular = { en = "Save (Non-Extreme)", de = "Speichern (Nicht-Extreme)" },
+  exportExtreme = { en = "Export to: Maps", de = "Exportieren nach: Maps" },
+  exportRegular = { en = "Export to: MapsExtreme", de = "Exportieren nach: MapsExtreme" },
+  exportQuestion = {
+    en = { "%s is already in %s.", "Replace it?" },
+    de = { "%s gibt es schon in %s.", "Ersetzen?" } },
+  appendNumber = { en = "Append number", de = "Nummer anh\228ngen" },
   saveQuestion = {
     en = { "%d units and %d objects do not fit into regular Crusader.", "Save without them?" },
     de = { "%d Einheiten und %d Objekte passen nicht in normales Crusader.", "Ohne sie speichern?" } },
@@ -314,12 +336,13 @@ local function resolveQuestion(self)
     wr32(Q.pending, 0)
     Q.clear(Q.manager)
     Q.click()
+    if handler.closed then handler.closed() end
     if param == 0x16 then handler.yes() else handler.no() end
   end, "the Extreme map answer")
   patchJump(self, Q.render, R.size, C.assemble("questionRender", { PENDING = Q.pending, CODE_SAVE = K.CODE_SAVE,
-    CODE_LOAD = K.CODE_LOAD, BACK = Q.render + R.size, ARGS = Q.args, PAD = renderPad, DONE_OBJECT = Q.doneObject }))
+    CODE_LOAD = K.CODE_LOAD, CODE_EXPORT = K.CODE_EXPORT, BACK = Q.render + R.size, ARGS = Q.args, PAD = renderPad, DONE_OBJECT = Q.doneObject }))
   patchJump(self, Q.action, A.size, C.assemble("questionAction", { PENDING = Q.pending, CODE_SAVE = K.CODE_SAVE,
-    CODE_LOAD = K.CODE_LOAD, BACK = Q.action + A.size, PARAM = Q.param, PAD = actionPad, REGULAR = Q.regular }))
+    CODE_LOAD = K.CODE_LOAD, CODE_EXPORT = K.CODE_EXPORT, BACK = Q.action + A.size, PARAM = Q.param, PAD = actionPad, REGULAR = Q.regular }))
 
   function Q.ask(code)
     wr32(Q.pending, code)
@@ -412,9 +435,6 @@ local function enableRegularSave(self, T, Q, draw, gameMode)
     wr32(tableCell, 0)
     wr32(regular, 0)
   end, "the regular map save's end")
-  local writeSite = scan(K.AOB_WRITE_TABLE, "the map writer")
-  local writeStub = C.assemble("regularWrite", { REGULAR = regular, TABLE = tableCell, PAD = writePad,
-    END_PAD = endPad, RETURN = core.allocate(4, true), BACK = writeSite + 9 })
 
   -- The Save dialog: the new button above Save, Save renamed.
   local anchor = scan(K.AOB_SAVE_MODAL, "the Save dialog")
@@ -427,6 +447,14 @@ local function enableRegularSave(self, T, Q, draw, gameMode)
   end
   local saveAction = core.exposeCode(rd32(group + ITEM_ACTION), 1, 0)
   local function inEditor() return rd32(gameMode) == K.MAP_EDITOR end
+  -- 77.1: the game's own "Save" text is left out under the label.
+  local textSite = rd32(group + ITEM_RENDER) + K.SAVE_TEXT_SITE
+  if not core.matchesAOB(K.AOB_SAVE_TEXT, textSite) then
+    error(MODULE_NAME .. ": the Save dialog's text is not drawn as the module expects")
+  end
+  local hide = core.allocate(4, true)
+  local textStub = C.assemble("saveText", { HIDE = hide, SAVE_PARAM = K.SAVE_PARAM, WIDTH = rd32(textSite + 1),
+    BACK = textSite + 5 })
 
   local pendingShot, dropped = nil, { 0, 0 }
   local function saveRegular(shot)
@@ -468,7 +496,7 @@ local function enableRegularSave(self, T, Q, draw, gameMode)
       if not button then return end
       local on = inEditor()
       show(button, b, on)
-      if on then draw.button(TEXT.saveRegular[language()], false) end
+      if on then draw.button(TEXT.saveRegular[language()], false, nil, K.SAVE_TEXT_FONT, K.SAVE_TEXT_DOWN) end
     end, "the Save (Non-Extreme) button")
   -- Drawn over Save after it; Save keeps its clicks.
   C.luaItem(label, s.x, s.y, s.width, s.height, nil,
@@ -476,10 +504,11 @@ local function enableRegularSave(self, T, Q, draw, gameMode)
       if not label then return end
       local on = inEditor()
       show(label, s, on)
-      if on then draw.button(TEXT.saveExtreme[language()], false) end
+      wr32(hide, on and 1 or 0)
+      if on then draw.button(TEXT.saveExtreme[language()], false, nil, K.SAVE_TEXT_FONT, K.SAVE_TEXT_DOWN) end
     end, "the Save (Extreme) label")
   publish()
-  patchJump(self, writeSite, 9, writeStub)
+  patchJump(self, textSite, 5, textStub)
   ensure()
   local renders = { rd32(button + ITEM_RENDER), rd32(label + ITEM_RENDER) }
   hooks.registerHookCallback("afterInit", function()
@@ -497,6 +526,7 @@ local function enableRegularSave(self, T, Q, draw, gameMode)
     button, label = found[1], found[2]
     if not button or not label then log(ERROR, "Save (Non-Extreme) is off. Its buttons could not be restored.") end
   end)
+  return { pad = writePad, endPad = endPad, table = tableCell }
 end
 
 ---------------------------------------------------------------------------------------
@@ -629,15 +659,239 @@ local function enableExtremeLoad(self, T, Q)
   patchJump(self, start, L.size, startStub)
 end
 
-function C.enableExtremeMaps(self, G)
+---------------------------------------------------------------------------------------
+-- 77.2: the export copy (Save dialog toggle, a copy into the other game's maps folder)
+---------------------------------------------------------------------------------------
+
+-- The map writer: tells lua a map was written; in Extreme also the regular save's swap.
+local function enableWriter(self, Q, regular)
+  local writeSite = scan(K.AOB_WRITE_TABLE, "the map writer")
+  local nothing = C.assemble("alwaysYes", {})
+  patchJump(self, writeSite, 9, C.assemble("regularWrite", { WROTE = Q.wrote, REGULAR = Q.regular,
+    TABLE = regular and regular.table or core.allocate(4, true), PAD = regular and regular.pad or nothing,
+    END_PAD = regular and regular.endPad or nothing, RETURN = core.allocate(4, true), BACK = writeSite + 9 }))
+end
+
+-- Finds this module's items again after another extension copied the item table.
+local function findItems(init, renders)
+  local item = rd32(init + 1)
+  local found = {}
+  for _ = 0, K.MOST_DIALOG_ITEMS + 8 do
+    if rd32(item + ITEM_TYPE) == TYPE_END then break end
+    for i, render in ipairs(renders) do
+      if not found[i] and rd32(item + ITEM_RENDER) == render then found[i] = item end
+    end
+    item = item + MENU_ITEM_SIZE
+  end
+  return found
+end
+
+local function show(item, box, on)
+  wr32(item + ITEM_WIDTH, on and box.width or 0)
+  wr32(item + ITEM_HEIGHT, on and box.height or 0)
+end
+
+-- The yes/no box gets a third button, shown only for the export question.
+local function enableAnswerButton(self, Q, draw)
+  local anchor = scan(K.AOB_QUESTION_MENU, "the yes/no box")
+  local init = scan("68 ? ? ? ? B9 " .. bytesOf(rd32(anchor + 1)) .. " E8", "the yes/no box constructor")
+  local A = K.ANSWER
+  local yes, no
+  local function findAnswers()
+    yes, no = nil, nil
+    local item = rd32(init + 1)
+    for _ = 0, K.MOST_DIALOG_ITEMS do
+      if rd32(item + ITEM_TYPE) == TYPE_END then break end
+      local param = rd32(item + ITEM_PARAM)
+      if rd32(item + ITEM_RENDER) == 0 and param == A.yes then yes = item end
+      if rd32(item + ITEM_RENDER) == 0 and param == A.no then no = item end
+      item = item + MENU_ITEM_SIZE
+    end
+  end
+  local function place(three)
+    if yes then wr32(yes + ITEM_X, three and A.threeYes or A.yesX) end
+    if no then wr32(no + ITEM_X, three and A.threeNo or A.noX) end
+  end
+  Q.placeAnswers = place
+  local items, publish, ensure = C.appendItems(self, init, 1, "the yes/no box")
+  local third = items[1]
+  local box = A.third
+  C.luaItem(third, box.x, box.y, box.width, box.height,
+    function()
+      if not third or rd32(Q.pending) ~= K.CODE_EXPORT then return end
+      local handler = Q.handlers[K.CODE_EXPORT]
+      wr32(Q.pending, 0)
+      Q.clear(Q.manager)
+      Q.click()
+      place(false)
+      handler.third()
+    end,
+    function()
+      if not third then return end
+      local on = rd32(Q.pending) == K.CODE_EXPORT
+      show(third, box, on)
+      place(on)
+      if on then draw.button(TEXT.appendNumber[language()], false, nil, K.SAVE_TEXT_FONT, K.SAVE_TEXT_DOWN) end
+    end, "the Append number button")
+  publish()
+  ensure()
+  findAnswers()
+  local render = rd32(third + ITEM_RENDER)
+  hooks.registerHookCallback("afterInit", function()
+    ensure()
+    third = findItems(init, { render })[1]
+    findAnswers()
+    if not third or not yes or not no then log(ERROR, "The export question's buttons could not be restored.") end
+  end)
+end
+
+local function enableExport(self, Q, draw, gameMode, extreme, G)
+  win.prepare()
+  local function inEditor() return rd32(gameMode) == K.MAP_EDITOR end
+  local armed, wrote = Q.armed, Q.wrote
+  local folders = extreme and K.EXPORT_FOLDER.extreme or K.EXPORT_FOLDER.regular
+  local L = K.LOAD_START
+  expectBytes(Q.loadStart + L.path, { 0xB9 }, "the map path")
+  local pathSlot = rd32(Q.loadStart + L.path + 1) + K.MAP_PATH.at + K.MAP_PATH.type * K.MAP_PATH.stride
+
+  -- The copy, and the question when the other folder has a map of that name.
+  local pending
+  local function copy(from, to, replace)
+    if win.copy(from, to, replace) then
+      log(INFO, string.format("%s: exported the map to %s", MODULE_NAME, to))
+    else
+      log(WARNING, string.format("%s: exporting the map to %s failed (Windows error %d).", MODULE_NAME, to,
+        win.lastError()))
+    end
+  end
+  Q.handlers[K.CODE_EXPORT] = {
+    lines = function()
+      local lines = TEXT.exportQuestion[language()]
+      return { string.format(lines[1], pending.name, pending.folder), lines[2] }
+    end,
+    closed = function() Q.placeAnswers(false) end,
+    yes = function() copy(pending.from, pending.to, true) end,
+    no = function() end,
+    third = function()
+      local base = pending.name:gsub("%.[Mm][Aa][Pp]$", "")
+      for i = 1, 9999 do
+        local to = pending.dir .. "\\" .. base .. "_E" .. i .. ".map"
+        if not win.exists(to) then
+          copy(pending.from, to, false)
+          return
+        end
+      end
+    end,
+  }
+  local after = C.luaPad(function()
+    if rd32(wrote) == 0 or not inEditor() then return end
+    wr32(wrote, 0)
+    local path = readCString(pathSlot, K.MAP_PATH.stride)
+    local dir, name = path:match("^(.-)([^/\\]+)$")
+    if name == nil or not name:lower():match("%.map$") or not win.exists(path) then
+      log(WARNING, MODULE_NAME .. ": the saved map was not found, so it was not exported (" .. path .. ").")
+      return
+    end
+    local parent, folder = dir:match("^(.-)([^/\\]+)[/\\]$")
+    if folder == nil or folder:lower() ~= folders.from then
+      log(WARNING, MODULE_NAME .. ": the map was not saved in a " .. folders.from .. " folder, so it was not exported ("
+        .. path .. ").")
+      return
+    end
+    local target = parent .. folders.to
+    if not win.exists(target) then win.createFolder(target) end
+    local to = target .. "\\" .. name
+    if win.exists(to) then
+      pending = { from = path, to = to, dir = target, name = name, folder = folders.to }
+      Q.placeAnswers(true)
+      Q.ask(K.CODE_EXPORT)
+    else
+      copy(path, to, false)
+    end
+  end, "the map export copy")
+
+  -- The Save action (also Return and Save (Non-Extreme)) runs, then the copy.
+  local anchor = scan(K.AOB_SAVE_MODAL, "the Save dialog")
+  local init = scan("68 ? ? ? ? B9 " .. bytesOf(rd32(anchor + 1)) .. " E8", "the Save dialog constructor")
+  local group = rd32(init + 1) + K.SAVE_GROUP * MENU_ITEM_SIZE
+  if rd32(group + ITEM_TYPE) ~= TYPE_GROUP_START then
+    error(MODULE_NAME .. ": the Save dialog is not the one this module knows")
+  end
+  local action = rd32(group + ITEM_ACTION)
+  if not core.matchesAOB(K.AOB_SAVE_ACTION, action) then
+    error(MODULE_NAME .. ": the Save action is not the one this module knows")
+  end
+  -- A map loaded (prepareMap's first call, not history's own calls): the toggle goes off.
+  local block = scan(K.AOB_PREPARE_BLOCK, "the map preparation")
+  local resetStub = C.assemble("exportReset", { ARMED = armed, RETURN_SITE = block + 5, ORIGINAL = readCallTarget(block, 0, "the map preparation") })
+
+  -- The toggle: Extreme below Save (Non-Extreme); regular Crusader moves Save up for it.
+  local items, publish, ensure = C.appendItems(self, init, 1, "the Save dialog")
+  local toggle = items[1]
+  local box = extreme and K.EXPORT_BUTTON
+    or { x = K.EXPORT_BUTTON.x, y = K.SAVE_Y, width = K.EXPORT_BUTTON.width, height = K.EXPORT_BUTTON.height }
+  local text = extreme and TEXT.exportExtreme or TEXT.exportRegular
+  local save
+  local function findSave()
+    save = nil
+    local item = rd32(init + 1)
+    for _ = 0, K.MOST_DIALOG_ITEMS do
+      if rd32(item + ITEM_TYPE) == TYPE_END then break end
+      if rd32(item + ITEM_RENDER) == 0 and rd32(item + ITEM_PARAM) == K.SAVE_PARAM then save = item end
+      item = item + MENU_ITEM_SIZE
+    end
+  end
+  C.luaItem(toggle, box.x, box.y, box.width, box.height,
+    function()
+      if not toggle or not inEditor() then return end
+      wr32(armed, rd32(armed) == 0 and 1 or 0)
+    end,
+    function()
+      if not toggle then return end
+      local on = inEditor()
+      show(toggle, box, on)
+      if not extreme and save then wr32(save + ITEM_Y, on and K.SAVE_UP_Y or K.SAVE_Y) end
+      if not on then return end
+      local ticked = rd32(armed) ~= 0
+      local label = text[language()]
+      if G.pixelFormat == nil then
+        draw.button(label .. (ticked and " [x]" or " [ ]"), false, nil, K.SAVE_TEXT_FONT, K.SAVE_TEXT_DOWN)
+      else
+        draw.button(label, false, ticked, K.SAVE_TEXT_FONT, K.SAVE_TEXT_DOWN)
+      end
+    end, "the Export to button")
+  publish()
+  patchJump(self, action, 6, C.assemble("exportSave", { ARMED = armed, SAVE_PARAM = K.SAVE_PARAM, WROTE = wrote,
+    AFTER = after, BACK = action + 6 }))
+  self.saved = self.saved or {}
+  table.insert(self.saved, { address = block + 1, bytes = core.readBytes(block + 1, 4) })
+  core.writeCodeInteger(block + 1, resetStub - (block + 5))
+  ensure()
+  findSave()
+  local render = rd32(toggle + ITEM_RENDER)
+  hooks.registerHookCallback("afterInit", function()
+    ensure()
+    toggle = findItems(init, { render })[1]
+    findSave()
+    if not toggle then log(ERROR, "The Export to button could not be restored.") end
+  end)
+end
+
+function C.enableExtremeMaps(self, G, O)
+  O = O or { extreme = true }
   local T = resolveTools()
   local Q = resolveQuestion(self)
-  if T.extreme then
-    local S = C.resolveSettingsDrawing()
-    enableRegularSave(self, T, Q, C.buttonDrawer(S, G), rd32(scan(layout.AOB_GAME_MODE, "the game mode")
-      + layout.GAME_MODE_OPERAND))
-  else
-    enableExtremeLoad(self, T, Q)
+  Q.wrote, Q.armed = core.allocate(4, true), core.allocate(4, true)
+  local gameMode = rd32(scan(layout.AOB_GAME_MODE, "the game mode") + layout.GAME_MODE_OPERAND)
+  local draw = C.buttonDrawer(C.resolveSettingsDrawing(), G)
+  local regular
+  if O.extreme then
+    if T.extreme then regular = enableRegularSave(self, T, Q, draw, gameMode) else enableExtremeLoad(self, T, Q) end
+  end
+  if regular or O.export then enableWriter(self, Q, regular) end
+  if O.export then
+    enableAnswerButton(self, Q, draw)
+    enableExport(self, Q, draw, gameMode, T.extreme, G)
   end
 end
 

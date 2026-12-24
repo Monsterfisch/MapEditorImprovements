@@ -4,6 +4,9 @@
 --  - The colour row (Default, 1 .. 10, Random) sits on top of the tree and cactus panels.
 -- A hook after createTree in placeTree gives the new plant the chosen colour table and cactus
 -- picture.
+-- 76: the apple tree panel (its 7 colour variants, the apple stump and the game's own choice),
+-- tick boxes on the entries of these panels (a random one of the ticked entries each plant),
+-- the tree stumps and dead trees that stay (the same hook).
 local layout = require("editor.layout")
 local templates = layout.templates
 local K = layout.K
@@ -21,6 +24,12 @@ local rd32 = memory.rd32
 local rd16 = memory.rd16
 local rd8 = memory.rd8
 local wr32 = memory.wr32
+local scan = memory.scan
+local native = require("editor.native")
+local APPLE_COMMAND, APPLE_TYPE = layout.APPLE_COMMAND, layout.APPLE_TYPE
+local ITEM_X, ITEM_Y, ITEM_WIDTH, ITEM_HEIGHT = layout.ITEM_X, layout.ITEM_Y, layout.ITEM_WIDTH, layout.ITEM_HEIGHT
+local ITEM_PARAM, ITEM_ACTION = layout.ITEM_PARAM, layout.ITEM_ACTION
+local MENU_X, MENU_Y, MENU_SCROLL = layout.MENU_X, layout.MENU_Y, layout.MENU_SCROLL
 
 local PLANT_ITEMS = K.PLANT_COLOURS + 1           -- 10 colours or up to 8 cacti, and Random
 local COLOUR_ITEMS = K.PLANT_COLOURS + 2          -- Default, 1 .. 10, Random
@@ -28,7 +37,7 @@ local COLOUR_ITEMS = K.PLANT_COLOURS + 2          -- Default, 1 .. 10, Random
 -- The menu items, inserted before the tree panel item (plant entries) and after it (the row).
 function C.plantItemNames(O)
   local plants, row = {}, {}
-  if O.plantVariants then
+  if O.plantVariants or O.appleVariants then
     for i = 1, PLANT_ITEMS do plants[#plants + 1] = "plant" .. i end
   end
   if O.plantColours then
@@ -43,7 +52,27 @@ local function preparePlantState(data)
   data.plantColour = core.allocate(4, true)
   data.plantVariant = core.allocate(4, true)
   data.plantVariantCommand = core.allocate(4, true)
+  data.plantTicks = core.allocate(K.PLANT_TICK_COMMANDS * 4, true)
 end
+
+-- The tick mask of a panel: shrub1's five commands share one.
+local function tickMask(data, command)
+  local base = command
+  if command >= layout.SHRUB_COMMANDS[1] and command <= layout.SHRUB_COMMANDS[#layout.SHRUB_COMMANDS] then
+    base = layout.SHRUB_COMMANDS[1]
+  end
+  return data.plantTicks + (base - K.FIRST_PLANT_COMMAND) * 4
+end
+
+-- The colour table an apple tree of variant v (0 .. 6) shows at a stage, as its update picks it.
+local function applePalette(v, stage)
+  if stage >= K.APPLE_DEAD_STAGE then return 0 end
+  if stage == 0 or stage == 5 then
+    return ({ [0] = 2, [1] = 4, [3] = 5 })[v] or 7
+  end
+  return ({ [2] = 0, [4] = 1, [5] = 3 })[v] or 6
+end
+C.applePalette = applePalette
 
 local function param(command, value, kind)
   return command | (value << 16) | (kind << 24)
@@ -69,6 +98,11 @@ local function plantClick(G, data)
       error(MODULE_NAME .. ": no menu action for vegetation command " .. command)
     end
   end
+  -- the apple tree button is the module's: it has the tree buttons' action
+  local tree = G.buttons[layout.VEGETATION_TREES[1]]
+  if tree ~= nil and tree.action ~= nil then
+    wr32(actions + (APPLE_COMMAND - K.FIRST_PLANT_COMMAND) * 4, tree.action)
+  end
   data.plantClick = core.allocateAssembly(templates.plantClick, {
     ROW_KIND = K.PLANT_CLICK.row, VARIANT_KIND = K.PLANT_CLICK.variant, COLOUR = data.plantColour,
     VARIANT = data.plantVariant, VARIANT_COMMAND = data.plantVariantCommand,
@@ -79,9 +113,38 @@ local function plantClick(G, data)
 end
 
 -- The shrub and cactus entries of the tree panel (nil for other commands).
-local function plantEntries(G, data, items)
+local function plantEntries(G, O, data, items)
+  local function stage()
+    if not O.growth then return layout.PLACED_STAGE end
+    return math.max(0, math.min(layout.MAX_STAGE, rd32(G.brush) - 1))
+  end
   return function(command)
     local colour = rd32(data.plantColour)
+    local mask = data.plantTicks ~= nil and rd32(tickMask(data, command)) or 0
+    local ticks = O.plantTicks
+    if command == APPLE_COMMAND then
+      if not O.appleVariants or G.plantTypes[command] == nil then return nil end
+      local gm = rd16(G.typeGm + APPLE_TYPE * 4)
+      local s = stage()
+      local variant = rd32(data.plantVariant)
+      local same = rd32(data.plantVariantCommand) == command
+      local list = {}
+      for v = 1, K.APPLE_VARIANTS do
+        list[#list + 1] = { item = items[v], gm = gm, picture = K.APPLE_STAGE_PICTURE[s] or 1,
+          palette = applePalette(v - 1, s), label = tostring(v),
+          param = param(command, v, K.PLANT_CLICK.variant), chosen = same and variant == v,
+          tick = ticks and v - 1 or nil, ticked = mask & (1 << (v - 1)) ~= 0 }
+      end
+      local v = K.APPLE_STUMP_VARIANT
+      list[#list + 1] = { item = items[v], gm = gm, picture = K.APPLE_STUMP_PICTURE, palette = 0,
+        param = param(command, v, K.PLANT_CLICK.variant), chosen = same and variant == v,
+        tick = ticks and v - 1 or nil, ticked = mask & (1 << (v - 1)) ~= 0 }
+      list[#list + 1] = { item = items[v + 1], gm = gm, picture = K.APPLE_STAGE_PICTURE[s] or 1,
+        palette = applePalette(0, s), label = K.RANDOM_LABEL, param = param(command, 0, K.PLANT_CLICK.variant),
+        chosen = not same or variant == 0 }
+      return list
+    end
+    if not O.plantVariants then return nil end
     local shrubBase = nil
     if command >= layout.SHRUB_COMMANDS[1] and command <= layout.SHRUB_COMMANDS[#layout.SHRUB_COMMANDS] then
       shrubBase = layout.SHRUB_COMMANDS[1]
@@ -97,7 +160,8 @@ local function plantEntries(G, data, items)
       for k = 0, K.PLANT_COLOURS - 1 do
         list[#list + 1] = { item = items[k + 1], gm = gm, picture = SHRUB_PICTURE, palette = k,
           param = param(shrubBase, k + 1, K.PLANT_CLICK.colour),
-          chosen = colour == k + 1 or (colour == 0 and default == k) }
+          chosen = colour == k + 1 or (colour == 0 and default == k),
+          tick = ticks and k or nil, ticked = mask & (1 << k) ~= 0 }
       end
       list[#list + 1] = { item = items[K.PLANT_COLOURS + 1], gm = gm, picture = SHRUB_PICTURE, palette = default,
         label = K.RANDOM_LABEL, param = param(shrubBase, K.RANDOM_COLOUR, K.PLANT_CLICK.colour),
@@ -112,7 +176,8 @@ local function plantEntries(G, data, items)
     local same = rd32(data.plantVariantCommand) == command
     for v = 1, cactus.count do
       list[#list + 1] = { item = items[v], gm = gm, picture = cactus.first + v - 1, palette = palette,
-        param = param(command, v, K.PLANT_CLICK.variant), chosen = same and variant == v }
+        param = param(command, v, K.PLANT_CLICK.variant), chosen = same and variant == v,
+        tick = ticks and v - 1 or nil, ticked = mask & (1 << (v - 1)) ~= 0 }
     end
     list[#list + 1] = { item = items[cactus.count + 1], gm = gm, picture = cactus.first, palette = palette,
       label = K.RANDOM_LABEL, param = param(command, 0, K.PLANT_CLICK.variant),
@@ -124,7 +189,7 @@ end
 -- Called by the menu builder once the tree panel's own items are set up: the plant entries
 -- (items made plain buttons, added to the panel's item list) and data.plantEntries.
 function C.preparePlantPanel(ctx, panel)
-  local G, data, added = ctx.G, ctx.data, ctx.added
+  local G, O, data, added = ctx.G, ctx.O, ctx.data, ctx.added
   preparePlantState(data)
   local click = plantClick(G, data)
   local items = {}
@@ -134,7 +199,73 @@ function C.preparePlantPanel(ctx, panel)
     items[i] = into
     panel.items[#panel.items + 1] = into
   end
-  data.plantEntries = plantEntries(G, data, items)
+  local entries = plantEntries(G, O, data, items)
+  if not O.plantTicks then
+    data.plantEntries = entries
+    return
+  end
+  -- 76.9: a click on an entry's tick box ticks or unticks it (and the entries the mouse moves
+  -- over while the button is held get the same); elsewhere it chooses the entry as before.
+  native.resolveMouse(G)
+  local R = C.resolvePipette(G)
+  local isMouseInside = core.exposeCode(G.isMouseInside, 5, 1)
+  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
+  local choose = core.exposeCode(click, 1, 0)
+  local check = K.FARM_PANEL.check
+  local shown = {}                       -- item -> its entry of the last frame (tick, mask)
+  local dragTick = nil
+  local function screenOf(item)
+    return rd32(G.menu + MENU_X) - rd32(G.menu + MENU_SCROLL) + rd32(item + ITEM_X), rd32(G.menu + MENU_Y) + rd32(item + ITEM_Y)
+  end
+  local function onTick(item)
+    local x, y = screenOf(item)
+    return isMouseInside(G.mouse, x + rd32(item + ITEM_WIDTH) - check - 1, y + rd32(item + ITEM_HEIGHT) - check - 1,
+      check, check) ~= 0
+  end
+  local function setTick(entry, on)
+    local m = rd32(entry.mask)
+    if on then m = m | (1 << entry.tick) else m = m & ~(1 << entry.tick) end
+    wr32(entry.mask, m & 0xFFFFFFFF)
+  end
+  for i, item in ipairs(items) do
+    wr32(item + ITEM_ACTION, C.luaPad(function()
+      local entry = shown[item]
+      if entry ~= nil and entry.tick ~= nil and onTick(item) then
+        local on = rd32(entry.mask) & (1 << entry.tick) == 0
+        setTick(entry, on)
+        dragTick = on
+        return
+      end
+      choose(rd32(item + ITEM_PARAM))
+    end, "the plant panel entries"))
+  end
+  data.plantEntries = function(command)
+    local list = entries(command)
+    shown = {}
+    if list == nil then return nil end
+    local mask = tickMask(data, command)
+    for _, entry in ipairs(list) do
+      if entry.tick ~= nil then
+        entry.mask = mask
+        shown[entry.item] = entry
+      end
+    end
+    if dragTick ~= nil then
+      if (asyncKey(K.LEFT_BUTTON) % 0x10000) < 0x8000 then
+        dragTick = nil
+      else
+        -- the items keep last frame's place until the panel places them again
+        for item, entry in pairs(shown) do
+          local x, y = screenOf(item)
+          if isMouseInside(G.mouse, x, y, rd32(item + ITEM_WIDTH), rd32(item + ITEM_HEIGHT)) ~= 0 then
+            setTick(entry, dragTick)
+            entry.ticked = dragTick
+          end
+        end
+      end
+    end
+    return list
+  end
 end
 
 -- The colour row: its own panel, on top of the tree panel or the cactus panel when that one is
@@ -183,6 +314,13 @@ end
 function C.patchPlantColours(self, G, O, data)
   preparePlantState(data)
   data.plantColoursAll = O.plantColours
+  data.appleVariants = O.appleVariants
+  local deadStay = core.allocate(4, true)
+  wr32(deadStay, O.deadStay and 1 or 0)
+  local unused = core.allocate(8, true)
+  local appleTicks = core.allocate(4, true)    -- no apple panel: never ticked
+  if O.appleVariants then appleTicks = data.plantTicks + (APPLE_COMMAND - K.FIRST_PLANT_COMMAND) * 4 end
+  local roomFlags = scan(K.AOB_TREE_ROOM_FLAGS, "the tree room flags")
   local site = G.placeTree + PLACE_TREE.created
   local first = rd8(site) & 0xFF
   local tail
@@ -222,22 +360,92 @@ function C.patchPlantColours(self, G, O, data)
   values.CURRENT = rd32(update + 1)
   values.LANDSCAPE = G.landscape
   values.UPDATE_TREE = G.updateTree
-  C.patchJump(self, site, PLACE_TREE.createdSize, core.allocateAssembly(templates.plantPlaced .. tail, values))
+  values.TICKS = data.plantTicks
+  values.TICK_COMMANDS = K.PLANT_TICK_COMMANDS
+  values.FIRST_COMMAND = K.FIRST_PLANT_COMMAND
+  values.FIRST_SHRUB1_COMMAND = layout.SHRUB_COMMANDS[1]
+  values.LAST_SHRUB1_COMMAND = layout.SHRUB_COMMANDS[#layout.SHRUB_COMMANDS]
+  values.FELLED_LOGS = (O.stumps and data.felledLogs) or unused
+  values.FELLED_COMMAND = (O.stumps and data.felledCommand) or unused + 4
+  values.STUMP_LOGS = K.STUMP_LOGS
+  values.LAST_TREE_TYPE = layout.LAST_TREE_TYPE
+  values.TREE_STUMP_PICTURE = K.TREE_STUMP_PICTURE
+  values.APPLE_TYPE = APPLE_TYPE
+  values.APPLE_COMMAND = APPLE_COMMAND
+  values.APPLE_TICKS = appleTicks
+  values.APPLE_STUMP_VARIANT = K.APPLE_STUMP_VARIANT
+  values.APPLE_STUMP_PICTURE = K.APPLE_STUMP_PICTURE
+  values.DEAD_STAY = deadStay
+  values.GAME_MODE = rd32(scan(layout.AOB_GAME_MODE, "the game mode") + layout.GAME_MODE_OPERAND)
+  values.MAP_EDITOR = K.MAP_EDITOR
+  values.APPLE_DEAD_STAGE = K.APPLE_DEAD_STAGE
+  values.DEAD_STAGE = K.DEAD_STAGE
+  values.TREE_STAGE = TREE.STAGE
+  values.TREE_TRACKER = K.TREE_TRACKER
+  values.TILE_MAP = C.resolvePipette(G).tileMap
+  values.ROOM_FLAGS = roomFlags
+  values.STATIC_TYPE = K.STATIC_PLANT.type
+  values.STATIC_LYING = K.STATIC_PLANT.lying
+  values.STATIC_STAGE = K.STATIC_PLANT.stage
+  values.TREE_LYING = TREE.LYING
+  values.TREE_LOGS = TREE.LOGS
+  values.TREE_CHOPS = TREE.CHOPS
+  values.TREE_PICTURE = K.TREE_PICTURE
+  -- three scripts (one would not fit fasm's buffer), each given only the values it names
+  local function only(script, extra)
+    local used = {}
+    for name, value in pairs(values) do
+      if script:find(name, 1, true) then used[name] = value end
+    end
+    for name, value in pairs(extra or {}) do used[name] = value end
+    return used
+  end
+  local pick = core.allocateAssembly(templates.pickBit, only(templates.pickBit))
+  local second = templates.plantPlaced2 .. tail
+  local part2 = core.allocateAssembly(second, only(second, { PICK_BIT = pick }))
+  local first = templates.plantPlaced .. tail
+  C.patchJump(self, site, PLACE_TREE.createdSize, core.allocateAssembly(first, only(first, { PICK_BIT = pick, PART2 = part2 })))
 end
 
 -- What the vegetation preview shows: the colour table and cactus picture the next placement
 -- gives (random colours as the next random number gives them).
-function C.plantPreview(G, data, command, treeType, palette, shown, nextRandom)
+-- The ticked entry the next random choice gives (one of mask's bits), as pick_bit chooses it.
+local function nextTicked(mask, nextRandom)
+  local bits = {}
+  for b = 0, 31 do if mask & (1 << b) ~= 0 then bits[#bits + 1] = b end end
+  return bits[nextRandom(#bits) + 1]
+end
+
+function C.plantPreview(G, data, command, treeType, palette, shown, nextRandom, stage)
   if data.plantColour == nil then return palette, shown end
+  local mask = data.plantTicks ~= nil and command >= K.FIRST_PLANT_COMMAND and command <= K.LAST_PLANT_COMMAND
+    and rd32(tickMask(data, command)) or 0
   local colour = rd32(data.plantColour)
   local shrub = treeType >= K.SHRUB_TYPES.first and treeType <= K.SHRUB_TYPES.last
-  if colour ~= 0 and (shrub or data.plantColoursAll) then
+  if shrub and mask ~= 0 then
+    palette = nextTicked(mask, nextRandom)
+  elseif colour ~= 0 and (shrub or data.plantColoursAll) then
     if colour == K.RANDOM_COLOUR then palette = nextRandom(K.PLANT_COLOURS) else palette = colour - 1 end
   end
   local cactus = K.CACTI[command]
   local variant = rd32(data.plantVariant)
-  if cactus ~= nil and variant > 0 and rd32(data.plantVariantCommand) == command then
+  if cactus ~= nil and mask ~= 0 then
+    shown = cactus.first + nextTicked(mask, nextRandom)
+  elseif cactus ~= nil and variant > 0 and rd32(data.plantVariantCommand) == command then
     shown = cactus.first + variant - 1
+  end
+  if command == APPLE_COMMAND and data.appleVariants then
+    local v = nil
+    if mask ~= 0 then
+      v = nextTicked(mask, nextRandom) + 1
+    elseif variant > 0 and rd32(data.plantVariantCommand) == command then
+      v = variant
+    end
+    if v == K.APPLE_STUMP_VARIANT then
+      return 0, K.APPLE_STUMP_PICTURE
+    elseif v ~= nil and stage ~= nil then
+      palette = applePalette(v - 1, stage)
+    end
   end
   return palette, shown
 end

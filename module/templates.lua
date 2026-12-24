@@ -2654,6 +2654,49 @@ ret
 ]]
 
 -- For a filter without the mask.
+-- 77.2: the Save action (param 3) while the export copy is on: run it, then lua copies the file.
+templates.exportSave = [[
+cmp dword [ARMED],0
+je export_go
+cmp dword [esp+4],SAVE_PARAM
+jne export_go
+mov dword [WROTE],0
+push SAVE_PARAM
+call export_go
+add esp,4
+push eax
+call AFTER
+pop eax
+ret
+export_go:
+sub esp,0x3F4
+jmp BACK
+]]
+
+-- 77.2: a map loaded (prepareMap's first call): the export copy goes off.
+templates.exportReset = [[
+cmp dword [esp],RETURN_SITE
+jne reset_go
+mov dword [ARMED],0
+reset_go:
+jmp ORIGINAL
+]]
+
+-- 77.1: the Save dialog's own "Save" text left out (Extreme's editor draws its own label).
+templates.saveText = [[
+cmp dword [HIDE],0
+je save_text_go
+cmp esi,SAVE_PARAM
+jne save_text_go
+mov dword [HIDE],0
+add esp,16
+pop esi
+ret
+save_text_go:
+mov eax,[WIDTH]
+jmp BACK
+]]
+
 templates.alwaysYes = [[
 mov eax,1
 ret
@@ -3373,6 +3416,8 @@ cmp edx,CODE_SAVE
 je question_ours
 cmp edx,CODE_LOAD
 je question_ours
+cmp edx,CODE_EXPORT
+je question_ours
 push ebp
 xor ebp,ebp
 jmp BACK
@@ -3400,6 +3445,8 @@ cmp dword [PENDING],CODE_SAVE
 je answer_ours
 cmp dword [PENDING],CODE_LOAD
 je answer_ours
+cmp dword [PENDING],CODE_EXPORT
+je answer_ours
 cmp eax,0x17
 jne answer_back
 mov dword [REGULAR],0
@@ -3416,6 +3463,7 @@ ret
 -- the writer returns through regular_after, where lua puts the table back. (Its end is detoured
 -- by Autosave and Map PNG already.)
 templates.regularWrite = [[
+mov dword [WROTE],1
 cmp dword [REGULAR],0
 je regular_go
 mov eax,[esp+0x24]
@@ -3542,8 +3590,12 @@ jmp dword [TARGET]
 
 -- After createTree in placeTree (eax = the new tree's slot, 0 when none): the chosen colour
 -- table and cactus picture. The cactus picture comes from the slot's random number, so the
--- type's update runs again for it. Lua adds the end: the jump on (to the felled tree hook) or
--- the replaced `mov esi,eax / imul esi,esi,TREE_SIZE`.
+-- type's update runs again for it. Ticked entries of a panel (TICKS, one mask per command)
+-- give one of them at random instead. 76: the stumps and the apple stump become static plants
+-- (their tree room flags taken off first, as the type changes), the apple tree gets the chosen
+-- colour variant, a dead tree placed in the map editor gets the lowest age so it never goes.
+-- Lua adds the end: the jump on (to the felled tree hook) or the replaced `mov esi,eax / imul
+-- esi,esi,TREE_SIZE`.
 templates.plantPlaced = [[
 test eax,eax
 je plant_done
@@ -3555,6 +3607,27 @@ mov ebx,eax
 imul ecx,eax,TREE_SIZE
 add ecx,TREES
 movsx edx,word [ecx+TREE_TYPE]
+cmp edx,FIRST_SHRUB_TYPE
+jb colour_plain
+cmp edx,LAST_SHRUB_TYPE
+ja colour_plain
+movsx eax,word [esp+COMMAND_ON_STACK+16]
+cmp eax,FIRST_SHRUB1_COMMAND
+jb shrub_own
+cmp eax,LAST_SHRUB1_COMMAND
+ja shrub_own
+mov eax,FIRST_SHRUB1_COMMAND
+shrub_own:
+sub eax,FIRST_COMMAND
+cmp eax,TICK_COMMANDS
+jae colour_plain
+mov eax,[TICKS+eax*4]
+test eax,eax
+je colour_plain
+call PICK_BIT
+mov [ecx+TREE_PALETTE],eax
+jmp colour_done
+colour_plain:
 mov eax,[COLOUR]
 test eax,eax
 je colour_done
@@ -3588,6 +3661,16 @@ cmp edx,FIRST_CACTUS
 jb variant_done
 cmp edx,LAST_CACTUS
 ja variant_done
+movsx eax,word [esp+COMMAND_ON_STACK+16]
+sub eax,FIRST_COMMAND
+cmp eax,TICK_COMMANDS
+jae cactus_single
+mov eax,[TICKS+eax*4]
+test eax,eax
+je cactus_single
+call PICK_BIT
+jmp cactus_value
+cactus_single:
 mov eax,[VARIANT]
 test eax,eax
 je variant_done
@@ -3597,6 +3680,7 @@ cmp edx,[VARIANT_COMMAND]
 pop edx
 jne variant_done
 dec eax
+cactus_value:
 cmp edx,EIGHT_CACTUS
 jne three_cacti
 and dword [ecx+TREE_RNG],0xFFFFFFF8
@@ -3613,11 +3697,144 @@ call dword [UPDATE_TREE+edx*4]
 pop dword [LANDSCAPE]
 pop dword [CURRENT]
 variant_done:
+jmp PART2
+plant_done:
+]]
+
+-- The rest of it (Lua adds the same end).
+templates.plantPlaced2 = [[
+imul ecx,ebx,TREE_SIZE
+add ecx,TREES
+movsx edx,word [ecx+TREE_TYPE]
+cmp dword [FELLED_LOGS],STUMP_LOGS
+jne stump_done
+movsx eax,word [esp+COMMAND_ON_STACK+16]
+cmp eax,[FELLED_COMMAND]
+jne stump_done
+lea eax,[edx-1]
+cmp eax,LAST_TREE_TYPE-1
+ja stump_done
+mov eax,TREE_STUMP_PICTURE
+jmp make_static
+stump_done:
+cmp edx,APPLE_TYPE
+jne apple_done
+movsx eax,word [esp+COMMAND_ON_STACK+16]
+cmp eax,APPLE_COMMAND
+jne apple_done
+mov eax,[APPLE_TICKS]
+test eax,eax
+je apple_single
+call PICK_BIT
+inc eax
+jmp apple_have
+apple_single:
+cmp dword [VARIANT_COMMAND],APPLE_COMMAND
+jne apple_done
+mov eax,[VARIANT]
+test eax,eax
+je apple_done
+apple_have:
+cmp eax,APPLE_STUMP_VARIANT
+jne apple_colour
+mov eax,APPLE_STUMP_PICTURE
+jmp make_static
+apple_colour:
+dec eax
+and dword [ecx+TREE_RNG],0xFFFFFFF8
+or [ecx+TREE_RNG],eax
+push dword [CURRENT]
+mov [CURRENT],ebx
+push dword [LANDSCAPE]
+mov dword [LANDSCAPE],0
+call dword [UPDATE_TREE+APPLE_TYPE*4]
+pop dword [LANDSCAPE]
+pop dword [CURRENT]
+imul ecx,ebx,TREE_SIZE
+add ecx,TREES
+movsx edx,word [ecx+TREE_TYPE]
+apple_done:
+cmp byte [DEAD_STAY],0
+je plant_end
+cmp dword [GAME_MODE],MAP_EDITOR
+jne plant_end
+cmp edx,APPLE_TYPE
+jne dead_regular
+cmp dword [ecx+TREE_STAGE],APPLE_DEAD_STAGE
+jl plant_end
+jmp dead_keep
+dead_regular:
+lea eax,[edx-1]
+cmp eax,LAST_TREE_TYPE-1
+ja plant_end
+cmp dword [ecx+TREE_STAGE],DEAD_STAGE
+jl plant_end
+dead_keep:
+mov dword [ecx+TREE_TRACKER],0x80000000
+jmp plant_end
+make_static:
+push eax
+push ecx
+push 1
+push ebx
+mov ecx,TILE_MAP
+call ROOM_FLAGS
+pop ecx
+pop eax
+mov word [ecx+TREE_TYPE],STATIC_TYPE
+mov word [ecx+TREE_LYING],STATIC_LYING
+mov word [ecx+TREE_LOGS],0
+mov word [ecx+TREE_CHOPS],0
+mov dword [ecx+TREE_STAGE],STATIC_STAGE
+mov [ecx+TREE_PICTURE],eax
+mov dword [ecx+TREE_PALETTE],0
+jmp plant_end
+plant_end:
 pop ebx
 pop edx
 pop ecx
 pop eax
 plant_done:
+]]
+
+-- eax: a mask with a bit set; answers one of its set bits at random (the module's seed).
+templates.pickBit = [[
+push ecx
+push edx
+push esi
+mov esi,eax
+xor ecx,ecx
+mov edx,eax
+pick_count:
+test edx,edx
+je pick_counted
+lea eax,[edx-1]
+and edx,eax
+inc ecx
+jmp pick_count
+pick_counted:
+mov eax,[SEED]
+imul eax,eax,RANDOM_MULTIPLIER
+add eax,RANDOM_INCREMENT
+mov [SEED],eax
+shr eax,16
+xor edx,edx
+div ecx
+xor eax,eax
+pick_find:
+bt esi,eax
+jnc pick_next
+test edx,edx
+je pick_found
+dec edx
+pick_next:
+inc eax
+jmp pick_find
+pick_found:
+pop esi
+pop edx
+pop ecx
+ret
 ]]
 
 

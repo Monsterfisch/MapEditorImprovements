@@ -22,6 +22,16 @@ trees_plant_variants: "灌木颜色和仙人掌图片"
 trees_plant_variants_tooltip: "在“植被”中选择灌木或仙人掌时，会显示一行：灌木的全部 10 种颜色或仙人掌的每张图片，以及随机。"
 trees_plant_colours: "树木和仙人掌的颜色行"
 trees_plant_colours_tooltip: "在“植被”中选择树木或仙人掌时，上方会显示一行：默认（游戏的颜色）、颜色 1 到 10 或随机。"
+trees_dead_stay: "Dead trees stay"
+trees_dead_stay_tooltip: "Dead trees placed in the map editor (the two largest growth stages, and the dead apple tree) never disappear, also in games without this module."
+trees_stumps: "Tree stumps"
+trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
+trees_apple_variants: "Apple tree colours and stump"
+trees_apple_variants_tooltip: "Choosing the apple tree in Vegetation shows a row with its 7 colour variants, an apple tree stump and ? (the game's own choice)."
+trees_plant_ticks: "Tick boxes for random plants"
+trees_plant_ticks_tooltip: "The shrub, cactus and apple tree rows get a tick box on each picture. With some ticked, each plant placed is one of them at random."
+trees_stage_hint: "Growth stage 5 hint"
+trees_stage_hint_tooltip: "With growth stage 5 chosen, the felled tree row says that woodcutters leave such trees and that living ones go back to stage 4."
 trees_preview: 光标下预览植被
 trees_preview_tooltip: 在正常缩放下，将鼠标移到地图上即可预览所选树木或灌木。
 trees_no_stacking: 防止植被重叠堆放
@@ -232,6 +242,8 @@ map_settings_menu: 扩展地图设置
 map_settings_menu_tooltip: 在编辑器中按 Alt+,。拖动“Map size”滑块并松开，即可应用新尺寸。“转到地图”上方的“Map Settings”按钮默认开启。
 map_settings_extreme_maps: "Extreme 与普通地图"
 map_settings_extreme_maps_tooltip: "在 Crusader Extreme 中，编辑器的“保存地图”对话框在“保存”（现为“保存 (Extreme)”）上方新增“保存 (非 Extreme)”：地图将以普通 Crusader 可以载入的格式保存。放不下的单位和物体会在警告后被舍弃。在普通 Crusader 中，载入 Extreme 地图前会先询问，然后在载入时转换；文件本身保持不变。"
+map_settings_export_copy: "Export copy when saving maps"
+map_settings_export_copy_tooltip: "The editor's Save dialog gets a check box 'Export to: Maps' (Extreme) or 'Export to: MapsExtreme' (Crusader). Ticked, each saved map is also copied into that folder. If a map of that name is there, you choose: replace it, skip it or append a number (_E1, _E2, ...). The box is off after loading a map."
 map_settings_size_refresh: 缩小地图时立即生效
 map_settings_size_refresh_tooltip: 编辑时应用更小的地图尺寸并立即看到新边界。
 map_settings_camera_edge: 显示完整地图边缘

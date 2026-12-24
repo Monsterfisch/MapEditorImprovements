@@ -272,6 +272,11 @@ local function enable(self, config)
     felled = setting(config, "trees", "felled") == true,
     plantVariants = setting(config, "trees", "plant_variants") == true,
     plantColours = setting(config, "trees", "plant_colours") == true,
+    deadStay = setting(config, "trees", "dead_stay") == true,
+    stumps = setting(config, "trees", "felled") == true and setting(config, "trees", "stumps") == true,
+    appleVariants = setting(config, "trees", "apple") == true and setting(config, "trees", "apple_variants") == true,
+    plantTicks = setting(config, "trees", "plant_ticks") == true,
+    stageHint = setting(config, "trees", "felled") == true and setting(config, "trees", "stage_hint") == true,
     obstacles = setting(config, "trees", "obstacles") == true,
     rocksAndWater = setting(config, "trees", "rocks_and_water") == true,
     sortedRows = sortedRows,
@@ -479,10 +484,12 @@ local function enable(self, config)
       end
     end
   end
-  if setting(config, "map_settings", "extreme_maps") == true then
-    local ok, problem = pcall(C.enableExtremeMaps, self, self.landscape or {})
+  if setting(config, "map_settings", "extreme_maps") == true or setting(config, "map_settings", "export_copy") == true then
+    local ok, problem = pcall(C.enableExtremeMaps, self, self.landscape or {},
+      { extreme = setting(config, "map_settings", "extreme_maps") == true,
+        export = setting(config, "map_settings", "export_copy") == true })
     if not ok then
-      log(ERROR, "Converting Extreme maps is off.")
+      log(ERROR, "Converting Extreme maps and the export copy are off.")
       log(WARNING, tostring(problem))
     end
   end

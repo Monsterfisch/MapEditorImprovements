@@ -22,6 +22,16 @@ trees_plant_variants: "Cserjeszínek és kaktuszképek"
 trees_plant_variants_tooltip: "Cserje vagy kaktusz kiválasztásakor a Növényzetben megjelenik egy sor a cserje mind a 10 színével vagy a kaktusz minden képével, és Véletlen."
 trees_plant_colours: "Színsor fákhoz és kaktuszokhoz"
 trees_plant_colours_tooltip: "Fa vagy kaktusz kiválasztásakor a Növényzetben fölötte megjelenik egy sor: Alapértelmezett (a játék színe), 1–10. szín vagy Véletlen."
+trees_dead_stay: "Dead trees stay"
+trees_dead_stay_tooltip: "Dead trees placed in the map editor (the two largest growth stages, and the dead apple tree) never disappear, also in games without this module."
+trees_stumps: "Tree stumps"
+trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
+trees_apple_variants: "Apple tree colours and stump"
+trees_apple_variants_tooltip: "Choosing the apple tree in Vegetation shows a row with its 7 colour variants, an apple tree stump and ? (the game's own choice)."
+trees_plant_ticks: "Tick boxes for random plants"
+trees_plant_ticks_tooltip: "The shrub, cactus and apple tree rows get a tick box on each picture. With some ticked, each plant placed is one of them at random."
+trees_stage_hint: "Growth stage 5 hint"
+trees_stage_hint_tooltip: "With growth stage 5 chosen, the felled tree row says that woodcutters leave such trees and that living ones go back to stage 4."
 trees_preview: Növényzet előnézete a kurzor alatt
 trees_preview_tooltip: Normál nagyításnál mutass a térképre a választott fa vagy bokor előnézetéhez.
 trees_no_stacking: Egymásra rakott növényzet megakadályozása
@@ -232,6 +242,8 @@ map_settings_menu: Bővített térképbeállítások
 map_settings_menu_tooltip: Nyomd meg az „Alt+,” billentyűkombinációt. Húzd a „Map size” csúszkát, majd engedd el a méret alkalmazásához. A „Map Settings” gomb a „Térképre” fölött alapértelmezés szerint látható.
 map_settings_extreme_maps: "Extreme és normál térképek"
 map_settings_extreme_maps_tooltip: "A Crusader Extreme-ben a szerkesztő Térkép mentése ablaka „Mentés (nem Extreme)” gombot kap a Mentés (mostantól „Mentés (Extreme)”) fölé: a térképet úgy menti, hogy a normál Crusader betölthesse. A nem férő egységek és tárgyak figyelmeztetés után kimaradnak. A normál Crusaderben egy Extreme térkép betöltése előbb rákérdez, majd betöltéskor átalakítja; a fájl változatlan marad."
+map_settings_export_copy: "Export copy when saving maps"
+map_settings_export_copy_tooltip: "The editor's Save dialog gets a check box 'Export to: Maps' (Extreme) or 'Export to: MapsExtreme' (Crusader). Ticked, each saved map is also copied into that folder. If a map of that name is there, you choose: replace it, skip it or append a number (_E1, _E2, ...). The box is off after loading a map."
 map_settings_size_refresh: Kisebb térképek azonnali alkalmazása
 map_settings_size_refresh_tooltip: Szerkesztés közben azonnal alkalmazza a kisebb térképméretet, és rögtön látszanak az új szélek.
 map_settings_camera_edge: Teljes térképszél megjelenítése

@@ -122,6 +122,46 @@ options:
       type: boolean
       value: false
     header: '{{trees_plant_colours}}'
+  - url: map-editor-improvements.trees.dead_stay
+    name: map-editor-improvements-trees-dead-stay
+    text: '{{trees_dead_stay_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_dead_stay}}'
+  - url: map-editor-improvements.trees.stumps
+    name: map-editor-improvements-trees-stumps
+    text: '{{trees_stumps_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_stumps}}'
+  - url: map-editor-improvements.trees.apple_variants
+    name: map-editor-improvements-trees-apple-variants
+    text: '{{trees_apple_variants_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_apple_variants}}'
+  - url: map-editor-improvements.trees.plant_ticks
+    name: map-editor-improvements-trees-plant-ticks
+    text: '{{trees_plant_ticks_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_plant_ticks}}'
+  - url: map-editor-improvements.trees.stage_hint
+    name: map-editor-improvements-trees-stage-hint
+    text: '{{trees_stage_hint_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_stage_hint}}'
 - display: GroupBox
   category:
   - '{{qol}}'
@@ -1919,6 +1959,14 @@ options:
       type: boolean
       value: false
     header: '{{map_settings_extreme_maps}}'
+  - url: map-editor-improvements.map_settings.export_copy
+    name: map-editor-improvements-map-settings-export-copy
+    text: '{{map_settings_export_copy_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{map_settings_export_copy}}'
 - display: GroupBox
   category:
   - '{{qol}}'

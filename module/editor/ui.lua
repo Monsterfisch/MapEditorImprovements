@@ -180,6 +180,10 @@ local function makeTreeEntries(G, O, data, panel)
         add({ gm = gm, picture = felledPicture(most), palette = FELLED_PALETTE, param = K.RANDOM_FELLED,
           label = K.RANDOM_LABEL })
       end
+      -- 76.6: the stump, a static plant (see K.STATIC_PLANT)
+      if O.stumps then add({ gm = gm, picture = K.TREE_STUMP_PICTURE, palette = FELLED_PALETTE, param = K.STUMP_LOGS }) end
+      -- 76.8: woodcutters pass trees of growth stage 5 by
+      if O.stageHint and treeStage == K.STAGE_HINT_STAGE then list.title = localName(K.STAGE_HINT) end
     elseif O.shrubs and command >= SHRUB_COMMANDS[1] and command <= SHRUB_COMMANDS[#SHRUB_COMMANDS] then
       local random = O.randomMix and rd8(data.randomShrub) ~= 0
       for i, shrub in ipairs(SHRUB_COMMANDS) do
@@ -367,7 +371,12 @@ local function makePanel(G, O, data, panel, entries)
   local textWidth = core.exposeCode(G.textWidth, 4, 1)
   local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
   local labelBuffer = core.allocate(16, true)
+  local titleBuffer = core.allocate(256, true)
   local spriteBox = makeSpriteBoxes(G)
+  local function rgb(r, g, b)
+    if rd32(G.pixelFormat) == 0x565 then return ((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3) end
+    return ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)
+  end
 
   -- A button image's gm, picture and size; nil while it is not loaded.
   local function image(index)
@@ -427,7 +436,14 @@ local function makePanel(G, O, data, panel, entries)
       tallest = math.max(tallest, entry.box.height)
     end
 
-    local height = tallest + 2 * PANEL_PADDING + (list.labelRoom or 0)   -- labelRoom: labels above the pictures
+    -- labelRoom: labels above the pictures; a title (a line of text) above everything
+    local titleRoom, titleWidth = 0, 0
+    if list.title ~= nil then
+      titleRoom = K.PANEL_TITLE_ROOM
+      writeCString(titleBuffer, list.title)
+      titleWidth = textWidth(G.textManager, titleBuffer, #list.title, TOOLTIP_FONT)
+    end
+    local height = tallest + 2 * PANEL_PADDING + (list.labelRoom or 0) + titleRoom
     local sum = 0
     for _, entry in ipairs(list) do
       entry.width = entry.box.width + 2 * PANEL_PADDING
@@ -445,6 +461,7 @@ local function makePanel(G, O, data, panel, entries)
       gap = (room - sum) / (#list - 1)
     end
     local total = sum + gap * (#list - 1)
+    local boxTotal = math.max(total, titleWidth + 2 * PANEL_PADDING)
     local menuX = rd32(G.menu + MENU_X)
     -- Centred on the screen, moved by the panel's shift and lift, kept on the screen.
     local above = list.rectAbove or 0
@@ -452,23 +469,26 @@ local function makePanel(G, O, data, panel, entries)
     if onTopOf ~= nil then bottom = onTopOf.top - 2 * PANEL_GAP - K.PANEL_ROW_SPACE end
     local top = bottom - height
     panel.top = top
-    local x = math.max((screen - total) / 2 + (list.shift or 0), PANEL_MARGIN + PANEL_GAP) - menuX
+    local x = math.max((screen - boxTotal) / 2 + (list.shift or 0), PANEL_MARGIN + PANEL_GAP) - menuX
     local left = math.floor(x + 0.5)
+    local boxRight = math.floor(x + boxTotal + 0.5)
     -- Its box in the band, with the room above and the line there (the pipette's) when wider.
-    local inside = math.max(math.ceil(total), list.aboveWidth or 0)
-    lane.claim(data, panel, math.floor(x + (total - inside) / 2 + 0.5) - PANEL_GAP, top - PANEL_GAP - above,
+    local inside = math.max(math.ceil(boxTotal), list.aboveWidth or 0)
+    lane.claim(data, panel, math.floor(x + (boxTotal - inside) / 2 + 0.5) - PANEL_GAP, top - PANEL_GAP - above,
       inside + 2 * PANEL_GAP, height + 2 * PANEL_GAP + above)
+    x = x + (boxTotal - total) / 2
+    local entryTop = top + titleRoom
     for _, entry in ipairs(list) do
       entry.x = math.floor(x + 0.5)
       wr32(entry.item + ITEM_X, entry.x)
-      wr32(entry.item + ITEM_Y, top)
+      wr32(entry.item + ITEM_Y, entryTop)
       wr32(entry.item + ITEM_WIDTH, entry.width)
-      wr32(entry.item + ITEM_HEIGHT, height)
+      wr32(entry.item + ITEM_HEIGHT, height - titleRoom)
       if entry.param ~= nil then wr32(entry.item + ITEM_PARAM, entry.param) end
       wr16(entry.item + ITEM_HIDDEN, 0)
       x = x + entry.width + gap
     end
-    local right = math.floor(x - gap + 0.5)
+    local right = boxRight
     C.markRect(rect, left - PANEL_GAP, top - PANEL_GAP - above, right - left + 2 * PANEL_GAP,
       bottom - top + 2 * PANEL_GAP + above)
 
@@ -481,7 +501,7 @@ local function makePanel(G, O, data, panel, entries)
       offsetX + right + PANEL_GAP, offsetY + bottom + PANEL_GAP, BOX_BLEND)
     for _, entry in ipairs(list) do
       local l, r = offsetX + entry.x, offsetX + entry.x + entry.width - 1
-      local upper, lower = offsetY + top, offsetY + bottom - 1
+      local upper, lower = offsetY + entryTop, offsetY + bottom - 1
       if rd16(entry.item + ITEM_HOVERED) ~= 0 then
         roundedBox(G.pencil, l, upper, r, lower, BOX_BLEND)
       end
@@ -515,7 +535,23 @@ local function makePanel(G, O, data, panel, entries)
         wr32(G.textures + TEXTURES_MODE, mode)
       end
     end
-    -- Labels (the random mixes' "?"), at the top of their button.
+    -- 76.9: tick boxes over the pictures' bottom right corners (as the farm tile panel's)
+    local check = K.FARM_PANEL.check
+    for _, entry in ipairs(list) do
+      if entry.tick ~= nil then
+        wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
+        local bl, bt = offsetX + entry.x + entry.width - check - 1, offsetY + bottom - check - 1
+        local line = rgb(120, 112, 96)
+        colourBox(G.pencil, bl, bt, bl + check, bt + check, rgb(40, 36, 30))
+        colourBox(G.pencil, bl, bt, bl + check, bt + 1, line)
+        colourBox(G.pencil, bl, bt + check - 1, bl + check, bt + check, line)
+        colourBox(G.pencil, bl, bt, bl + 1, bt + check, line)
+        colourBox(G.pencil, bl + check - 1, bt, bl + check, bt + check, line)
+        if entry.ticked then colourBox(G.pencil, bl + 3, bt + 3, bl + check - 3, bt + check - 3, rgb(170, 160, 140)) end
+        wr32(G.pencil + PENCIL_TARGET, target)
+      end
+    end
+    -- Labels (the random mixes' "?"), at the top of their button; the title over them all.
     local layer = rd32(G.textLayer)
     wr32(G.textLayer, MAP_LAYER)
     for _, entry in ipairs(list) do
@@ -523,8 +559,12 @@ local function makePanel(G, O, data, panel, entries)
         writeCString(labelBuffer, entry.label)
         local width = textWidth(G.textManager, labelBuffer, #entry.label, TOOLTIP_FONT)
         shadowedText(G.textManager, labelBuffer, offsetX + entry.x + (entry.width - width) // 2,
-          offsetY + top + PANEL_PADDING, ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
+          offsetY + entryTop + PANEL_PADDING, ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
       end
+    end
+    if list.title ~= nil then
+      shadowedText(G.textManager, titleBuffer, offsetX + left + (right - left - titleWidth) // 2,
+        offsetY + top + 2, ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
     end
     wr32(G.textLayer, layer)
     if O.counts and rd8(data.shown) ~= 0 then

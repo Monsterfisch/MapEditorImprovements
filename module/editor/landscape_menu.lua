@@ -175,7 +175,7 @@ local function buildTable(G, O, bins)
   end
   local plantItems, colourItems = C.plantItemNames(O)
   for _, kind in ipairs(plantItems) do insert(vegetationEnd, kind) end
-  if O.shrubs or O.felled or O.plantVariants then insert(vegetationEnd, "panel") end
+  if O.shrubs or O.felled or O.plantVariants or O.appleVariants then insert(vegetationEnd, "panel") end
   for _, kind in ipairs(colourItems) do insert(vegetationEnd, kind) end
   if O.counts then insert(vegetationEnd, "numbers" .. VEGETATION) end
   if O.spreadOutlines then insert(vegetationEnd, "spreadOutline") end
@@ -786,7 +786,7 @@ local function buildTable(G, O, bins)
 
   -- The shrub and felled tree panels.
   local treePanel = nil
-  if O.shrubs or O.felled or O.plantVariants then
+  if O.shrubs or O.felled or O.plantVariants or O.appleVariants then
     local panel = { items = {}, shrubs = {}, felled = {}, images = {}, info = added.info }
     treePanel = panel
     if O.shrubs then
@@ -834,8 +834,8 @@ local function buildTable(G, O, bins)
         panel.items[#panel.items + 1] = added["felled" .. i]
       end
     end
-    if O.plantVariants then
-      C.preparePlantPanel({ G = G, data = data, added = added, plainButton = plainButton }, panel)
+    if O.plantVariants or O.appleVariants then
+      C.preparePlantPanel({ G = G, O = O, data = data, added = added, plainButton = plainButton }, panel)
     end
     for _, address in ipairs(panel.items) do
       guarded[#guarded + 1] = address
@@ -846,7 +846,7 @@ local function buildTable(G, O, bins)
     if O.felled then first, last = FIRST_TREE_COMMAND, LAST_TREE_COMMAND end
     local firstShrub, lastShrub = 1, 0
     if O.shrubs then firstShrub, lastShrub = SHRUB_COMMANDS[1], SHRUB_COMMANDS[#SHRUB_COMMANDS] end
-    if O.plantVariants then firstShrub, lastShrub = K.FIRST_PLANT_COMMAND, K.LAST_PLANT_COMMAND end
+    if O.plantVariants or O.appleVariants then firstShrub, lastShrub = K.FIRST_PLANT_COMMAND, K.LAST_PLANT_COMMAND end
     panelItem(added.panel, panel.items, first, last, firstShrub, lastShrub, pad, data.felledLogs, data.felledCommand)
   end
 
