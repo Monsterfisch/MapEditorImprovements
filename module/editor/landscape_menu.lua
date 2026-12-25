@@ -1046,6 +1046,7 @@ local function buildTable(G, O, bins)
       if O.burnt then log(ERROR, "The Burnt ground entry is off.") end
       if O.brushShapes or O.brushChance then log(ERROR, "Brush shapes and random chance are off.") end
       if O.sizeKeys then log(ERROR, "The brush size keys are off.") end
+      if O.keepHeightBox then log(ERROR, "The Keep ground height check box is off.") end
       log(WARNING, tostring(problem))
       data.brushes = nil
       for i = #guarded, count + 1, -1 do guarded[i] = nil end

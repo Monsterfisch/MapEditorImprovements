@@ -12,6 +12,14 @@ local rd32 = memory.rd32
 local rd8 = memory.rd8
 local patchJump = require("editor.menu_install").patchJump
 
+-- The Keep ground height check box (brush panel), one byte: on at the start with water.any_height,
+-- always 0 without it.
+function C.keepHeightFlag(on)
+  if C.keepHeightCell == nil then C.keepHeightCell = core.allocate(4, true) end
+  if on then core.writeByte(C.keepHeightCell, 1) end
+  return C.keepHeightCell
+end
+
 -- The moat panel's choice decides the mode the editor's moat click sends.
 function C.patchMoatClick(self, data)
   local site = scan(K.AOB_MOAT_CLICK, "the moat click")
@@ -28,6 +36,7 @@ function C.patchMoatModes(self, permanent, keepGround, anyHeight, dugKeep, keepH
   local base = C.moatModeAt
   local gameMode = rd32(scan(AOB_GAME_MODE, "the game mode") + GAME_MODE_OPERAND)
   local keepEditor = keepHeight and K.MAP_EDITOR or 0xFFFFFFFF
+  local keep = C.keepHeightFlag(keepHeight)
   local D = K.MOAT_MODE
   local site = base + D.site
   local plan = site + D.size
@@ -41,16 +50,15 @@ function C.patchMoatModes(self, permanent, keepGround, anyHeight, dugKeep, keepH
     expectBytes(test, { 0x83, 0xF8, 0x0C, 0x7E, 0x05, 0xE9 }, "the moat height test")
     patchJump(self, test, D.heightTestSize, core.allocateAssembly(templates.moatHeight, {
       PERMANENT = K.MOAT_PERMANENT_MODE, SKIP = test + D.heightTestSize + rd32(test + 6), PASS = site,
-      GAME_MODE = gameMode, KEEP_EDITOR = keepEditor,
+      GAME_MODE = gameMode, KEEP_EDITOR = keepEditor, KEEP = keep,
     }))
     C.moatHeightPatched = true
   end
   patchJump(self, site, D.size, core.allocateAssembly(templates.moatModes, {
     PERMANENT = permanent and K.MOAT_PERMANENT_MODE or 0xFFFFFFFF, KEEP_GROUND = keepGround and 1 or 0,
     DUG_KEEP = (permanent and dugKeep) and K.MOAT_DUG_KEEP_MODE or 0xFFFFFFFF,
-    PERMANENT_DROP = keepHeight and 0 or (anyHeight and K.MOAT_PERMANENT_DROP or 0xFF),
+    PERMANENT_DROP = anyHeight and K.MOAT_PERMANENT_DROP or 0xFF, KEEP = keep,
     UNPLAN = ~K.MOAT_PLANNED_FLAG & 0xFFFFFFFF, GAME_MODE = gameMode, KEEP_EDITOR = keepEditor,
-    LOWER_DUG = keepHeight and 0 or 1,
     ADD_ENTRY = readCallTarget(nextMode, D.addEntry, "the moat list entry"),
     LOGIC = rd32(plan + D.logic), HEIGHT = rd32(base + D.height), DECORATION = rd32(nextMode + D.decoration + 2),
     MOAT_FLAGS = K.MOAT_FLAGS, DUG = K.MOAT_DUG_FLAG, GROUND = K.GROUND_HEIGHT,
@@ -69,7 +77,7 @@ local function keepHeightAt(self, site, size, gameMode, what)
   local list = {}
   for i, b in ipairs(bytes) do list[i] = string.format("0x%02X", b) end
   patchJump(self, site, size, core.allocateAssembly(templates.keepHeight:gsub("ORIGINAL", "db " .. table.concat(list, ",")), {
-    GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR, BACK = site + size,
+    GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR, KEEP = C.keepHeightFlag(true), BACK = site + size,
   }))
 end
 function C.patchWaterAnyHeight(self)
@@ -92,13 +100,16 @@ function C.patchWaterAnyHeight(self)
   local picture = pictureBase + S.site
   expectBytes(pictureBase + S.tile - 2, { 0x8B, 0x82 }, "the swamp picture's tile")
   local high = picture + S.size + signed(rd32(picture + 5))
+  local F = K.SWAMP_FLAG
+  local flag = scan(K.AOB_SWAMP_FLAG, "the ground picture flag")
+  expectBytes(flag + F.done, F.doneBytes, "the ground picture flag")
   if not C.moatHeightPatched then
     local D = K.MOAT_MODE
     local test = base + D.heightTest
     expectBytes(test, { 0x83, 0xF8, 0x0C, 0x7E, 0x05, 0xE9 }, "the moat height test")
     patchJump(self, test, D.heightTestSize, core.allocateAssembly(templates.moatHeight, {
       PERMANENT = 0xFFFFFFFF, SKIP = test + D.heightTestSize + rd32(test + 6), PASS = base + D.site,
-      GAME_MODE = gameMode, KEEP_EDITOR = K.MAP_EDITOR,
+      GAME_MODE = gameMode, KEEP_EDITOR = K.MAP_EDITOR, KEEP = C.keepHeightFlag(true),
     }))
   end
   for _, site in ipairs(writes) do keepHeightAt(self, site, K.HEIGHT_WRITE_SIZE, gameMode) end
@@ -106,6 +117,9 @@ function C.patchWaterAnyHeight(self)
   keepHeightAt(self, beach, K.HEIGHTS_SIZE, gameMode)
   patchJump(self, picture, S.size, core.allocateAssembly(templates.swampPicture, {
     HIGH = high, TILE = rd32(pictureBase + S.tile), LOGIC = K.LOGIC_LAYER, MARSH = K.MARSH_FLAG, BACK = picture + S.size,
+  }))
+  patchJump(self, flag, F.size, core.allocateAssembly(templates.swampFlag, {
+    LOGIC = K.LOGIC_LAYER, MARSH = K.MARSH_FLAG, BACK = flag + F.size, DONE = flag + F.done,
   }))
 end
 

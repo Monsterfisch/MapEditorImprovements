@@ -1672,7 +1672,10 @@ je DONE
 test eax,DUG
 je moat_unplan
 cmp dword [GAME_MODE],KEEP_EDITOR
-je moat_unplan
+jne moat_ground
+cmp byte [KEEP],0
+jne moat_unplan
+moat_ground:
 mov byte [ecx+edx+HEIGHT],GROUND
 moat_unplan:
 and dword [ecx+edx*4+LOGIC],UNMOAT
@@ -1685,6 +1688,8 @@ and eax,UNMOAT_PLAIN
 or eax,DUG
 mov [ecx+edx*4+LOGIC],eax
 movzx eax,byte [ecx+edx+HEIGHT]
+cmp byte [KEEP],0
+jne moat_permanent_height
 sub eax,PERMANENT_DROP
 jge moat_permanent_height
 xor eax,eax
@@ -1712,9 +1717,8 @@ mov eax,[ecx+edx*4+LOGIC]
 and eax,UNPLAN
 or eax,DUG
 mov [ecx+edx*4+LOGIC],eax
-mov eax,LOWER_DUG
-test eax,eax
-je DONE
+cmp byte [KEEP],0
+jne DONE
 mov byte [ecx+edx+HEIGHT],0
 jmp DONE
 moat_game:
@@ -1729,7 +1733,10 @@ templates.moatHeight = [[
 cmp dword [ebp+0x1C],PERMANENT
 je moat_height_pass
 cmp dword [GAME_MODE],KEEP_EDITOR
-je moat_height_pass
+jne moat_height_test
+cmp byte [KEEP],0
+jne moat_height_pass
+moat_height_test:
 cmp eax,0x0C
 jle moat_height_pass
 jmp SKIP
@@ -1741,10 +1748,35 @@ jmp PASS
 -- done in the map editor.
 templates.keepHeight = [[
 cmp dword [GAME_MODE],MAP_EDITOR
-je keep_height_skip
+jne keep_height_write
+cmp byte [KEEP],0
+jne keep_height_skip
+keep_height_write:
 ORIGINAL
 keep_height_skip:
 jmp BACK
+]]
+
+-- updateLogicalTileMapRelatedSections deciding a tile's 0x8000 flag (its picture comes from the
+-- ground picture pass, which draws the swamp): above height 8 the game clears it on level ground and
+-- wherever a neighbour is higher or lower, and updateGfxLayer then gives the tile a land picture, or
+-- at a drop rocks and the rocky flag nobody walks over. Marsh tiles keep the flag at any height.
+templates.swampFlag = [[
+test eax,eax
+mov [esp+0x18],eax
+mov [esp+0x1C],edx
+test dword [esi+edi*4+LOGIC],MARSH
+jne swamp_flag_marsh
+test eax,eax
+jmp BACK
+swamp_flag_marsh:
+or dword [esi+edi*4+LOGIC],0x8000
+mov eax,[esp+0x14]
+shl eax,5
+add eax,esi
+mov [esp+0x2C],eax
+mov ebx,1
+jmp DONE
 ]]
 
 -- updateGfxLayer's land picture, replacing `cmp ecx,8 / jge HIGH` (ecx: the tile's height): a
@@ -4051,6 +4083,16 @@ lea eax,[edi+edi*2]
 mov esi,[esp+32]
 sub esi,[eax*4+ROWS]
 mov eax,[esp+20]
+test eax,eax
+jne brush_shape_noted
+mov ecx,[esp+12]
+sub ecx,PREVIEW_START
+cmp ecx,PREVIEW_SPAN
+jb brush_shape_noted
+mov [BR_PAINTED+4],esi
+mov [BR_PAINTED+8],edi
+mov dword [BR_PAINTED],1
+brush_shape_noted:
 mov edx,[BR_LIST]
 movsx ecx,byte [edx+eax*2]
 add esi,ecx

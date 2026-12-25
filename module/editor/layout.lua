@@ -15,7 +15,7 @@ local DEFAULTS = {
   textures = { burnt_ground = false, frozen_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
   water = { decorations = false, foam_on_sea = false, snow = false, any_height = false },
-  brushes = { full_shape = false, shapes = false, chance = false, size_keys = false, diagonal_rulers = false,
+  brushes = { full_shape = false, shapes = false, smooth_line = false, fill_gaps = false, chance = false, size_keys = false, diagonal_rulers = false,
     ruler_key = false, smaller_key = "oem_102", larger_key = "shift_oem_102", ruler_mode_key = "off" },
   undo = { enabled = false },
   pipette = { enabled = false, select_key_on = false, select_key = "letter_p", read_key_on = false, read_key = "ctrl",
@@ -795,6 +795,13 @@ K.MARSH_HEIGHT, K.BEACH_HEIGHT, K.HEIGHTS_SIZE = 7, 6, 26
 K.AOB_SWAMP_PICTURE = "8B 85 1C FF FF FF 0F B6 8C 10 ? ? ? ? 83 F9 08 0F 8D ? ? ? ? 8B 95 1C FF FF FF"
 K.SWAMP_PICTURE = { site = 14, size = 9, tile = 31 }
 K.MARSH_FLAG, K.LOGIC_LAYER = 0x20000000, 0x165160
+-- updateLogicalTileMapRelatedSections: `test eax,eax / mov [esp+18h],eax / mov [esp+1Ch],edx / jne`
+-- (eax the tile's height, esi TileMapState, edi the tile); DONE is past the 0x8000 flag's tests,
+-- `movsx eax,word [esi+edi*2+building]`.
+K.AOB_SWAMP_FLAG = "85 C0 89 44 24 18 89 54 24 1C 75 2D 8B 84 BE ? ? ? ? A9 00 00 10 00"
+K.SWAMP_FLAG = { size = 10, done = 0x10F, doneBytes = { 0x0F, 0xBF, 0x84, 0x7E } }
+-- The Keep ground height check box (brush panel): with the Water menu open, or one of these tools.
+K.KEEP_HEIGHT_TOOLS = { [17] = true, [8] = true }      -- swamp, beach
 -- Mode 5: dug moat that keeps the ground under it (the plain flag and the decoration byte, which
 -- mode 2 clears). Permanent moat on any height goes PERMANENT_DROP lower (at least 0).
 K.MOAT_DUG_KEEP, K.MOAT_DUG_KEEP_MODE = 3, 5
@@ -1747,7 +1754,15 @@ K.BRUSH_FOLLOW = 10
 -- 9 (dx = 0), swapped in pairs while the map is turned a quarter (orientation 6 or 2).
 K.BRUSH_LINES = { [6] = { 6, 7 }, [7] = { 7, 6 }, [8] = { 8, 9 }, [9] = { 9, 8 } }
 K.QUARTER_TURNS = { [6] = true, [2] = true }
-K.BRUSH_STATE = { active = 0, list = 4, chance = 8, seed = 12, tool = 16, saved = 20 }   -- saved: 8 dwords
+-- saved: 8 dwords; painted: 1 once a tool has painted (2 once the tick has seen it), then the
+-- painted centre's x and y
+K.BRUSH_STATE = { active = 0, list = 4, chance = 8, seed = 12, tool = 16, saved = 20, painted = 52, size = 64 }
+-- The smooth line across the drag: it is square to the way from a point BRUSH_LEASH tiles behind the
+-- mouse (pulled along like on a leash) to the mouse, once that way is BRUSH_LEASH_LEAST tiles long.
+K.BRUSH_LEASH, K.BRUSH_LEASH_LEAST = 4, 1.5
+K.BRUSH_ANGLE_DEFAULT, K.BRUSH_ANGLE_MOST, K.BRUSH_ANGLE_STEP = 90, 180, 5
+K.BRUSH_FIRST_LINE = 6                    -- shapes from here on are lines
+K.BRUSH_SWEEP_MOST, K.BRUSH_REACH = 4096, 127    -- tiles in one step of a drag; a list entry is a signed byte
 -- The brush button: `mov eax,[brush] / add eax,1 / cmp eax,7 / mov [brush],eax / jle / mov eax,1 /
 -- mov [brush],eax`, then rocks skip the even sizes, then `sar eax,1 / mov [half],eax /
 -- mov dword [reset],0 / ret`.

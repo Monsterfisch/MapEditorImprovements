@@ -204,7 +204,22 @@ local function shapeList(shape)
   end
   local address = core.allocate(#bytes, true)
   core.writeBytes(address, bytes)
-  return { address = address, counts = counts }
+  return { address = address, counts = counts, entries = entries }
+end
+
+-- The line at an angle (radians, map tiles) through the middle, nearest first, as long as the
+-- other shapes' radius in every direction.
+local function nearest(v) return v < 0 and -math.floor(0.5 - v) or math.floor(v + 0.5) end
+local function lineAt(angle, radius)
+  local ux, uy = math.cos(angle), math.sin(angle)
+  local major = math.max(math.abs(ux), math.abs(uy))
+  local list = { { 0, 0 } }
+  for i = 1, nearest(radius * major) do
+    local dx, dy = nearest(i * ux / major), nearest(i * uy / major)
+    list[#list + 1] = { dx, dy }
+    list[#list + 1] = { -dx, -dy }
+  end
+  return list
 end
 
 -- The panel's items (before the info button, so every tab has them) and the tick (before the
@@ -225,6 +240,8 @@ function C.brushItems(O)
     for i = 1, #K.BRUSH_SHAPES do panel[#panel + 1] = "brushOption" .. i end
   end
   if O.brushChance then panel[#panel + 1] = "brushChance" end
+  if O.brushShapes and O.brushSmooth then panel[#panel + 1] = "brushAngle" end
+  if O.keepHeightBox then panel[#panel + 1] = "brushKeep" end
   if #panel > 0 then panel[#panel + 1] = "brushPanel" end
   local ticks = {}
   if #panel > 0 or O.sizeKeys then ticks[1] = "brushTick" end
@@ -253,7 +270,7 @@ function C.brushMenu(M)
   local function stateOf(tool)
     local S = B.state[tool]
     if S == nil then
-      S = { shape = 1, chance = 100 }
+      S = { shape = 1, chance = 100, angle = K.BRUSH_ANGLE_DEFAULT }
       B.state[tool] = S
     end
     return S
@@ -262,7 +279,8 @@ function C.brushMenu(M)
   -- The brush hook's words and the lists (the hook itself goes in with C.patchBrushes).
   if B.hooked then
     local S = K.BRUSH_STATE
-    B.block = core.allocate(S.saved + 32, true)
+    B.block = core.allocate(S.size, true)
+    B.painted, B.sweep = B.block + S.painted, core.allocate(K.BRUSH_SWEEP_MOST * 2, true)
     B.active, B.list, B.chance = B.block + S.active, B.block + S.list, B.block + S.chance
     B.seed, B.tool, B.saved = B.block + S.seed, B.block + S.tool, B.block + S.saved
     B.lists = {}
@@ -278,11 +296,16 @@ function C.brushMenu(M)
   -- The line across the way the mouse moves over the map (map tiles), kept while it stands still.
   local follow, lastX, lastY = 9, nil, nil
   local followSetup, followFlat = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
-  local function followLine()
-    if rd32(G.onMap) == 0 then return follow end
+  local function cursorTile()
+    if rd32(G.onMap) == 0 then return nil end
     if rd32(R.flatView) ~= 0 then followFlat(R.viewport) else followSetup(R.viewport) end
     local x, y = rd32(R.mouseX), rd32(R.mouseY)
-    if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return follow end
+    if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return nil end
+    return x, y
+  end
+  local function followLine()
+    local x, y = cursorTile()
+    if x == nil then return follow end
     if lastX ~= nil and (x ~= lastX or y ~= lastY) then
       local dx, dy = x - lastX, y - lastY
       local ax, ay = math.abs(dx), math.abs(dy)
@@ -294,6 +317,124 @@ function C.brushMenu(M)
     lastX, lastY = x, y
     return follow
   end
+  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
+  local function down(key) return (asyncKey(key) % 0x10000) >= 0x8000 end
+
+  -- The smooth line across the drag: the way the mouse goes, from a point it pulls along behind it.
+  local tailX, tailY, way = nil, nil, 0
+  local function followWay(x, y)
+    if tailX == nil then tailX, tailY = x, y end
+    local dx, dy = x - tailX, y - tailY
+    local far = math.sqrt(dx * dx + dy * dy)
+    if far >= K.BRUSH_LEASH_LEAST then way = math.atan(dy, dx) end
+    if far > K.BRUSH_LEASH then
+      tailX, tailY = x - dx * K.BRUSH_LEASH / far, y - dy * K.BRUSH_LEASH / far
+    end
+  end
+  -- The lines while dragging: the brush also takes every tile the line passes on its way from where
+  -- the tool last painted (the brush hook notes that) to the mouse, so a fast drag leaves no gaps.
+  local wroteX, wroteY, wroteAngle = nil, nil, 0       -- what the last list was made for
+  local fromX, fromY, fromAngle = nil, nil, 0          -- where the tool last painted, and how
+  local missedX, missedY = nil, nil                    -- painted elsewhere than its list was made for
+  local strokeTool = nil
+  local function updateLine(tool, S, shape)
+    local size = math.max(1, math.min(#K.BRUSH_RADII, rd32(T + R.brushField)))
+    local x, y = cursorTile()
+    if x == nil then x, y = wroteX, wroteY end
+    if x == nil then return false end
+    local smooth = shape == K.BRUSH_FOLLOW
+    local angle = 0
+    if smooth then
+      followWay(x, y)
+      angle = math.floor(math.deg(way) + S.angle + 0.5) % 180
+    end
+    if not down(K.LEFT_BUTTON) or tool ~= strokeTool then
+      wr32(B.painted, 0)
+      fromX, missedX, strokeTool = nil, nil, tool
+    elseif rd32(B.painted) == 1 then
+      wr32(B.painted, 2)
+      local px, py = rd32(B.painted + 4), rd32(B.painted + 8)
+      missedX, missedY = nil, nil
+      if fromX ~= nil and (px ~= wroteX or py ~= wroteY) then missedX, missedY = fromX, fromY end
+      fromX, fromY, fromAngle = px, py, wroteAngle
+    end
+    local sweeping = O.brushFill and fromX ~= nil and (fromX ~= x or fromY ~= y or missedX ~= nil)
+    local key = string.format("%d/%d/%d/%d/%d", tool, shape, S.chance, size, angle)
+    if sweeping then
+      key = string.format("%s/%d/%d/%d/%d/%d", key, fromX - x, fromY - y, fromAngle,
+        missedX and missedX - x or 999, missedX and missedY - y or 999)
+    end
+    wroteX, wroteY, wroteAngle = x, y, angle
+    if key == current then return true end
+    local radius = K.BRUSH_RADII[size]
+    local fixed = nil
+    if not smooth then
+      fixed = {}
+      for i = 1, B.lists[shape].counts[size] do fixed[i] = B.lists[shape].entries[i] end
+    end
+    local function lineFor(degrees) return fixed or lineAt(math.rad(degrees), radius) end
+    local bytes, seen = {}, {}
+    local function add(line, ox, oy)
+      for _, entry in ipairs(line) do
+        local dx, dy = entry[1] + ox, entry[2] + oy
+        local id = dx * 1024 + dy
+        if not seen[id] and math.abs(dx) <= K.BRUSH_REACH and math.abs(dy) <= K.BRUSH_REACH
+            and #bytes < K.BRUSH_SWEEP_MOST * 2 then
+          seen[id] = true
+          bytes[#bytes + 1] = dx & 0xFF
+          bytes[#bytes + 1] = dy & 0xFF
+        end
+      end
+    end
+    add(lineFor(angle), 0, 0)
+    if sweeping then
+      -- the height tools add up: their last line is not painted a second time
+      local once = false
+      for _, heightTool in ipairs(K.HEIGHT_TOOLS) do once = once or heightTool == tool end
+      local turn = smooth and (fromAngle - angle + 90) % 180 - 90 or 0
+      if once then
+        for _, entry in ipairs(lineFor(fromAngle)) do
+          seen[(entry[1] + fromX - x) * 1024 + entry[2] + fromY - y] = true
+        end
+      end
+      -- from the mouse back, one tile along x or y at a time, turning on the way
+      local function walkBack(ax, ay, bx, by, startTurn, endTurn)
+        local nx, ny = math.abs(bx - ax), math.abs(by - ay)
+        local steps = math.max(1, nx + ny)
+        local parts = math.max(1, math.ceil(math.abs(endTurn - startTurn) * math.pi / 180 * radius * 2 / steps))
+        local i, j = 0, 0
+        for step = 1, steps do
+          for part = 1, parts do
+            local degrees = angle + startTurn + (endTurn - startTurn) * (step - 1 + part / parts) / steps
+            local line = lineFor(degrees)
+            add(line, ax + (bx > ax and i or -i), ay + (by > ay and j or -j))
+          end
+          if i < nx and (j >= ny or (i + 0.5) * ny <= (j + 0.5) * nx) then i = i + 1 elseif j < ny then j = j + 1 end
+          add(lineFor(angle + startTurn + (endTurn - startTurn) * step / steps),
+            ax + (bx > ax and i or -i), ay + (by > ay and j or -j))
+        end
+      end
+      walkBack(0, 0, fromX - x, fromY - y, 0, turn)
+      if missedX ~= nil and not once then
+        walkBack(fromX - x, fromY - y, missedX - x, missedY - y, turn, turn)
+      end
+      -- a single tile the rounded, turning lines leave out between them
+      for i = 1, #bytes, 2 do
+        local dx, dy = signed8(bytes[i]) + 1, signed8(bytes[i + 1])
+        local id = dx * 1024 + dy
+        if not seen[id] and seen[id + 1024] and seen[id + 1] and seen[id - 1] then add({ { dx, dy } }, 0, 0) end
+      end
+    end
+    core.writeBytes(B.sweep, bytes)
+    for n = 1, #K.BRUSH_RADII do wr32(R.brushSizes + n * 4, #bytes // 2) end
+    wr32(B.list, B.sweep)
+    wr32(B.chance, S.chance)
+    wr32(B.tool, tool)
+    wr32(B.active, 1)
+    current = key
+    return true
+  end
+
   local function updateBrush()
     if not B.hooked or not B.installed then return end
     if rd32(B.active) == 0 then current = nil end           -- put back by the frame routine
@@ -303,7 +444,11 @@ function C.brushMenu(M)
     local shape = S ~= nil and S.shape or 1
     local line = K.BRUSH_LINES[shape]
     if line ~= nil then shape = line[K.QUARTER_TURNS[rd32(T + K.TILE_MAP.orientation)] and 2 or 1] end
-    if shape == K.BRUSH_FOLLOW then shape = followLine() end       -- map tile lists already
+    if shape == K.BRUSH_FOLLOW and not O.brushSmooth then shape = followLine() end       -- map tile lists already
+    if shape == K.BRUSH_FOLLOW or (O.brushFill and shape >= K.BRUSH_FIRST_LINE) then
+      if updateLine(tool, S, shape) then return end
+      shape = 9
+    end
     local key = wanted and string.format("%d/%d/%d", tool, shape, S.chance) or nil
     if key == current then return end
     if not wanted then
@@ -340,8 +485,6 @@ function C.brushMenu(M)
     wr32(half, n >> 1)
     wr32(reset, 0)
   end
-  local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
-  local function down(key) return (asyncKey(key) % 0x10000) >= 0x8000 end
   local function editor() return rd32(R.gameMode) == K.MAP_EDITOR end
   local function typing() return rd32(R.menuGuard) ~= -1 end
   -- A key press only asks for the step; the brush tick (in the game's own frame) makes it.
@@ -495,7 +638,8 @@ function C.brushMenu(M)
   if panel == nil then return end
   -- The panel: the ruin entries while the Textures menu is shown, the shape list and the chance
   -- slider while a brush tool is chosen.
-  local items = { all = {}, ruins = {}, options = {}, shape = added.brushShape, chance = added.brushChance }
+  local items = { all = {}, ruins = {}, options = {}, shape = added.brushShape, chance = added.brushChance,
+    angle = added.brushAngle, keep = added.brushKeep }
   local function clickable(address, fn, what)
     wr32(address + ITEM_TYPE, TYPE_CLICKABLE)
     wr32(address + ITEM_ACTION, C.luaPad(fn, what))
@@ -535,8 +679,25 @@ function C.brushMenu(M)
       local tool = rd32(G.subtype)
       if not B.tools[tool] then return end
       stateOf(tool).chance = valueAt(items.chance)
-      drag = true
+      drag = "chance"
     end, "the random chance slider")
+  end
+  local function angleAt()
+    local step = K.BRUSH_ANGLE_STEP
+    return (((valueAt(items.angle) - 1) * K.BRUSH_ANGLE_MOST // 99 + step // 2) // step) * step
+  end
+  if items.angle ~= nil then
+    clickable(items.angle, function()
+      local tool = rd32(G.subtype)
+      if not B.tools[tool] then return end
+      stateOf(tool).angle = angleAt()
+      drag = "angle"
+    end, "the line angle slider")
+  end
+  local keepFlag = nil
+  if items.keep ~= nil then
+    keepFlag = C.keepHeightFlag(false)
+    clickable(items.keep, function() core.writeByte(keepFlag, 1 - core.readByte(keepFlag)) end, "the Keep ground height check box")
   end
   local leftHeld = function() return down(K.LEFT_BUTTON) end
 
@@ -587,7 +748,9 @@ function C.brushMenu(M)
     local tool = rd32(G.subtype)
     local S = B.tools[tool] and stateOf(tool) or nil
     if drag then
-      if not leftHeld() or S == nil then drag = false else S.chance = valueAt(items.chance) end
+      if not leftHeld() or S == nil then drag = false
+      elseif drag == "angle" then S.angle = angleAt()
+      else S.chance = valueAt(items.chance) end
     end
     local rows = {}
     if #items.ruins > 0 and rd32(G.activeTab) == TEXTURES then
@@ -597,11 +760,19 @@ function C.brushMenu(M)
       end
       rows[#rows + 1] = row
     end
+    if keepFlag ~= nil and (rd32(G.activeTab) == K.WATER or K.KEEP_HEIGHT_TOOLS[tool]) then
+      rows[#rows + 1] = { { item = items.keep, check = core.readByte(keepFlag) ~= 0, label = "Keep ground height" } }
+    end
+    if S ~= nil and items.angle ~= nil and S.shape == K.BRUSH_FOLLOW then
+      rows[#rows + 1] = { { item = items.angle, slider = true, label = string.format("Angle to the drag %d", S.angle),
+        widest = "Angle to the drag 180", part = S.angle / K.BRUSH_ANGLE_MOST } }
+    end
     if S ~= nil and (items.shape ~= nil or items.chance ~= nil) then
       local row = {}
       if items.shape ~= nil then row[#row + 1] = { item = items.shape, list = true } end
       if items.chance ~= nil then
-        row[#row + 1] = { item = items.chance, slider = true, label = string.format("Random chance %d%%", S.chance) }
+        row[#row + 1] = { item = items.chance, slider = true, label = string.format("Random chance %d%%", S.chance),
+          widest = "Random chance 100%", part = (S.chance - 1) / 99 }
       end
       rows[#rows + 1] = row
     else
@@ -624,7 +795,9 @@ function C.brushMenu(M)
           element.width = width(shapeLabel) + TOOLTIP_PADDING + shapeWidth + 3 * TOOLTIP_PADDING + width("v")
         elseif element.slider then
           element.track = P.slider
-          element.width = width("Random chance 100%") + TOOLTIP_PADDING + P.slider
+          element.width = width(element.widest) + TOOLTIP_PADDING + P.slider
+        elseif element.check ~= nil then
+          element.width = box + TOOLTIP_PADDING + width(element.label)
         else
           element.width = width(element.label) + 2 * TOOLTIP_PADDING
         end
@@ -691,6 +864,9 @@ function C.brushMenu(M)
         if element.list then
           element.headX = l + width(shapeLabel) + TOOLTIP_PADDING
           outline(element.headX, t + 3, l + element.width, t + box - 3)
+        elseif element.check ~= nil then
+          outline(l + 5, t + 5, l + box - 5, t + box - 5)
+          if element.check then colourBox(G.pencil, l + 9, t + 9, l + box - 9, t + box - 9, white) end
         elseif element.button then
           outline(l, t + 3, l + element.width, t + box - 3)
           if element.chosen then outline(l + 1, t + 4, l + element.width - 1, t + box - 4) end
@@ -699,7 +875,7 @@ function C.brushMenu(M)
           local middle = t + box // 2
           local st, sb = middle - P.sliderHeight // 2, middle + P.sliderHeight // 2
           roundedBox(G.pencil, sl, st, sl + element.track, sb, BOX_BLEND)
-          local filled = sl + (element.track * (S.chance - 1)) // 99
+          local filled = sl + math.floor(element.track * element.part)
           colourBox(G.pencil, sl, middle - 1, filled, middle + 1, white)
           colourBox(G.pencil, filled - 2, st - 3, filled + 2, sb + 3, white)
           outline(sl, st, sl + element.track, sb)
@@ -718,6 +894,8 @@ function C.brushMenu(M)
           write(shapeLabel, l, textY)
           write(K.BRUSH_SHAPES[S.shape], element.headX + TOOLTIP_PADDING, textY)
           write("v", l + element.width - TOOLTIP_PADDING - width("v"), textY)
+        elseif element.check ~= nil then
+          write(element.label, l + box + TOOLTIP_PADDING, textY)
         elseif element.button then
           write(element.label, l + TOOLTIP_PADDING, textY)
         else
@@ -796,7 +974,7 @@ function C.patchBrushes(self, G, data)
     SUBTYPE = G.subtype, GAME_MODE = R.gameMode, MAP_EDITOR = K.MAP_EDITOR,
   })
   patchJump(self, entry, E.size, C.assemble("brushShape", {
-    BR_ACTIVE = B.active, BR_LIST = B.list, BR_CHANCE = B.chance, BR_SEED = B.seed,
+    BR_ACTIVE = B.active, BR_LIST = B.list, BR_CHANCE = B.chance, BR_SEED = B.seed, BR_PAINTED = B.painted,
     ROWS = R.rows, VALID = C.resolveValidTiles(), MAP_SIZE = K.MAP_SIZE,
     PREVIEW_START = R.previewSite, PREVIEW_SPAN = K.BRUSH_PREVIEW_SPAN,
     MODE_ZERO = modeZero, BACK = entry + E.size,

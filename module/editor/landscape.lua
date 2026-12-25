@@ -34,7 +34,7 @@ local function hasMenuOptions(O)
     or O.undo or O.pipette or O.treePreview or O.maxHeight or O.heightTools or O.lostRocks
     or O.lostShrubs or O.textureMask or O.birdButtons or O.animalBin or O.groupWarning or O.eraserChoice or O.eraseGulls
     or O.spreadOrder or O.spreadOutlines or O.compass or O.rockPlaced or O.tileTools or O.belowObjects or O.rockGround
-    or O.plantVariants or O.plantColours or O.appleVariants or O.deadStay or O.stumps or O.ruins or O.burnt or O.frozenGround or O.frozenWater or O.brushShapes or O.brushChance or O.sizeKeys
+    or O.plantVariants or O.plantColours or O.appleVariants or O.deadStay or O.stumps or O.ruins or O.burnt or O.frozenGround or O.frozenWater or O.brushShapes or O.brushChance or O.keepHeightBox or O.sizeKeys
     or O.rulers or O.rulerKey
 end
 

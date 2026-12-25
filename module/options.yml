@@ -1385,6 +1385,24 @@ options:
       - name: f12
         text: '{{key_f12}}'
     header: '{{brushes_ruler_mode_key}}'
+  - url: map-editor-improvements.brushes.smooth_line
+    name: map-editor-improvements-brushes-smooth-line
+    text: '{{brushes_smooth_line_tooltip}}'
+    display: UCP2Switch
+    enabled: map-editor-improvements.brushes.shapes == true
+    contents:
+      type: boolean
+      value: false
+    header: '{{brushes_smooth_line}}'
+  - url: map-editor-improvements.brushes.fill_gaps
+    name: map-editor-improvements-brushes-fill-gaps
+    text: '{{brushes_fill_gaps_tooltip}}'
+    display: UCP2Switch
+    enabled: map-editor-improvements.brushes.shapes == true
+    contents:
+      type: boolean
+      value: false
+    header: '{{brushes_fill_gaps}}'
   - url: map-editor-improvements.brushes.chance
     name: map-editor-improvements-brushes-chance
     text: '{{brushes_chance_tooltip}}'
