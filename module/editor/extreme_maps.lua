@@ -822,7 +822,9 @@ local function enableExport(self, Q, draw, gameMode, extreme, G)
     error(MODULE_NAME .. ": the Save action is not the one this module knows")
   end
   -- A map loaded (prepareMap's first call, not history's own calls): the toggle goes off.
-  local block = scan(K.AOB_PREPARE_BLOCK, "the map preparation")
+  -- shared: the undo history patches these bytes
+  C.prepareBlockAt = C.prepareBlockAt or scan(K.AOB_PREPARE_BLOCK, "the map preparation")
+  local block = C.prepareBlockAt
   local resetStub = C.assemble("exportReset", { ARMED = armed, RETURN_SITE = block + 5, ORIGINAL = readCallTarget(block, 0, "the map preparation") })
 
   -- The toggle: Extreme below Save (Non-Extreme); regular Crusader moves Save up for it.

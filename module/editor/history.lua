@@ -64,7 +64,9 @@ function C.enableUndo(self)
   U.released = true      -- the mouse buttons were up since the last map edit
 
   -- What the game works out from the map after loading it (prepareMap's own calls).
-  local block = scan(K.AOB_PREPARE_BLOCK, "the map preparation")
+  -- shared: the undo history patches these bytes
+  C.prepareBlockAt = C.prepareBlockAt or scan(K.AOB_PREPARE_BLOCK, "the map preparation")
+  local block = C.prepareBlockAt
   local P = K.PREPARE
   local tileMap = rd32(scan(K.AOB_ROCK_PREVIEW, "the tile map") + K.ROCK_PREVIEW.tileMap)
   local pathFinding, buildingsState = rd32(block + P.pathFinding), rd32(block + P.buildings)
