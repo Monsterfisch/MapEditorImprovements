@@ -275,6 +275,9 @@ local function enable(self, config)
     deadStay = setting(config, "trees", "dead_stay") == true,
     stumps = setting(config, "trees", "felled") == true and setting(config, "trees", "stumps") == true,
     appleVariants = setting(config, "trees", "apple") == true and setting(config, "trees", "apple_variants") == true,
+    youngApple = setting(config, "trees", "apple") == true and setting(config, "trees", "apple_variants") == true
+      and setting(config, "trees", "young_apple") == true,
+    deadPictures = setting(config, "trees", "dead_pictures") == true,
     plantTicks = setting(config, "trees", "plant_ticks") == true,
     stageHint = setting(config, "trees", "felled") == true and setting(config, "trees", "stage_hint") == true,
     obstacles = setting(config, "trees", "obstacles") == true,
@@ -309,6 +312,7 @@ local function enable(self, config)
     eraserChoice = setting(config, "eraser", "choice") == true,
     eraseWalls = setting(config, "eraser", "walls") == true,
     eraseGulls = setting(config, "eraser", "seagulls") == true,
+    eraseEntities = setting(config, "eraser", "choice") == true and setting(config, "eraser", "entities") == true,
     spreadOrder = spreadOrder,
     spreadOutlines = setting(config, "trees", "spread_outlines") == true,
     compass = setting(config, "menu", "compass") == true,
@@ -330,6 +334,7 @@ local function enable(self, config)
     undo = self.undo,
   }
   if O.eraseWalls and O.eraserChoice and layout.K.ERASER_MODES[layout.K.ERASE_WALLS + 1] == nil then table.insert(layout.K.ERASER_MODES, layout.K.ERASE_WALLS_MODE) end
+  if O.eraseEntities then table.insert(layout.K.ERASER_MODES, layout.K.ERASE_ENTITIES_MODE) end
   if setting(config, "pipette", "enabled") == true then
     O.pipette = {
       selectKeyOn = selectKey ~= nil, selectKey = selectKey,
@@ -363,6 +368,7 @@ local function enable(self, config)
     farmDelete = setting(config, "castle", "farm_tiles_delete") == true,
     frozenGateTiles = setting(config, "castle", "frozen_gate_tiles") == true,
     buildingPartTiles = setting(config, "castle", "building_part_tiles") == true,
+    effectPanel = setting(config, "castle", "effect_panel") == true,
     playerTransfer = setting(config, "castle", "player_transfer") == true,
     randomRuins = setting(config, "castle", "random_ruins") == true,
     variantCounts = setting(config, "castle", "variant_counts") == true,
@@ -438,7 +444,7 @@ local function enable(self, config)
       or castle.moatRemoval or castle.ruinedCathedral or castle.allPlayers or castle.allKeeps or castle.playerZero or castle.keepCrests or castle.wallTools
       or castle.keepGround or castle.rotation or castle.compass or castle.unitColour or castle.playerSelect
       or castle.farmTiles or castle.stonePiles or castle.randomRuins
-      or castle.frozenGateTiles or castle.buildingPartTiles or castle.playerTransfer then
+      or castle.frozenGateTiles or castle.buildingPartTiles or castle.effectPanel or castle.playerTransfer then
     local ok, problem = pcall(C.enable, self, castle)
     if not ok then
       log(ERROR, "Castle editor menu changes are off.")

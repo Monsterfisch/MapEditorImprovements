@@ -76,7 +76,7 @@ K.AOB_NEW_GULL = "BB 01 00 00 00 8D B7 ? ? ? ? 66 83 7E 08 00 74"
 K.NEW_GULL = { first = 7, limit = 0x42 }
 K.ENTITY = { size = 0xE8, state = 0x28, kind = 0x2A, uid = 0x30, tile = 0x4C }
 K.GULL = { size = 0x64, uid = 4, state = 8 }
-K.ENTITY_ALIVE, K.CROW_ENTITY = 2, 0x1C
+K.ENTITY_ALIVE, K.CROW_ENTITY, K.GULL_ENTITY = 2, 0x1C, 0x1D
 -- Alt + E in the map editor: `mov ecx, units / call deleteAllAnimals`.
 K.AOB_DELETE_ANIMALS = "83 F8 11 74 1A 83 F8 0C 74 15 83 F8 0E 0F 85 ? ? ? ? 39 2D ? ? ? ? 0F 85 ? ? ? ? B9 ? ? ? ? E8"
 K.DELETE_ANIMALS = { units = 0x20, call = 0x24 }
@@ -94,6 +94,9 @@ K.ERASER_MODES = {                       -- in the order of the numbers above
 -- any player, nothing else.
 K.ERASE_WALLS = 6
 K.ERASE_WALLS_MODE = { label = "Walls", build = 31 }
+-- 78.6: Erase entities (mode 7): flags, braziers, skulls and effects of any player.
+K.ERASE_ENTITIES = 7
+K.ERASE_ENTITIES_MODE = { label = "Entities", build = 120, number = K.ERASE_ENTITIES }
 -- findBuildingOrWallAt: the tile rows (`mov eax,[eax*4+rows]`), the building map (`movsx edi,
 -- word [ecx+eax*2+map]`) and the tile flags (`test dword [ecx+eax*4+flags],0x100`).
 K.ERASE_FIND = { rows = 0x14, building = 0x27, logic = 0x54 }
@@ -388,6 +391,11 @@ function C.eraserMenu(M)
     if mode.build ~= nil and B ~= nil and B.buttons[0] ~= nil and B.buttons[0][mode.build] ~= nil then
       return B.buttons[0][mode.build].image
     end
+    if mode.number ~= nil and B ~= nil then      -- a button of another tab
+      for _, buttons in pairs(B.buttons) do
+        if buttons[mode.build] ~= nil then return buttons[mode.build].image end
+      end
+    end
     return nil
   end
   local panel = { items = {}, info = added.info }
@@ -395,20 +403,20 @@ function C.eraserMenu(M)
   for i, mode in ipairs(K.ERASER_MODES) do
     local into = added["eraserMode" .. i]
     wr32(into + ITEM_TYPE, TYPE_CLICKABLE)
-    wr32(into + ITEM_ACTION, C.luaPad(function() wr32(E.mode, i - 1) end, "the eraser panel"))
+    wr32(into + ITEM_ACTION, C.luaPad(function() wr32(E.mode, mode.number or i - 1) end, "the eraser panel"))
     wr32(into + ITEM_RENDER_TYPE, RENDER_NONE)
     wr16(into + ITEM_HIDDEN, 1)
     panel.items[i] = into
     M.guarded[#M.guarded + 1] = into
     M.guarded[#M.guarded + 1] = 0
-    entries[i] = { item = into, label = mode.label, image = eraserImage, image2 = imageOf(mode) }
+    entries[i] = { item = into, number = mode.number or i - 1, label = mode.label, image = eraserImage, image2 = imageOf(mode) }
   end
   local paint = makePanel(G, { counts = false }, data, panel, function(subtype)
     if subtype ~= K.ERASER_TOOL then return {} end
     local list = {}
     for i, entry in ipairs(entries) do
       list[i] = { item = entry.item, image = entry.image, image2 = entry.image2, label = entry.label,
-        chosen = rd32(E.mode) == i - 1, minWidth = K.ERASER_ENTRY_WIDTH }
+        chosen = rd32(E.mode) == entry.number, minWidth = K.ERASER_ENTRY_WIDTH }
     end
     list.labelRoom = K.PIPETTE_LABEL_ROOM
     return list
@@ -421,10 +429,11 @@ end
 
 -- The eraser follows the choice: all three of its loops, in both of its functions (the brush
 -- and the area version), and with All or Animals it takes seagulls too.
-function C.patchEraserChoice(self, G, choice, gulls)
+function C.patchEraserChoice(self, G, choice, gulls, entities)
   pcall(C.eraseTables)                     -- before this patch hides them from the search
   local E = C.eraserWords()
-  local D = gulls and C.resolveBirds(G)
+  local D = (gulls or entities) and C.resolveBirds(G)
+  local decorated = entities and rd32(scan(K.AOB_DESTROY_ENTITIES, "the entity removal") + K.DESTROY_ENTITIES_LAYER) or 0
   local sites = C.eraseSites()
   local buildings = memory.scanAll(K.AOB_ERASE_BUILDING, K.ERASE_SITES + 1)
   local units = memory.scanAll(K.AOB_ERASE_UNIT, K.ERASE_SITES + 1)
@@ -479,7 +488,7 @@ function C.patchEraserChoice(self, G, choice, gulls)
         ANIMAL_TYPES = K.ANIMAL_TYPES, ANIMALS = animalTable, BACK = found + u.size,
       })) }
     end
-    if gulls then
+    if gulls or entities then
       local site = nil
       for _, back in ipairs(u.mapBack) do
         if rd8(found - back) & 0xFF == 0x0F and rd8(found - back + 1) & 0xFF == 0xBF
@@ -489,6 +498,9 @@ function C.patchEraserChoice(self, G, choice, gulls)
       end
       if site == nil then error(MODULE_NAME .. ": the eraser's unit loop is not the one this module knows") end
       patches[#patches + 1] = { site = site, size = 8, stub = C.assemble("eraseGulls", with({
+        GULLS_ON = gulls and 1 or 0, ENTITIES_ON = entities and 1 or 0, MODE_ENTITIES = K.ERASE_ENTITIES,
+        ENTITY_LIVE = K.ENTITY.state, ENTITY_KIND = K.ENTITY.kind, CROW_KIND = K.CROW_ENTITY, GULL_KIND = K.GULL_ENTITY,
+        FIRST_DECORATION = K.DECORATION_KINDS.first, LAST_DECORATION = K.DECORATION_KINDS.last, DECORATED = decorated,
         ORIG_LO = rd32(site), ORIG_HI = rd32(site + 4), FIRST_GULL = D.firstGull, GULL_STATE = K.GULL.state,
         GULL_UID = K.GULL.uid, GULL_SIZE = K.GULL.size, GULL_SLOTS = D.gullSlots, ENTITY_SLOTS = D.entitySlots,
         ENTITY_SIZE = K.ENTITY.size, ENTITY_ZERO = D.entityZero, ENTITY_UID = K.ENTITY.uid,

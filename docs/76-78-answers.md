@@ -1,4 +1,4 @@
-# 76-78: answers (map-editor-improvements 1.0.141)
+# 76-78: answers (map-editor-improvements 1.0.141, follow-up 1.0.147)
 
 Sources: the vanilla exe (OpenSHC addresses), OpenSHC's struct and id lists. "Picture N" is 1-based.
 **Guess** marks what was not checked in the code or in game.
@@ -19,15 +19,29 @@ Sources: the vanilla exe (OpenSHC addresses), OpenSHC's struct and id lists. "Pi
   0 logs; nothing else checks the type. Built instead: stumps become an object type with no update
   code at all (type 20): never changes, woodcutters leave it, fire ignores it. Works without the
   module in the game, because it is stored data.
-- **76.5** Apple stump built (picture 101 of tree_apple). **Small apple tree not built**:
-  tile_farmland is a tile file (16-bit pictures), but trees are drawn with the 8-bit palette
-  renderer, so a tree cannot show it. The farm tile panel already places that picture as a tile.
-- **76.7 Not changed.** The game draws picture 146 (the 3rd-last) for both dead stages; 147 is
-  never drawn by the game, so a preview of 147 would not match what is placed. (A static "dead
-  tree" entry with 147 would be possible, like the stump.)
-- **76.8 Stage 5 back to 4.** Same function: when a stage-5 tree's counter runs out it either dies
-  (stage 6, when the map's tree spread counter has passed its interval) or goes back to stage 4 and
-  plants a seedling next to it. Only standing trees, only in a running game.
+- **76.5** Apple stump built (picture 101 of tree_apple). The small apple tree is in tile_farmland, a
+  tile file, which the tree renderer cannot draw, so since 1.0.147 it is the last entry of the apple
+  tree row **as a frozen tile**, the same as from the farm tile panel (option "Small apple tree tile").
+- **76.7 Built (1.0.147, option "Dead tree stages look different").** The game itself draws picture 146
+  for both dead stages. The option "Show standing dead trees separately" belongs to the module
+  **interface-visual-fixes** (`distinct-dead-tree-sprites`, on in reconquista_test), not to UCP2 Legacy: it
+  draws 147 for a standing regular tree at stage 6. The editor looks whether that fix is really in the
+  game's code. If so, the cursor preview, the pipette and the panel's first picture show 147 for stage 6
+  and 146 for stage 7; if not, they stay as before. Apple trees have their own pictures.
+- **76.8 Stages 4 and 5.** Same function (`updateTreeStage`, 0x4F3960). When a stage-4 tree's counter runs
+  out, the game raises it to 5 and in the same step either puts it back to 4 and plants a seedling
+  nearby, or makes it dead (stage 6). So **stage 5 is never held naturally**: mature trees repeat stage
+  4. A tree placed at stage 5 in the editor does the same the next time its counter runs out.
+- **76.8 Tree spread counter.** One counter for the whole map. Every finished stage-4 round of any regular
+  tree adds 1. When it passes the interval it goes back to 0 and *that* tree dies instead of spreading, so
+  about 1 round in (interval + 1) ends in a death. The interval is set again and again from the number of
+  plants on the map (`setTreeSpreadInterval`, 0x4F2CC0):
+
+  | Plants up to | 10 | 100 | 200 | 300 | 400 | 600 | 800 | 1000 | 1200 | 1400 | 1600 | 1800 | more |
+  | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+  | Interval | 20 | 15 | 10 | 9 | 8 | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+
+  So few trees spread almost without deaths, and on a very full map every round ends in a death.
 
 ## 78.1 Training ground centrepieces (tile_buildings2)
 
@@ -38,6 +52,8 @@ ground. No building type uses them on their own. They can be shown alone as froz
 tiles turn fine with the view), like the farm tiles; a working "building" of its own would need a
 new building type (not practical, see 67.3).
 
+Built in 1.0.147: pictures 351-354 are frozen tile entries in the barracks and mercenary post panels.
+
 ## 78.2 tile_sea8 pictures 1-188
 
 Every place in the code that adds an offset to tile_sea8's first picture uses offsets from 0xCC
@@ -47,18 +63,25 @@ tiles are saved as 0 and rebuilt at load, so saved maps cannot show which pictur
 **Animation**: a frozen tile is never rebuilt, so it keeps one frame. Moving water or foam on
 such a tile needs a module in the game that changes the picture every few ticks.
 
+Built in 1.0.147, after "Snow" in the Frozen water textures panel, each a random picture per tile:
+Frozen foam (low) 153-164, (medium) 165-176, (tall) 177-188, Frozen faint waves 129-152.
+
 ## 78.3 Farm variations
 
-All guesses from the data layout; nothing was tried in game.
-- **Hut alone**: a farm is one building type whose size includes the fields (size is per type, not
-  per building). A smaller farm needs a new type or a module in the game.
-- **Rotated farms**: field tiles are placed from fixed per-type offset tables
-  (`WheatFieldTile_Unknown` in BuildingDefinedData), so a rotated farm needs a module in the game.
-- **Fields without the hut**: the hut is the building itself (origin, door, workers). Without it
-  there is no building for workers to belong to. The Stronghold 1 trick is not known to exist in
-  Crusader.
-- **Other field layouts**: the same fixed tables decide where wheat, hops and fences go. Frozen farm
-  tiles can fake other layouts (they only look like fields; the farm overwrites its own tiles).
+Read in the code (1.0.147); nothing here was tried in game or built.
+- **Field layouts: applied once.** `placeWheatfarm` (0x514F30) and `placeHopfarm` (0x5151C0) take turns with a
+  counter per player, look the layout up in a table **once**, and write the resulting field tiles into
+  the building's own list (36 for wheat, 24 for hops). That list and marks on the tiles are saved with
+  the map. The layout's number is not stored for the building, and during a match the game walks the
+  list, not the table (hops also store one start value that depends on the layout). So changing the
+  layout of a placed farm **looks possible**: write a new tile list and move the tile marks. Because it is
+  stored data, it should work without the module in the game (**guess**).
+- **Rotated farms / own layouts**: by the same reasoning possible within limits: 36 or 24 field
+  tiles. **Guess**: tiles far from the hut or unreachable ones may confuse the farmer.
+- **Fields without the hut ("magic eraser")**: the hut's 9 tiles and the field tiles are marked separately,
+  so clearing only the hut's tiles while the building's record stays looks possible. **Guess, untested**:
+  whether farmers still find their way in and out, and what fire, damage and a player's delete do to it.
+  The same tool would work on other buildings.
 
 ## 78.4 gm1 load order
 
@@ -86,11 +109,16 @@ an entity of that type with the game's general effect/projectile spawner (`spawn
 and no entity of that type is there yet. Flags (10-13), the brazier (14) and heads on spikes (15)
 are ordinary entities from the same table as arrows, rocks, fire, clouds, explosions, crows and
 the rising notes. That is why other values give those effects.
-- **In the editor**: possible. A module can call the same spawner on the clicked tile. Only the lasting ones
-  make sense (flags, brazier, heads on spikes). The others are effects that end within seconds, or
-  burn (fire).
-- **Placement rules**: the "only on walls" rule is just the AI's height check; the spawner takes any
-  tile and height, so anywhere is possible (one per tile by checking the tile's entity first).
-- **Eraser**: **guess**: the eraser does not remove entities today (it handles buildings, trees,
-  rocks and animals), so removing them would need an addition.
-- Not built in this version.
+
+Built in 1.0.147:
+- **Panel** (option "Flags and effects panel") while a flag or the skulls are chosen: 4 flags, skulls, brazier,
+  and oil pour (8), burning flames (9), fire explosion (26), steam clouds (21), disease clouds (22).
+  Effects go on any tile, one per tile; a new one replaces the old effect. A flag, brazier or skulls on
+  the tile stay. No cursor preview for effects, and undo does not cover them.
+- **They end by themselves**, in the editor too: explosion after 72 frames, steam about 400, disease about
+  800. Oil falls and starts a fire; flames burn down and **can spread** to buildings and trees.
+- **Delete tool**: takes the five effects up to 3 steps from the mouse too, whoever placed them (flags,
+  skulls and braziers: only the chosen player's, as before).
+- **Eraser "Entities"** (option "Erase entities"): every map entity on the brushed tiles, of any player, but
+  the birds, which stay with "Animals". "All" takes them too. (The game's own eraser already removed
+  flags, braziers and skulls, but only on the clicked tile; the earlier note here was wrong.)

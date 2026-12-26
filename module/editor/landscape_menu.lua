@@ -774,11 +774,12 @@ local function buildTable(G, O, bins)
   local layout = makeLayout(G, rows, newButtons, sizeOf, places, finishes)
 
   -- A panel item at the end of a tab: shows its panel (lua) while one of its tools is chosen.
-  local function panelItem(into, items, first, last, firstShrub, lastShrub, pad, felledLogs, felledCommand)
+  local function panelItem(into, items, first, last, firstShrub, lastShrub, pad, felledLogs, felledCommand, extraTool)
     wr32(into + ITEM_TYPE, TYPE_CLICKABLE)
     wr32(into + ITEM_RENDER_TYPE, RENDER_SIMPLE)
     wr32(into + ITEM_RENDER, core.allocateAssembly(templates.panel, {
       SUBTYPE = G.subtype, FELLED_LOGS = felledLogs or unused, FELLED_COMMAND = felledCommand or unused + 4,
+      EXTRA_TOOL = extraTool or 0x7FFFFFFF,
       FIRST_TREE = first, LAST_TREE = last, FIRST_SHRUB = firstShrub, LAST_SHRUB = lastShrub,
       PANEL_ITEMS = dwordList(items), ITEM_HIDDEN = ITEM_HIDDEN, PAD = pad,
     }))
@@ -847,7 +848,8 @@ local function buildTable(G, O, bins)
     local firstShrub, lastShrub = 1, 0
     if O.shrubs then firstShrub, lastShrub = SHRUB_COMMANDS[1], SHRUB_COMMANDS[#SHRUB_COMMANDS] end
     if O.plantVariants or O.appleVariants then firstShrub, lastShrub = K.FIRST_PLANT_COMMAND, K.LAST_PLANT_COMMAND end
-    panelItem(added.panel, panel.items, first, last, firstShrub, lastShrub, pad, data.felledLogs, data.felledCommand)
+    panelItem(added.panel, panel.items, first, last, firstShrub, lastShrub, pad, data.felledLogs, data.felledCommand,
+      O.youngApple and K.YOUNG_APPLE.tool or nil)
   end
 
   -- 60.3, 60.4: the colour row over the tree and cactus panels.

@@ -119,15 +119,18 @@ local function plantEntries(G, O, data, items)
     return math.max(0, math.min(layout.MAX_STAGE, rd32(G.brush) - 1))
   end
   return function(command)
+    local young = command == K.YOUNG_APPLE.tool    -- the frozen young apple tree is chosen
+    if young then command = APPLE_COMMAND end
     local colour = rd32(data.plantColour)
-    local mask = data.plantTicks ~= nil and rd32(tickMask(data, command)) or 0
+    local mask = data.plantTicks ~= nil and command >= K.FIRST_PLANT_COMMAND and command <= K.LAST_PLANT_COMMAND
+      and rd32(tickMask(data, command)) or 0
     local ticks = O.plantTicks
     if command == APPLE_COMMAND then
       if not O.appleVariants or G.plantTypes[command] == nil then return nil end
       local gm = rd16(G.typeGm + APPLE_TYPE * 4)
       local s = stage()
       local variant = rd32(data.plantVariant)
-      local same = rd32(data.plantVariantCommand) == command
+      local same = not young and rd32(data.plantVariantCommand) == command
       local list = {}
       for v = 1, K.APPLE_VARIANTS do
         list[#list + 1] = { item = items[v], gm = gm, picture = K.APPLE_STAGE_PICTURE[s] or 1,
@@ -141,7 +144,12 @@ local function plantEntries(G, O, data, items)
         tick = ticks and v - 1 or nil, ticked = mask & (1 << (v - 1)) ~= 0 }
       list[#list + 1] = { item = items[v + 1], gm = gm, picture = K.APPLE_STAGE_PICTURE[s] or 1,
         palette = applePalette(0, s), label = K.RANDOM_LABEL, param = param(command, 0, K.PLANT_CLICK.variant),
-        chosen = not same or variant == 0 }
+        chosen = not young and (not same or variant == 0) }
+      -- 76.5: the young apple tree, a frozen tile
+      local picture = data.youngApple ~= nil and data.youngApple.picture() or nil
+      if picture ~= nil then
+        list[#list + 1] = { item = items[K.YOUNG_APPLE.item], picture = picture, param = K.YOUNG_APPLE.tool, chosen = young }
+      end
       return list
     end
     if not O.plantVariants then return nil end
@@ -200,6 +208,25 @@ function C.preparePlantPanel(ctx, panel)
     panel.items[#panel.items + 1] = into
   end
   local entries = plantEntries(G, O, data, items)
+  local chooseEntry = core.exposeCode(click, 1, 0)
+  local function choose(value)
+    if value == K.YOUNG_APPLE.tool then
+      if data.youngApple ~= nil then data.youngApple.choose() end
+    else
+      chooseEntry(value)
+    end
+  end
+  if O.youngApple then
+    local function over()
+      for _, item in ipairs(items) do
+        if rd16(item + layout.ITEM_HIDDEN) == 0 and rd16(item + layout.ITEM_HOVERED) ~= 0 then return true end
+      end
+      return false
+    end
+    data.overPlants = over
+    local item = items[K.YOUNG_APPLE.item]
+    wr32(item + ITEM_ACTION, C.luaPad(function() choose(rd32(item + ITEM_PARAM)) end, "the young apple tree entry"))
+  end
   if not O.plantTicks then
     data.plantEntries = entries
     return
@@ -210,7 +237,6 @@ function C.preparePlantPanel(ctx, panel)
   local R = C.resolvePipette(G)
   local isMouseInside = core.exposeCode(G.isMouseInside, 5, 1)
   local asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
-  local choose = core.exposeCode(click, 1, 0)
   local check = K.FARM_PANEL.check
   local shown = {}                       -- item -> its entry of the last frame (tick, mask)
   local dragTick = nil
@@ -243,6 +269,7 @@ function C.preparePlantPanel(ctx, panel)
     local list = entries(command)
     shown = {}
     if list == nil then return nil end
+    if command == K.YOUNG_APPLE.tool then command = APPLE_COMMAND end
     local mask = tickMask(data, command)
     for _, entry in ipairs(list) do
       if entry.tick ~= nil then

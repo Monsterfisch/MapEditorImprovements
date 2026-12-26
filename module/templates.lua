@@ -242,6 +242,8 @@ jb not_tree
 cmp eax,LAST_TREE
 jbe show
 not_tree:
+cmp eax,EXTRA_TOOL
+je show
 cmp eax,FIRST_SHRUB
 jb hide
 cmp eax,LAST_SHRUB
@@ -3347,6 +3349,7 @@ jmp BACK
 -- there) is deleted and its slot cleared. Only with All and Animals.
 templates.eraseGulls = [[
 pushad
+if GULLS_ON
 cmp dword [MODE],MODE_ALL
 je gull_go
 cmp dword [MODE],MODE_ANIMALS
@@ -3387,6 +3390,44 @@ inc edi
 cmp edi,GULL_SLOTS
 jl gull_next
 gull_done:
+end if
+; Entities (and All): every map entity on the tile but the birds; a flag, brazier or skulls also
+; frees the tile's "has a decoration" bit, as destroyEntitiesOnTile does.
+if ENTITIES_ON
+cmp dword [MODE],MODE_ALL
+je entity_go
+cmp dword [MODE],MODE_ENTITIES
+jne entity_done
+entity_go:
+mov ebx,[esp+0x40]
+mov esi,ENTITY_ZERO+ENTITY_SIZE
+mov edi,1
+entity_next:
+cmp word [esi+ENTITY_LIVE],0
+je entity_skip
+cmp [esi+ENTITY_TILE],ebx
+jne entity_skip
+movzx eax,word [esi+ENTITY_KIND]
+cmp eax,CROW_KIND
+je entity_skip
+cmp eax,GULL_KIND
+je entity_skip
+cmp eax,FIRST_DECORATION
+jb entity_kill
+cmp eax,LAST_DECORATION
+ja entity_kill
+and word [ebx*2+DECORATED],0xEFFF
+entity_kill:
+push edi
+mov ecx,ENTITY_STATE
+call DELETE_ENTITY
+entity_skip:
+add esi,ENTITY_SIZE
+inc edi
+cmp edi,ENTITY_SLOTS
+jl entity_next
+entity_done:
+end if
 popad
 dd ORIG_LO
 dd ORIG_HI

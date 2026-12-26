@@ -168,7 +168,13 @@ local function makeTreeEntries(G, O, data, panel)
         return FELLED_PICTURE_BASE[math.min(shown, 4)] - logs
       end
       list.lift = K.FELLED_PANEL_LIFT
-      add({ image = panel.images[command], param = 0 })   -- the standing tree
+      -- the standing tree; a dead one with its own picture (76.7)
+      local dead = C.deadPicture(O, treeType, treeStage)
+      if dead ~= nil then
+        add({ gm = gm, picture = dead, palette = FELLED_PALETTE, param = 0 })
+      else
+        add({ image = panel.images[command], param = 0 })
+      end
       list[1].chosen = felledLogs == 0 or felledCommand ~= command
       if O.randomMix and treeStage >= 1 and treeStage <= K.MOST_RANDOM_STAGE then
         add({ image = panel.images[command], param = K.RANDOM_STANDING, label = K.RANDOM_LABEL })

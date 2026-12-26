@@ -222,6 +222,44 @@ end
 local frozenNumbers = {}
 local deleteInstalled = false
 
+-- 78.6 Map effects (K.EFFECT_ENTRIES): place(x, y, tile, type) puts one on a tile in place of
+-- another, erase(x, y, steps) takes the ones up to that many steps away.
+local effects = nil
+local function resolveEffects(G, B)
+  if effects ~= nil then return effects end
+  local birds = C.resolveBirds(G)
+  local site = scanUnique(K.AOB_AI_FLAG, "the AI's flag placement")
+  local F = K.AI_FLAG
+  memory.expectBytes(site + F.entities, { 0xB9 }, "the AI's flag placement")
+  if rd32(site + F.entities + 1) ~= birds.entities then error("the entity list is not where the module expects it", 0) end
+  local tileMap = rd32(site + 3)
+  local heightAt = core.exposeCode(readCallTarget(site, F.height, "getTotalHeightAt"), 3, 1)
+  local spawn = core.exposeCode(readCallTarget(site, F.spawn, "spawnProjectileEntity"), 12, 1)
+  local deleteEntity = core.exposeCode(birds.deleteEntity, 2, 1)
+  local kinds = {}
+  for _, entry in ipairs(K.EFFECT_ENTRIES) do kinds[entry.effect] = true end
+  local E = K.ENTITY
+  effects = {}
+  function effects.erase(x, y, steps)
+    for id = 1, birds.entitySlots - 1 do
+      local entity = birds.entityZero + id * E.size
+      if rd16(entity + E.state) ~= 0 and kinds[rd16(entity + E.kind)]
+          and math.abs(rd16(entity + K.ENTITY_X) - x) + math.abs(rd16(entity + K.ENTITY_Y) - y) <= steps then
+        deleteEntity(birds.entities, id)
+      end
+    end
+  end
+  function effects.place(x, y, tile, kind)
+    effects.erase(x, y, 0)
+    local player = rd32(B.currentPlayer)
+    local height = heightAt(tileMap, tile, player)
+    if height >= 0x80000000 then height = height - 0x100000000 end
+    if height < 0 then height = -1 - height end
+    spawn(birds.entities, 0, player, player, x * 8 + 4, y * 8 + 4, height, 0, 0, 0, kind, 0)
+  end
+  return effects
+end
+
 -- The tile under the mouse, as the click handlers work it out.
 local function mouseTileOf(R)
   local mouseSetup, flatSetup = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
@@ -250,7 +288,13 @@ local function installDelete(G, O)
     local redrawMinimap = core.exposeCode(R.redraw, 2, 1)
     local FT = FD
     local deleting = core.allocate(4, true)   -- a Delete click is held: keep deleting under the mouse
-    local lastDeleted = nil
+    local lastDeleted, lastErased = nil, nil
+    local function eraseEffects(x, y)
+      local at = y * K.MAP_SIZE + x
+      if effects == nil or at == lastErased then return end
+      lastErased = at
+      effects.erase(x, y, K.EFFECT_DELETE_STEPS)
+    end
     local function removeAt(x, y)
       local tile = rd32(R.rows + y * 12) + x
       if tile == lastDeleted then return end
@@ -275,22 +319,26 @@ local function installDelete(G, O)
     end
     -- the Delete tool's click: its tile, then every tile the held click moves over
     local function remove()
-      if rd32(R.gameMode) ~= K.MAP_EDITOR or next(frozenNumbers) == nil then return end
+      if rd32(R.gameMode) ~= K.MAP_EDITOR or (next(frozenNumbers) == nil and effects == nil) then return end
       local x, y = rd32(clickX), rd32(clickY)
       if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return end
-      lastDeleted = nil
+      lastDeleted, lastErased = nil, nil
+      eraseEffects(x, y)
       removeAt(x, y)
       wr32(deleting, 1)
     end
     local function held()
       if not down(K.LEFT_BUTTON) or rd32(R.gameMode) ~= K.MAP_EDITOR then
         wr32(deleting, 0)
-        lastDeleted = nil
+        lastDeleted, lastErased = nil, nil
         return
       end
       if rd32(G.onMap) == 0 then return end
       local x, y = mouseTile()
-      if x ~= nil then removeAt(x, y) end
+      if x ~= nil then
+        eraseEffects(x, y)
+        removeAt(x, y)
+      end
     end
     local call = site + FD.call
     local target = readCallTarget(call, 0, "the Delete tool's click test")
@@ -744,6 +792,10 @@ local function frozenPanel(G, menu, O, data, added, guarded, tab, S)
     local tile = rd32(R.rows + y * 12) + x
     if tile == lastTile or tile < 0 or tile >= K.MAP_TILES then return end
     lastTile = tile
+    if chosen.effect ~= nil then
+      effects.place(x, y, tile, chosen.effect)
+      return
+    end
     if O.undo ~= nil then O.undo.beginEdit() end
     local was = rd32(invisible)
     wr32(invisible, 1)
@@ -759,6 +811,7 @@ local function frozenPanel(G, menu, O, data, added, guarded, tab, S)
   local wasHeld, pressOnMap = false, false
   local shownAt = nil
   local function overPanel()
+    if S.over ~= nil and S.over() then return true end
     if shownAt == nil then return false end
     local x = rd32(menu + MENU_X) - rd32(menu + MENU_SCROLL) + shownAt[1]
     local y = rd32(menu + MENU_Y) + shownAt[2]
@@ -814,9 +867,25 @@ local function frozenPanel(G, menu, O, data, added, guarded, tab, S)
     wr32(G.pencil + PENCIL_TARGET, target)
   end
 
+  -- S.headless: the entry is shown and chosen by another panel (S.picture, S.choose); this one
+  -- only runs the tool.
+  function S.picture()
+    if broken or not (ready or makePictures()) then return nil end
+    return entries[1].picture
+  end
+  function S.choose()
+    chosen = entries[1]
+    wasHeld, pressOnMap = true, false        -- the click that chose it does not paint
+    wr32(G.subtype, S.tool)
+  end
+
   painter(added[S.prefix .. "Panel"], function()
     for _, address in ipairs(items) do wr16(address + ITEM_HIDDEN, 1) end
     local subtype = rd32(G.subtype)
+    if S.headless then
+      if rd32(R.gameMode) == K.MAP_EDITOR and subtype == S.tool and chosen ~= nil and S.picture() ~= nil then tool(track()) end
+      return
+    end
     if rd32(R.gameMode) ~= K.MAP_EDITOR or broken or not ((subtype == S.tool and chosen ~= nil) or S.shown(subtype)) then
       C.markRect(rect, 0, 0, 0, 0)
       shownAt = nil
@@ -830,7 +899,7 @@ local function frozenPanel(G, menu, O, data, added, guarded, tab, S)
     for r, list in ipairs(S.rows) do
       local row = { height = 0, width = -P.gap, cells = list }
       for _, entry in ipairs(list) do
-        entry.width = entry.command ~= nil and D.width(entry.label) + 2 * TOOLTIP_PADDING or P.cell
+        entry.width = entry.label ~= nil and D.width(entry.label) + 2 * TOOLTIP_PADDING or P.cell
         if entry.thumb then row.height = math.max(row.height, entry.thumb.height) end
         row.width = row.width + entry.width + P.gap
       end
@@ -894,7 +963,7 @@ local function frozenPanel(G, menu, O, data, added, guarded, tab, S)
     end
     for _, row in ipairs(rows) do
       for _, entry in ipairs(row.cells) do
-        if entry.command ~= nil then
+        if entry.label ~= nil then
           D.write(entry.label, offsetX + entry.x + TOOLTIP_PADDING, offsetY + row.y + (row.height - TOOLTIP_LINE) // 2 + 2)
         end
       end
@@ -934,6 +1003,23 @@ castleFrozenSpecs = function(B, O)
       end
     end
   end
+  if O.effectPanel then
+    local decorations = {}
+    for _, entry in ipairs(K.DECORATION_ENTRIES) do decorations[entry.command] = true end
+    for n, panel in ipairs(K.EFFECT_PANEL) do
+      local tab = tabOf(B, { panel.command })
+      if tab == nil then
+        log(ERROR, "The flags and effects panel is off: menu button " .. panel.command .. " was not found.")
+      else
+        local rows = { {}, {} }
+        for _, d in ipairs(K.DECORATION_ENTRIES) do rows[1][#rows[1] + 1] = { command = d.command, label = d.label } end
+        for _, e in ipairs(K.EFFECT_ENTRIES) do rows[2][#rows[2] + 1] = { effect = e.effect, label = e.label } end
+        specs[#specs + 1] = { tab = tab, prefix = "effect" .. n .. "_", what = "the flags and effects panel",
+          tool = panel.tool, rows = rows, needsToolbar = true, needsEffects = true,
+          shown = function(subtype) return decorations[subtype] == true end }
+      end
+    end
+  end
   return specs
 end
 
@@ -959,6 +1045,10 @@ local function landscapeSpecs(O)
     specs[#specs + 1] = { prefix = "groundTile", what = "the frozen ground panel", tool = K.FROZEN_GROUND.tool,
       rows = K.FROZEN_GROUND.rows, tab = layout.TEXTURES, title = K.FROZEN_GROUND.title }
   end
+  if O.youngApple then
+    specs[#specs + 1] = { prefix = "youngApple", what = "the young apple tree entry", tool = K.YOUNG_APPLE.tool,
+      rows = K.YOUNG_APPLE.rows, tab = layout.VEGETATION, headless = true }
+  end
   return specs
 end
 
@@ -974,10 +1064,13 @@ function C.frozenGroundMenu(M)
   local G, O = M.G, M.O
   for _, S in ipairs(landscapeSpecs(O)) do
     S.shown = function() return rd32(G.activeTab) == S.tab end
+    if S.headless then S.over = function() return M.data.overPlants ~= nil and M.data.overPlants() end end
     local ok, problem = pcall(frozenPanel, G, G.menu, O, M.data, M.added, M.guarded, 0, S)
     if not ok then
       log(ERROR, MODULE_NAME .. ": " .. S.what .. " is off.")
       log(WARNING, tostring(problem))
+    elseif S.headless then
+      M.data.youngApple = S                  -- shown by the apple tree panel (plant_variants.lua)
     end
   end
 end
@@ -1400,7 +1493,10 @@ function C.farmQuarry(G, B, O, data, added, guarded, lists)
     elseif list[3] ~= nil and added[list[3].prefix .. "Panel"] ~= nil then
       local S = list[3]
       if S.needsToolbar then S.toolbar = B.toolbar end
-      local ok, problem = pcall(frozenPanel, G, B.menu, O, data, added, guarded, tab, S)
+      local ok, problem = pcall(function()
+        if S.needsEffects then resolveEffects(G, B) end
+        frozenPanel(G, B.menu, O, data, added, guarded, tab, S)
+      end)
       if not ok then
         log(ERROR, MODULE_NAME .. ": " .. S.what .. " is off.")
         log(WARNING, tostring(problem))

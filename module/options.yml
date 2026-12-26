@@ -146,6 +146,22 @@ options:
       type: boolean
       value: false
     header: '{{trees_apple_variants}}'
+  - url: map-editor-improvements.trees.young_apple
+    name: map-editor-improvements-trees-young-apple
+    text: '{{trees_young_apple_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_young_apple}}'
+  - url: map-editor-improvements.trees.dead_pictures
+    name: map-editor-improvements-trees-dead-pictures
+    text: '{{trees_dead_pictures_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_dead_pictures}}'
   - url: map-editor-improvements.trees.plant_ticks
     name: map-editor-improvements-trees-plant-ticks
     text: '{{trees_plant_ticks_tooltip}}'
@@ -1006,6 +1022,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_building_part_tiles}}'
+  - url: map-editor-improvements.castle.effect_panel
+    name: map-editor-improvements-castle-effect-panel
+    text: '{{castle_effect_panel_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_effect_panel}}'
   - url: map-editor-improvements.castle.player_transfer
     name: map-editor-improvements-castle-player-transfer
     text: '{{castle_player_transfer_tooltip}}'
@@ -1928,6 +1952,14 @@ options:
       type: boolean
       value: false
     header: '{{eraser_walls}}'
+  - url: map-editor-improvements.eraser.entities
+    name: map-editor-improvements-eraser-entities
+    text: '{{eraser_entities_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{eraser_entities}}'
 - display: GroupBox
   category:
   - '{{qol}}'

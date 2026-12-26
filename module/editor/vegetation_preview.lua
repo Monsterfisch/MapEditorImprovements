@@ -24,6 +24,23 @@ local rd8 = memory.rd8
 local wr32 = memory.wr32
 local wr16 = memory.wr16
 
+-- 76.7: the picture the map shows for a dead regular tree (stage 5 or 6) while "Show standing dead
+-- trees separately" (interface-visual-fixes) is on; nil for other trees, or without that fix.
+local deadFix = nil
+function C.deadPicture(O, treeType, stage)
+  local shown = K.DEAD_TREE_PICTURES[stage]
+  if not O.deadPictures or shown == nil or treeType < 1 or treeType > K.LAST_DEAD_PICTURE_TYPE then return nil end
+  if deadFix == nil then
+    deadFix = false
+    local site = scan(K.AOB_TREE_FRAME, "the tree pictures") + K.TREE_FRAME_LOAD
+    if rd8(site) & 0xFF == 0xE9 then
+      local to = (site + 5 + rd32(site + 1)) & 0xFFFFFFFF
+      deadFix = rd8(to) & 0xFF == 0x9C and rd8(to + 1) & 0xFF == 0x50 and rd8(to + 2) & 0xFF == 0x8B
+    end
+  end
+  return deadFix and shown or nil
+end
+
 -- The tree a tree or shrub tool would plant, drawn at the tile under the mouse the way renderMap
 -- draws trees; a felled one from the felled tree pictures. data.treePreview, when the pipette
 -- sets it, is the exact tree to show.
@@ -140,7 +157,7 @@ function C.makeTreePreview(G, O, data)
     end
     local gm, shown, palette = rd16(G.typeGm + treeType * 4), nil, SHRUB_PALETTES[treeType] or 0
     if exact ~= nil and exact.command == command then
-      shown = exact.picture
+      shown = exact.stage ~= nil and C.deadPicture(O, treeType, exact.stage) or exact.picture
     else
       local stage = PLACED_STAGE
       if O.growth then stage = math.max(0, math.min(MAX_STAGE, rd32(G.brush) - 1)) end
@@ -163,6 +180,7 @@ function C.makeTreePreview(G, O, data)
           stage = nextRandom(stage + 1)               -- the stage the next random choice gives
         end
         shown = picture(treeType, stage)
+        if shown then shown = C.deadPicture(O, treeType, stage) or shown end
         if shown then palette, shown = C.plantPreview(G, data, command, treeType, palette, shown, nextRandom, stage) end
       end
     end

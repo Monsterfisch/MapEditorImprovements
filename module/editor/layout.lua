@@ -11,7 +11,7 @@ local DEFAULTS = {
   trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
     rocks_and_water = false, plant_variants = false, plant_colours = false, remove_lost = false,
-    dead_stay = false, stumps = false, apple_variants = false, plant_ticks = false, stage_hint = false },
+    dead_stay = false, stumps = false, apple_variants = false, young_apple = false, dead_pictures = false, plant_ticks = false, stage_hint = false },
   textures = { burnt_ground = false, frozen_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
   water = { decorations = false, foam_on_sea = false, snow = false, any_height = false },
@@ -31,7 +31,7 @@ local DEFAULTS = {
     wall_tools = false, menus_in_games = false, player_select_in_games = false, in_games_spectating_only = false, destroy = false,
     rotation_moved = false, rotation_no_place = false, barrier_picture = false, ruin_sizes = false,
     crenel_panels_left = false, keep_bases = false, variant_counts = false, unit_colour_above = false,
-    farm_tiles = false, farm_tiles_random = false, farm_tiles_delete = false, player_transfer = false, frozen_gate_tiles = false, building_part_tiles = false, stone_piles = false, random_ruins = false,
+    farm_tiles = false, farm_tiles_random = false, farm_tiles_delete = false, player_transfer = false, frozen_gate_tiles = false, building_part_tiles = false, effect_panel = false, stone_piles = false, random_ruins = false,
     destroy_key = "left_ctrl" },
   herds = { panel = false, bird_bins = false, animal_bin = false, group_warning = false },
   eraser = { choice = false, seagulls = false, walls = false },
@@ -1316,7 +1316,8 @@ K.TRANSFER = { fromLabel = "Move all of player %d", toLabel = "to player %d", go
 -- 74-75 Frozen tile panels: each entry paints, per tile, one picture chosen at random from its
 -- list (1-based in its gm file, as the gm slot list numbers them) under an invisible rock. The gm
 -- files by slot, with the picture count the lists assume.
-K.FROZEN_GMS = { [5] = { "tile_sea8", 1060 }, [6] = { "tile_buildings1", 442 }, [12] = { "tile_land3", 315 },
+K.FROZEN_GMS = { [5] = { "tile_sea8", 1060 }, [6] = { "tile_buildings1", 442 },
+  [7] = { "tile_buildings2", 1239 }, [14] = { "tile_farmland", 62 }, [12] = { "tile_land3", 315 },
   [48] = { "tile_burnt", 64 }, [52] = { "tile_castle", 1596 }, [60] = { "tile_land_and_stones", 512 },
   [55] = { "tile_land_macros", 1648 }, [139] = { "killing_pits", 16 }, [140] = { "pitch_ditches", 8 },
   [157] = { "tile_flatties", 46 }, [166] = { "tile_sea_new_01", 1536 } }
@@ -1344,7 +1345,42 @@ K.FROZEN_GATE = { tool = 0x200, rows = {
 K.FROZEN_PARTS = {
   { tool = 0x201, command = 87, label = "Mercenary post" },
   { tool = 0x202, command = 86, label = "Barracks" } }
-K.FROZEN_PART_TILES = { tiles(6, { 97 }), tiles(6, { 122 }) }
+-- 78.1: then the barracks block's single tiles of tile_buildings2 (351 - 354).
+K.FROZEN_PART_TILES = { tiles(6, { 97 }), tiles(6, { 122 }), tiles(7, { 351 }), tiles(7, { 352 }),
+  tiles(7, { 353 }), tiles(7, { 354 }) }
+-- 76.5 The apple tree panel's young apple tree: tile_farmland's last picture as a frozen tile, as
+-- the farm tile panel paints it (no panel of its own; the apple tree panel shows the entry).
+K.YOUNG_APPLE = { tool = 0x205, item = 10, rows = { { tiles(14, { 62 }) } } }
+-- 78.6 Above the menu while a flag, the skulls or one of this panel's entries is chosen: the
+-- game's own decorations (building commands) and map effects (entity types, EntityType).
+K.EFFECT_PANEL = { { tool = 0x206, command = 120 }, { tool = 0x207, command = 129 } }
+K.DECORATION_ENTRIES = { { command = 120, label = "Flag 1" }, { command = 121, label = "Flag 2" },
+  { command = 122, label = "Flag 3" }, { command = 123, label = "Flag 4" }, { command = 129, label = "Skulls" },
+  { command = 148, label = "Brazier" } }
+K.EFFECT_ENTRIES = { { effect = 8, label = "Oil pour" }, { effect = 9, label = "Burning flames" },
+  { effect = 26, label = "Fire explosion" }, { effect = 21, label = "Steam clouds" },
+  { effect = 22, label = "Disease clouds" } }
+-- aiPlaceFlag: `push player / push tile / mov ecx,TileMapState / call getTotalHeightAt / test /
+-- jle / movsx / push 0 / push type / push 0 x3 / push height / ...`, `mov ecx,EntityState / call
+-- spawnProjectileEntity` 0x40 on. The height is -1 - ground where nothing is built.
+K.AOB_AI_FLAG = "57 56 B9 ? ? ? ? E8 ? ? ? ? 85 C0 7E ? 0F BF 0C 75 ? ? ? ? 6A 00 53 6A 00 6A 00 6A 00 50 8D 04 CD 04 00 00 00"
+K.AI_FLAG = { height = 7, entities = 0x40, spawn = 0x45 }
+-- destroyEntitiesOnTile: `push edi / mov edi,[esp+8] / test word [edi*2+layer],0x1000`: the tile
+-- layer that says a flag, brazier or skulls (types 10 - 15) stand there.
+K.AOB_DESTROY_ENTITIES = "57 8B 7C 24 08 66 F7 04 7D ? ? ? ? 00 10 74 ? 56 BE 01 00 00 00 39 71 04 7E ? 8D 91 26 01 00 00"
+K.DESTROY_ENTITIES_LAYER = 9
+K.DECORATION_KINDS = { first = 10, last = 15 }
+-- The Delete tool takes decorations up to 3 steps from the clicked tile (spreadAlgorithm, 4 rings
+-- counting the tile itself); the effects the same.
+K.EFFECT_DELETE_STEPS = 3
+K.ENTITY_X, K.ENTITY_Y = 0x44, 0x46             -- the entity's tile
+-- 76.7 renderMap loading a tree's picture (`imul esi,esi,0x9C / movsx / test eax,eax / mov
+-- edx,[esi+picture]`): "Show standing dead trees separately" (interface-visual-fixes) jumps from the
+-- last one to code that starts `pushfd / push eax / mov edx,[esi+picture]`.
+K.AOB_TREE_FRAME = "69 F6 9C 00 00 00 0F BF 86 ? ? ? ? 85 C0 ? ? ? ? ? ? 8B 0C 85"
+K.TREE_FRAME_LOAD = 15
+K.DEAD_TREE_PICTURES = { [5] = 147, [6] = 146 }  -- standing dead (stage 6), lying dead (stage 7)
+K.LAST_DEAD_PICTURE_TYPE = 4                     -- the regular trees, types 1 - 4
 -- 73 Above the Water menu, "Frozen water textures", each entry a random picture of its list:
 -- 73.2 sea, tile_sea_new_01: 6 sets of 246 (no shade to full shade), in a set 1-42 open sea,
 -- 43-144 next to beach, 145-246 next to other shores; 1477-1536 the wave loop by cliffs.
@@ -1370,6 +1406,11 @@ K.FROZEN_WATER = { tool = 0x204, title = "Frozen water textures", rows = {
   seaRow(43, 144, "Frozen sea next to beach"),
   seaRow(145, 246, "Frozen sea next to shore"),
   { tiles(5, span(765, 780), "Snow (river foam)"),
+    -- 78.2
+    tiles(5, span(153, 164), "Frozen foam (low)"),
+    tiles(5, span(165, 176), "Frozen foam (medium)"),
+    tiles(5, span(177, 188), "Frozen foam (tall)"),
+    tiles(5, span(129, 152), "Frozen faint waves"),
     tiles(55, span(37, 152), "Frozen wide open swamp"),
     tiles(55, span(29, 36), "Frozen open swamp"),
     tiles(55, pick(3, 4, 7, 8, 11, 12, 15, 16, 19, 20), "Frozen open swamp (shaded)"),

@@ -129,7 +129,8 @@ function C.pipette(G, O, data, added, guarded, places, button)
     if data.rockLock ~= nil then S2.lock = rd32(data.rockLock) end
     P.saved = S2
     if stored.kind == "tree" then
-      data.treePreview = { command = stored.command, picture = stored.picture }
+      data.treePreview = { command = stored.command, picture = stored.picture,
+        stage = stored.logs == nil and stored.stage or nil }
       wr32(G.brush, stored.stage + 1)          -- the module's growth stage follows the brush size
       if data.felledLogs ~= nil then
         wr32(data.felledLogs, stored.logs or 0)
