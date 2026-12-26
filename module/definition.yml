@@ -1,10 +1,10 @@
 name: map-editor-improvements
 display-name: Map Editor Improvements
 type: module
-version: 1.0.148
+version: 1.0.149
 author: Monsterfish, Heroesflorian & Krarilotus
 meta:
-  version: 1.0.148
+  version: 1.0.149
 dependencies:
   framework: ^3.0.8
   frontend: '>=1.0.2'

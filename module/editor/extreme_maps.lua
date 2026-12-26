@@ -703,8 +703,9 @@ local function enableAnswerButton(self, Q, draw)
     for _ = 0, K.MOST_DIALOG_ITEMS do
       if rd32(item + ITEM_TYPE) == TYPE_END then break end
       local param = rd32(item + ITEM_PARAM)
-      if rd32(item + ITEM_RENDER) == 0 and param == A.yes then yes = item end
-      if rd32(item + ITEM_RENDER) == 0 and param == A.no then no = item end
+      -- by the answer code alone: another extension may give the buttons a picture
+      if param == A.yes and not yes then yes = item end
+      if param == A.no and not no then no = item end
       item = item + MENU_ITEM_SIZE
     end
   end
@@ -741,7 +742,11 @@ local function enableAnswerButton(self, Q, draw)
     ensure()
     third = findItems(init, { render })[1]
     findAnswers()
-    if not third or not yes or not no then log(ERROR, "The export question's buttons could not be restored.") end
+    if not third or not yes or not no then
+      log(ERROR, "The export question's buttons could not be restored.")
+      log(WARNING, string.format("yes/no box items at 0x%X: Append number %s, Yes %s, No %s", rd32(init + 1),
+        third and "found" or "missing", yes and "found" or "missing", no and "found" or "missing"))
+    end
   end)
 end
 
