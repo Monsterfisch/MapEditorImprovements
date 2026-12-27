@@ -16,15 +16,17 @@ Read from the unmodded game's code and run in an emulator (its own tile function
 
 ## What the setting does
 
-"Swamp on high ground also without this module" (`water.swamp_unmodded`, needs `water.any_height`): whenever the map editor works a swamp tile out again (after painting, and for the whole map after loading), it
+"No rocks on high swamp without this module" (`water.swamp_unmodded`, needs `water.any_height`): whenever the map editor works a swamp tile out again (after painting, and for the whole map after loading), it
 
-- gives swamp above height 8 the ground kind "earth and stones" (2), if it has no kind yet. The game draws swamp before it looks at the kind, so it shows swamp. The minimap also tests swamp first.
 - removes a rocky mark that has no rock object on it, at any height.
+- takes away the ground kind "earth and stones" (2) from swamp above height 8. Version 1.0.150 added it, which made the unmodded game show the swamp picture on level high ground. The user chose the game's default look (dirt) instead.
 
 | Swamp tile | Unmodded match | Unmodded editor |
 | --- | --- | --- |
 | Height 1 to 8 | swamp | swamp |
-| High, level ground | swamp | swamp |
+| High, level ground | plain sandy ground, no rocks | plain sandy ground |
 | Slope, or edge of a height step | plain sandy ground, no rocks | plain sandy ground; rocks at steep drops |
 
-Maps made before this setting: open them in the editor with the module and save them again.
+It is still swamp in the map's data everywhere. With the module on, it shows as swamp at any height.
+
+Maps made before this setting, or saved with 1.0.150: open them in the editor with the module and save them again.

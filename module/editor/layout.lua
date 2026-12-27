@@ -801,7 +801,7 @@ K.MARSH_FLAG, K.LOGIC_LAYER = 0x20000000, 0x165160
 K.AOB_SWAMP_FLAG = "85 C0 89 44 24 18 89 54 24 1C 75 2D 8B 84 BE ? ? ? ? A9 00 00 10 00"
 K.SWAMP_FLAG = { size = 10, done = 0x10F, doneBytes = { 0x0F, 0xBF, 0x84, 0x7E } }
 -- water.swamp_unmodded: from that pattern the ground kind's test (`test byte [edi+esi+GROUND],20h`),
--- the kind "earth and stones", and the tiles' rock layer.
+-- the kind "earth and stones" (which 1.0.150 gave high swamp), and the tiles' rock layer.
 K.SWAMP_UNMODDED = { test = 0x1A, testBytes = { 0xF6, 0x84, 0x37 }, ground = 0x1D, earth = 2, rock = 0x1DB590 }
 -- The Keep ground height check box (brush panel): with the Water menu open, or one of these tools.
 K.KEEP_HEIGHT_TOOLS = { [17] = true, [8] = true }      -- swamp, beach
