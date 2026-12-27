@@ -16,17 +16,18 @@ Read from the unmodded game's code and run in an emulator (its own tile function
 
 ## What the setting does
 
-"No rocks on high swamp without this module" (`water.swamp_unmodded`, needs `water.any_height`): whenever the map editor works a swamp tile out again (after painting, and for the whole map after loading), it
+"High swamp looks like dirt, without rocks" (`water.swamp_unmodded`, needs `water.any_height`):
 
-- removes a rocky mark that has no rock object on it, at any height.
-- takes away the ground kind "earth and stones" (2) from swamp above height 8. Version 1.0.150 added it, which made the unmodded game show the swamp picture on level high ground. The user chose the game's default look (dirt) instead.
+- With the module on, swamp above height 8 gets the game's own picture (plain sandy ground), in the editor and in matches. Off, the module shows the swamp picture at any height.
+- The editor puts no rocks on swamp at steep drops.
+- The editor removes a rocky mark that has no rock object on it from swamp, at any height, and the ground kind "earth and stones" (2) that version 1.0.150 gave high swamp.
 
-| Swamp tile | Unmodded match | Unmodded editor |
-| --- | --- | --- |
-| Height 1 to 8 | swamp | swamp |
-| High, level ground | plain sandy ground, no rocks | plain sandy ground |
-| Slope, or edge of a height step | plain sandy ground, no rocks | plain sandy ground; rocks at steep drops |
+| Swamp tile | With the module | Unmodded match | Unmodded editor |
+| --- | --- | --- | --- |
+| Up to height 8 | swamp | swamp (height 0: low ground) | swamp (height 0: low ground) |
+| High, level ground | sandy ground, no rocks | sandy ground, no rocks | sandy ground |
+| Slope, or edge of a height step | sandy ground, no rocks | sandy ground, no rocks | sandy ground; rocks at steep drops |
 
-It is still swamp in the map's data everywhere. With the module on, it shows as swamp at any height.
+It is still swamp in the map's data everywhere.
 
 Maps made before this setting, or saved with 1.0.150: open them in the editor with the module and save them again.

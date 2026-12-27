@@ -802,6 +802,10 @@ K.AOB_SWAMP_FLAG = "85 C0 89 44 24 18 89 54 24 1C 75 2D 8B 84 BE ? ? ? ? A9 00 0
 K.SWAMP_FLAG = { size = 10, done = 0x10F, doneBytes = { 0x0F, 0xBF, 0x84, 0x7E } }
 -- water.swamp_unmodded: from that pattern the ground kind's test (`test byte [edi+esi+GROUND],20h`),
 -- the kind "earth and stones" (which 1.0.150 gave high swamp), and the tiles' rock layer.
+-- updateGfxLayer's rocks at a drop: `cmp dword [ebp-24h],0 / je LAND / cmp dword [GameMode2],1 / jne LAND
+-- / mov eax,[ebp-0E4h] / mov ecx,[eax+TILE]`.
+K.AOB_SWAMP_ROCKS = "83 7D DC 00 0F 84 ? ? ? ? 83 3D ? ? ? ? 01 0F 85 ? ? ? ? 8B 85 1C FF FF FF 8B 88 ? ? ? ? 8B 95 1C FF FF FF"
+K.SWAMP_ROCKS = { site = 10, size = 13, mode = 12, land = 19, tile = 31 }
 K.SWAMP_UNMODDED = { test = 0x1A, testBytes = { 0xF6, 0x84, 0x37 }, ground = 0x1D, earth = 2, rock = 0x1DB590 }
 -- The Keep ground height check box (brush panel): with the Water menu open, or one of these tools.
 K.KEEP_HEIGHT_TOOLS = { [17] = true, [8] = true }      -- swamp, beach

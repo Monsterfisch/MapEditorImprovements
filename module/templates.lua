@@ -1763,19 +1763,20 @@ jmp BACK
 -- ground picture pass, which draws the swamp): above height 8 the game clears it on level ground and
 -- wherever a neighbour is higher or lower, and updateGfxLayer then gives the tile a land picture, or
 -- at a drop rocks and the rocky flag nobody walks over. Marsh tiles keep the flag at any height.
--- UNMODDED (water.swamp_unmodded), in the map editor: a rocky flag without a rock goes, which the game
--- would show as rocks. Above height 8 the unmodded game then draws marsh as plain sandy ground. Version
--- 1.0.150 gave such tiles the ground kind EARTH, which shows swamp on level ground; that goes again.
+-- UNMODDED (water.swamp_unmodded): above height 8 the game decides, which gives marsh the plain sandy
+-- ground picture (templates.swampNoRocks keeps the rocks off). In the map editor a rocky flag without
+-- a rock goes too, and the ground kind EARTH, which version 1.0.150 gave such tiles and which shows
+-- swamp on level ground.
 templates.swampFlag = [[
 test eax,eax
 mov [esp+0x18],eax
 mov [esp+0x1C],edx
 test dword [esi+edi*4+LOGIC],MARSH
 jne swamp_flag_marsh
+swamp_flag_game:
 test eax,eax
 jmp BACK
 swamp_flag_marsh:
-or dword [esi+edi*4+LOGIC],0x8000
 if UNMODDED
 cmp dword [GAME_MODE],MAP_EDITOR
 jne swamp_flag_marked
@@ -1789,13 +1790,28 @@ cmp byte [esi+edi+GROUND],EARTH
 jne swamp_flag_marked
 mov byte [esi+edi+GROUND],0
 swamp_flag_marked:
+cmp eax,8
+jg swamp_flag_game
 end if
+or dword [esi+edi*4+LOGIC],0x8000
 mov eax,[esp+0x14]
 shl eax,5
 add eax,esi
 mov [esp+0x2C],eax
 mov ebx,1
 jmp DONE
+]]
+
+-- updateGfxLayer putting rocks and the rocky flag on a tile at a drop, in the map editor only: not on
+-- marsh, which gets the plain ground picture as in a match.
+templates.swampNoRocks = [[
+cmp dword [GAME_MODE],MAP_EDITOR
+jne LAND
+mov eax,[ebp-0xE4]
+mov ecx,[eax+TILE]
+test dword [eax+ecx*4+LOGIC],MARSH
+jne LAND
+jmp BACK
 ]]
 
 -- updateGfxLayer's land picture, replacing `cmp ecx,8 / jge HIGH` (ecx: the tile's height): a

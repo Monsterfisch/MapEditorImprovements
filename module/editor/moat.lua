@@ -105,6 +105,11 @@ function C.patchWaterAnyHeight(self, unmodded)
   expectBytes(flag + F.done, F.doneBytes, "the ground picture flag")
   local M = K.SWAMP_UNMODDED
   expectBytes(flag + M.test, M.testBytes, "the ground kind")
+  local R, rocks = K.SWAMP_ROCKS, nil
+  if unmodded then
+    rocks = scan(K.AOB_SWAMP_ROCKS, "the rocks at a drop")
+    if rd32(rocks + R.mode) ~= gameMode then error("the rocks at a drop test another game mode", 0) end
+  end
   if not C.moatHeightPatched then
     local D = K.MOAT_MODE
     local test = base + D.heightTest
@@ -125,6 +130,13 @@ function C.patchWaterAnyHeight(self, unmodded)
     UNMODDED = unmodded and 1 or 0, GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR,
     GROUND = rd32(flag + M.ground), EARTH = M.earth, ROCK = M.rock,
   }))
+  if rocks ~= nil then
+    local back = rocks + R.site + R.size
+    patchJump(self, rocks + R.site, R.size, core.allocateAssembly(templates.swampNoRocks, {
+      GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR, LAND = back + signed(rd32(rocks + R.land)),
+      TILE = rd32(rocks + R.tile), LOGIC = K.LOGIC_LAYER, MARSH = K.MARSH_FLAG, BACK = back,
+    }))
+  end
 end
 
 -- Moat on marsh in the map editor: the marsh stays under it.
