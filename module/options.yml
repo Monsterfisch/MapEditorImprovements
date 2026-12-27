@@ -311,6 +311,14 @@ options:
       type: boolean
       value: false
     header: '{{water_any_height}}'
+  - url: map-editor-improvements.water.swamp_unmodded
+    name: map-editor-improvements-water-swamp-unmodded
+    text: '{{water_swamp_unmodded_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{water_swamp_unmodded}}'
 - display: GroupBox
   category:
   - '{{qol}}'

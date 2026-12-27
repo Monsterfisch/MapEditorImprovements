@@ -80,7 +80,7 @@ local function keepHeightAt(self, site, size, gameMode, what)
     GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR, KEEP = C.keepHeightFlag(true), BACK = site + size,
   }))
 end
-function C.patchWaterAnyHeight(self)
+function C.patchWaterAnyHeight(self, unmodded)
   local gameMode = rd32(scan(AOB_GAME_MODE, "the game mode") + GAME_MODE_OPERAND)
   -- shared: the other moat patch changes these bytes
   C.moatModeAt = C.moatModeAt or scan(K.AOB_MOAT_MODE, "the moat modes")
@@ -103,6 +103,8 @@ function C.patchWaterAnyHeight(self)
   local F = K.SWAMP_FLAG
   local flag = scan(K.AOB_SWAMP_FLAG, "the ground picture flag")
   expectBytes(flag + F.done, F.doneBytes, "the ground picture flag")
+  local M = K.SWAMP_UNMODDED
+  expectBytes(flag + M.test, M.testBytes, "the ground kind")
   if not C.moatHeightPatched then
     local D = K.MOAT_MODE
     local test = base + D.heightTest
@@ -120,6 +122,8 @@ function C.patchWaterAnyHeight(self)
   }))
   patchJump(self, flag, F.size, core.allocateAssembly(templates.swampFlag, {
     LOGIC = K.LOGIC_LAYER, MARSH = K.MARSH_FLAG, BACK = flag + F.size, DONE = flag + F.done,
+    UNMODDED = unmodded and 1 or 0, GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR,
+    GROUND = rd32(flag + M.ground), EARTH = M.earth, ROCK = M.rock,
   }))
 end
 

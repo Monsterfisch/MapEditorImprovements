@@ -14,7 +14,7 @@ local DEFAULTS = {
     dead_stay = false, stumps = false, apple_variants = false, young_apple = false, dead_pictures = false, plant_ticks = false, stage_hint = false },
   textures = { burnt_ground = false, frozen_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
-  water = { decorations = false, foam_on_sea = false, snow = false, any_height = false },
+  water = { decorations = false, foam_on_sea = false, snow = false, any_height = false, swamp_unmodded = false },
   brushes = { full_shape = false, shapes = false, smooth_line = false, fill_gaps = false, chance = false, size_keys = false, diagonal_rulers = false,
     ruler_key = false, smaller_key = "oem_102", larger_key = "shift_oem_102", ruler_mode_key = "off" },
   undo = { enabled = false },
@@ -800,6 +800,9 @@ K.MARSH_FLAG, K.LOGIC_LAYER = 0x20000000, 0x165160
 -- `movsx eax,word [esi+edi*2+building]`.
 K.AOB_SWAMP_FLAG = "85 C0 89 44 24 18 89 54 24 1C 75 2D 8B 84 BE ? ? ? ? A9 00 00 10 00"
 K.SWAMP_FLAG = { size = 10, done = 0x10F, doneBytes = { 0x0F, 0xBF, 0x84, 0x7E } }
+-- water.swamp_unmodded: from that pattern the ground kind's test (`test byte [edi+esi+GROUND],20h`),
+-- the kind "earth and stones", and the tiles' rock layer.
+K.SWAMP_UNMODDED = { test = 0x1A, testBytes = { 0xF6, 0x84, 0x37 }, ground = 0x1D, earth = 2, rock = 0x1DB590 }
 -- The Keep ground height check box (brush panel): with the Water menu open, or one of these tools.
 K.KEEP_HEIGHT_TOOLS = { [17] = true, [8] = true }      -- swamp, beach
 -- Mode 5: dug moat that keeps the ground under it (the plain flag and the decoration byte, which
