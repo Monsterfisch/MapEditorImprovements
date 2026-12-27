@@ -45,6 +45,33 @@ config-sparse:
           spread_outlines:
             contents:
               suggested-value: true
+          dead_stay:
+            contents:
+              suggested-value: true
+          dead_timer:
+            contents:
+              suggested-value: true
+          stumps:
+            contents:
+              suggested-value: true
+          apple_variants:
+            contents:
+              suggested-value: true
+          young_apple:
+            contents:
+              suggested-value: true
+          dead_pictures:
+            contents:
+              suggested-value: true
+          plant_ticks:
+            contents:
+              suggested-value: true
+          stage_hint:
+            contents:
+              suggested-value: true
+          remove_lost:
+            contents:
+              suggested-value: true
         textures:
           gravel_and_iron:
             contents:
@@ -61,11 +88,38 @@ config-sparse:
           ruins:
             contents:
               suggested-value: true
+          mask_objects:
+            contents:
+              suggested-value: true
+          ruins_remove:
+            contents:
+              suggested-value: true
+          ruins_hover:
+            contents:
+              suggested-value: true
+          burnt_ground:
+            contents:
+              suggested-value: true
+          frozen_ground:
+            contents:
+              suggested-value: true
         water:
           decorations:
             contents:
               suggested-value: true
           foam_on_sea:
+            contents:
+              suggested-value: true
+          waves_brush:
+            contents:
+              suggested-value: true
+          snow:
+            contents:
+              suggested-value: true
+          any_height:
+            contents:
+              suggested-value: true
+          swamp_unmodded:
             contents:
               suggested-value: true
         rocks:
@@ -87,6 +141,9 @@ config-sparse:
           remove_lost:
             contents:
               suggested-value: true
+          update_paths:
+            contents:
+              suggested-value: true
         heights:
           max_height:
             contents:
@@ -95,6 +152,9 @@ config-sparse:
             contents:
               suggested-value: true
           invert_key_on:
+            contents:
+              suggested-value: true
+          pick:
             contents:
               suggested-value: true
         castle:
@@ -170,6 +230,63 @@ config-sparse:
           destroy:
             contents:
               suggested-value: true
+          ruin_sizes:
+            contents:
+              suggested-value: true
+          barrier_picture:
+            contents:
+              suggested-value: true
+          variant_counts:
+            contents:
+              suggested-value: true
+          rotation_moved:
+            contents:
+              suggested-value: true
+          rotation_no_place:
+            contents:
+              suggested-value: true
+          keep_bases:
+            contents:
+              suggested-value: true
+          farm_tiles:
+            contents:
+              suggested-value: true
+          farm_tiles_random:
+            contents:
+              suggested-value: true
+          farm_tiles_delete:
+            contents:
+              suggested-value: true
+          frozen_gate_tiles:
+            contents:
+              suggested-value: true
+          building_part_tiles:
+            contents:
+              suggested-value: true
+          effect_panel:
+            contents:
+              suggested-value: true
+          player_transfer:
+            contents:
+              suggested-value: true
+          stone_piles:
+            contents:
+              suggested-value: true
+          quarry_rotation:
+            contents:
+              suggested-value: true
+          random_ruins:
+            contents:
+              suggested-value: true
+          in_games_spectating_only:
+            contents:
+              suggested-value: true
+          unit_colour_above:
+            contents:
+              suggested-value: true
+          crenel_panels_left:
+            contents:
+              suggested-value: true
         herds:
           panel:
             contents:
@@ -196,6 +313,24 @@ config-sparse:
           size_keys:
             contents:
               suggested-value: true
+          diagonal_rulers:
+            contents:
+              suggested-value: true
+          ruler_key:
+            contents:
+              suggested-value: true
+          smooth_line:
+            contents:
+              suggested-value: true
+          fill_gaps:
+            contents:
+              suggested-value: true
+          moat:
+            contents:
+              suggested-value: true
+          sync:
+            contents:
+              suggested-value: true
         undo:
           enabled:
             contents:
@@ -220,6 +355,12 @@ config-sparse:
           seagulls:
             contents:
               suggested-value: true
+          walls:
+            contents:
+              suggested-value: true
+          entities:
+            contents:
+              suggested-value: true
         map_settings:
           show_locked:
             contents:
@@ -231,6 +372,15 @@ config-sparse:
             contents:
               suggested-value: true
           camera_edge:
+            contents:
+              suggested-value: true
+          hide_button:
+            contents:
+              suggested-value: true
+          freebuild_name:
+            contents:
+              suggested-value: true
+          export_copy:
             contents:
               suggested-value: true
         menu:
@@ -250,6 +400,15 @@ config-sparse:
             contents:
               suggested-value: true
           hide_occupation_icons:
+            contents:
+              suggested-value: true
+          compass_click:
+            contents:
+              suggested-value: true
+          tree_growth:
+            contents:
+              suggested-value: true
+          option_panels:
             contents:
               suggested-value: true
         grid:

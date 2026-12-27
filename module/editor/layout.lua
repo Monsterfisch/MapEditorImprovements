@@ -1862,7 +1862,7 @@ K.BRUSH_SWEEP_MOST, K.BRUSH_REACH = 4096, 127    -- tiles in one step of a drag;
 -- mov [brush],eax`, then rocks skip the even sizes, then `sar eax,1 / mov [half],eax /
 -- mov dword [reset],0 / ret`.
 K.AOB_BRUSH_BUTTON = "A1 ? ? ? ? 83 C0 01 83 F8 07 A3 ? ? ? ? 7E 0A B8 01 00 00 00 A3"
-K.BRUSH_BUTTON = { brush = 1, half = 0x70, halfBytes = { 0x6E, { 0xD1, 0xF8, 0xA3 } }, reset = 0x77,
+K.BRUSH_BUTTON = { brush = 1, half = 0x71, halfBytes = { 0x6E, { 0xD1, 0xF8, 0xA3 } }, reset = 0x77,
   resetBytes = { 0x75, { 0xC7, 0x05 } } }
 K.BRUSH_SMALLEST, K.BRUSH_LARGEST = 1, 7
 -- The brush settings panel (80.11).
