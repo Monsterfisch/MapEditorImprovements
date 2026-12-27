@@ -173,7 +173,7 @@ local function buildTable(G, O, bins)
     for i = 1, #SHRUB_COMMANDS do insert(vegetationEnd, "shrub" .. i) end
     if O.randomMix then insert(vegetationEnd, "randomShrub") end
   end
-  local felledButtons = 1 + MOST_LOGS + (O.randomMix and 2 or 0)
+  local felledButtons = 1 + MOST_LOGS + (O.randomMix and 2 or 0) + (O.stumps and 1 or 0)
   if boxes.obstacles then insert(vegetationEnd, OBSTACLES_BUTTON) end
   if boxes.rocksAndWater then insert(vegetationEnd, "rocksAndWater") end
   if O.felled then
