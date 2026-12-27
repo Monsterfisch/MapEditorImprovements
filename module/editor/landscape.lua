@@ -34,8 +34,8 @@ local function hasMenuOptions(O)
     or O.undo or O.pipette or O.treePreview or O.maxHeight or O.heightTools or O.lostRocks
     or O.lostShrubs or O.textureMask or O.birdButtons or O.animalBin or O.groupWarning or O.eraserChoice or O.eraseGulls
     or O.spreadOrder or O.spreadOutlines or O.compass or O.rockPlaced or O.tileTools or O.belowObjects or O.rockGround
-    or O.plantVariants or O.plantColours or O.appleVariants or O.deadStay or O.stumps or O.ruins or O.burnt or O.frozenGround or O.frozenWater or O.youngApple or O.eraseEntities or O.brushShapes or O.brushChance or O.keepHeightBox or O.sizeKeys
-    or O.rulers or O.rulerKey
+    or O.plantVariants or O.plantColours or O.appleVariants or O.deadStay or O.deadTimer or O.stumps or O.ruins or O.burnt or O.frozenGround or O.frozenWater or O.youngApple or O.eraseEntities or O.brushShapes or O.brushChance or O.keepHeightBox or O.sizeKeys
+    or O.rulers or O.rulerKey or O.treeGrowth or O.wavesBrush
 end
 
 local function enableMenu(self, O)
@@ -75,6 +75,7 @@ local function enableMenu(self, O)
   requireBindings("plantColours", "The vegetation colour row", placement, plantTypes, treePictures)
   requireBindings("appleVariants", "The apple tree colours", placement, plantTypes, treePictures)
   requireBindings("deadStay", "Dead trees that stay", placement, plantTypes, treePictures)
+  requireBindings("deadTimer", "Dead trees that despawn after a number of months", placement, plantTypes, treePictures)
   requireBindings("stumps", "The tree stumps", placement, plantTypes, treePictures)
   requireBindings("growth", "Tree growth from the brush", placement)
   requireBindings("obstacles", "Planting near obstacles", placement)
@@ -147,6 +148,13 @@ local function enableMenu(self, O)
     local ok, problem = pcall(C.patchRulers, self)
     if not ok then
       log(ERROR, "The diagonal rulers are off.")
+      log(WARNING, tostring(problem))
+    end
+  end
+  if O.wavesBrush then
+    local ok, problem = pcall(C.patchWavesBrush, self)
+    if not ok then
+      log(ERROR, "Small waves on the whole brush are off.")
       log(WARNING, tostring(problem))
     end
   end

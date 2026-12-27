@@ -159,7 +159,7 @@ local function makeTreeEntries(G, O, data, panel)
       local gm = rd16(G.typeGm + treeType * 4)
       local felledLogs, felledCommand = rd32(data.felledLogs), rd32(data.felledCommand)
       local function add(entry)
-        entry.item = panel.felled[#list + 1]
+        entry.item = panel.felled[#list + 1 - (list.dead or 0)]
         entry.chosen = felledLogs == entry.param and felledCommand == command
         list[#list + 1] = entry
       end
@@ -176,6 +176,27 @@ local function makeTreeEntries(G, O, data, panel)
         add({ image = panel.images[command], param = 0 })
       end
       list[1].chosen = felledLogs == 0 or felledCommand ~= command
+      -- 79.1: dead trees that never despawn, and that are gone after the slider's months
+      if treeStage >= K.DEAD_STAGE and (O.deadStay or O.deadTimer) then
+        local standing = list[1].chosen
+        local mode = (standing and rd32(data.deadMode + 4) == command) and rd32(data.deadMode) or 0
+        list[1].chosen = standing and mode == 0
+        list.labelRoom = K.PIPETTE_LABEL_ROOM
+        local function deadEntry(item, label, value)
+          list.dead = (list.dead or 0) + 1
+          local entry = { item = item, param = value, label = label, minWidth = K.DEAD_ENTRY.width, chosen = mode == value }
+          if dead ~= nil then
+            entry.gm, entry.picture, entry.palette = gm, dead, FELLED_PALETTE
+          else
+            entry.image = panel.images[command]
+          end
+          list[#list + 1] = entry
+        end
+        if O.deadStay then deadEntry(panel.deadStay, K.DEAD_ENTRY.stay, K.DEAD_STAYS) end
+        if O.deadTimer then
+          deadEntry(panel.deadTimed, string.format(K.DEAD_ENTRY.timed, rd32(data.deadMode + 12)), K.DEAD_TIMED)
+        end
+      end
       if O.randomMix and treeStage >= 1 and treeStage <= K.MOST_RANDOM_STAGE then
         add({ image = panel.images[command], param = K.RANDOM_STANDING, label = K.RANDOM_LABEL })
       end
@@ -191,6 +212,7 @@ local function makeTreeEntries(G, O, data, panel)
       -- 76.8: woodcutters pass trees of growth stage 5 by
       if O.stageHint and treeStage == K.STAGE_HINT_STAGE then list.title = localName(K.STAGE_HINT) end
     elseif O.shrubs and command >= SHRUB_COMMANDS[1] and command <= SHRUB_COMMANDS[#SHRUB_COMMANDS] then
+      list.lift = K.FELLED_PANEL_LIFT
       local random = O.randomMix and rd8(data.randomShrub) ~= 0
       for i, shrub in ipairs(SHRUB_COMMANDS) do
         local shrubType = G.plantTypes[shrub]
@@ -243,7 +265,7 @@ local function makeRockEntries(G, O, data, panel, rockPicture)
         param = K.RANDOM_ROCK_LOCK, chosen = lock == K.RANDOM_ROCK_LOCK }
     end
     -- 54.2: Reset ground (ticked: placed rocks reset the ground under them, the game's way).
-    if data.rockGround ~= nil then
+    if data.rockGround ~= nil and panel.rocks[K.ROCK_GROUND_ENTRY] ~= nil then
       local on = rd8(data.rockGround) ~= 0
       list[#list + 1] = { item = panel.rocks[K.ROCK_GROUND_ENTRY], image = on and K.CHECKED_IMAGE or K.UNCHECKED_IMAGE,
         label = K.ROCK_GROUND_LABEL, minWidth = K.ROCK_GROUND_WIDTH }

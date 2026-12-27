@@ -21,6 +21,8 @@ local ITEM_HOVERED = layout.ITEM_HOVERED
 local ITEM_TYPE = layout.ITEM_TYPE
 local ITEM_RENDER_TYPE = layout.ITEM_RENDER_TYPE
 local ITEM_TEXT = layout.ITEM_TEXT
+local ITEM_MENU = layout.ITEM_MENU
+local PICTURE_SIZE = layout.PICTURE_SIZE
 local ITEM_CONTROL = layout.ITEM_CONTROL
 local ITEM_RENDER = layout.ITEM_RENDER
 local TYPE_CLICKABLE = layout.TYPE_CLICKABLE
@@ -379,6 +381,23 @@ function C.buildingRotation(self, G, B, data, head, options)
     GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR, WANTED = wanted,
     TOOL = chosenTool, WANTED_TOOL = wantedTool, ORIENTATION = nativeOrientation, BACK = site + 5,
   })
+  -- 79.7: the quarry's stone pile on the side the rotation asks for
+  local quarryTurns = nil
+  if data.quarryRotation then
+    local ok, problem = pcall(function()
+      local ring = scanUnique(K.AOB_RING, "the free spot around a building") + K.RING.site
+      local word = core.allocate(4, true)
+      patchJump(self, ring, K.RING.size, core.allocateAssembly(templates.quarrySide, {
+        GAME_MODE = gameMode, MAP_EDITOR = K.MAP_EDITOR, TOOL = chosenTool, QUARRY = K.QUARRY_COMMAND,
+        TURNS = word, BACK = ring + K.RING.size,
+      }))
+      quarryTurns = word
+    end)
+    if not ok then
+      log(ERROR, "The quarry's stone pile does not follow the building rotation.")
+      log(WARNING, tostring(problem))
+    end
+  end
   for _, part in ipairs(parts) do C.patchCall(self, part[1], part[2]) end
   C.patchCall(self, previewSite, previewStub)
   patchJump(self, validator, 5, validatorStub)
@@ -485,6 +504,10 @@ function C.buildingRotation(self, G, B, data, head, options)
     else
       clearRotation()
     end
+    if quarryTurns ~= nil and tool == K.QUARRY_COMMAND then
+      local o = K.ROTATIONS[choice][2] ~= nil and orientation() or 0
+      wr32(quarryTurns, (o >= 0 and o <= 7) and o // 2 or 0)
+    end
     local ox = rd32(B.menu + MENU_X) + rd32(G.cameraX)
     local oy = rd32(B.menu + MENU_Y) + rd32(G.cameraY)
     local white = rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF
@@ -554,7 +577,8 @@ end
 
 -- The compass of the right-click ring, always shown in the map editor below the undo buttons
 -- (at the undo buttons' place without them): an item drawn every frame, never under the mouse.
-function C.compassItem(G, at, undo)
+-- turns: a left click on it turns the map counter-clockwise, a right click clockwise (79.11).
+function C.compassItem(G, at, undo, turns, guarded)
   local R = C.resolvePipette(G)
   local renderGM = core.exposeCode(G.renderGM, 5, 1)
   local site = scan(K.AOB_COMPASS_DRAW, "the compass picture")
@@ -564,16 +588,53 @@ function C.compassItem(G, at, undo)
   wr32(at + ITEM_WIDTH, 0)
   wr32(at + ITEM_HEIGHT, 0)
   wr32(at + ITEM_RENDER_TYPE, RENDER_SIMPLE)
+  local asyncKey, rightWas, turn = nil, true, nil
+  if turns then
+    asyncKey = core.exposeCode(core.allocateAssembly(templates.undoKeyState, { IMPORT = R.keyState }), 1, 0)
+    turn = function(step)        -- setMapRotation's own write: the orientation the next frame takes
+      wr32(orientation + K.COMPASS_CLICK.next, (rd32(orientation) + step) & 7)
+    end
+    wr32(at + ITEM_ACTION, C.luaPad(function() turn(K.COMPASS_CLICK.left) end, "the compass"))
+    guarded[#guarded + 1] = at
+    guarded[#guarded + 1] = 0
+  end
   wr32(at + ITEM_TEXT, 0)
   wr16(at + ITEM_CONTROL, -1)
   wr16(at + ITEM_HIDDEN, 0)
   wr32(at + ITEM_RENDER, C.luaPad(function()
-    if rd32(R.gameMode) ~= K.MAP_EDITOR or C.uiHidden() then return end
+    if rd32(R.gameMode) ~= K.MAP_EDITOR or C.uiHidden() then
+      wr32(at + ITEM_WIDTH, 0)
+      return
+    end
     local index = K.COMPASS_PICTURE[rd32(orientation)]
     if index == nil then return end
     local top = K.UNDO_BUTTONS.top
     if undo ~= nil and undo.pictures ~= nil then
       top = top + math.max(undo.pictures.undo.height, undo.pictures.redo.height) + K.UNDO_BUTTONS.gap
+    end
+    local menu = rd32(at + ITEM_MENU)
+    local loaded = rd32(G.firstPictures + gm * 4)
+    if loaded > 0 and menu ~= 0 then
+      local header = G.pictureHeights - 2 + (loaded + first + index - 1) * PICTURE_SIZE
+      local width, height = rd16(header), rd16(header + 2)
+      C.compassBottom = top + height
+      if turns then
+        wr32(at + ITEM_X, K.UNDO_BUTTONS.left - rd32(menu + MENU_X))
+        wr32(at + ITEM_Y, top - rd32(menu + MENU_Y))
+        wr32(at + ITEM_WIDTH, width)
+        wr32(at + ITEM_HEIGHT, height)
+        local right = (asyncKey(K.RIGHT_BUTTON) % 0x10000) >= 0x8000
+        if rd16(at + ITEM_HOVERED) ~= 0 then
+          if right and not rightWas then turn(K.COMPASS_CLICK.right) end
+          -- the right click is the compass's: the game's own right-click ring stays shut
+          local mouse = R.clickHeld - K.MOUSE.left
+          wr32(mouse + K.MOUSE.rightStop, 0)
+          wr32(mouse + K.MOUSE.rightStart, 0)
+          wr32(mouse + K.MOUSE.right, 0)
+          core.writeByte(mouse + K.MOUSE.raw, rd8(mouse + K.MOUSE.raw) & 0xFF & ~K.MOUSE.rawRight)
+        end
+        rightWas = right
+      end
     end
     local t = G.textures
     local mode = rd32(t + TEXTURES_MODE)
@@ -1084,6 +1145,7 @@ function C.enable(self, O)
   try(O.moatKinds or O.moatRemoval, C.patchMoatModes, "The moat terrain and placement changes are off.", O.moatKinds, O.moatRemoval,
     O.moatAnyHeight, O.moatDugKeep, O.waterAnyHeight)
   try(O.moatOnMarsh, C.patchMoatMarsh, "Placing moats on marsh is off.")
+  try(O.moatBrush, C.patchMoatBrush, "The moat's brush settings are off.")
   try(O.variantPanels, C.patchVariantLocks, "Locking the chosen building variant is off.", G)
 end
 

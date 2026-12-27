@@ -6,16 +6,16 @@ local MODULE_FOLDERS = { "ucp/modules/map-editor-improvements/" }   -- UCP maps 
 
 local DEFAULTS = {
   counts = { enabled = false, shown = false },
-  menu = { always_update = false, dust_clouds = false, compass = false, compass_turn = false,
+  menu = { option_panels = false, tree_growth = false, compass_click = false, always_update = false, dust_clouds = false, compass = false, compass_turn = false,
     hide_new_ui = false, hide_occupation_icons = false },
-  trees = { growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
+  trees = { dead_timer = false, growth_from_brush = false, apple = false, shrubs = false, felled = false, random_mix = false, preview = false,
     obstacles = false, no_shrub_stacking = false, spread_order = false, spread_outlines = false,
     rocks_and_water = false, plant_variants = false, plant_colours = false, remove_lost = false,
     dead_stay = false, stumps = false, apple_variants = false, young_apple = false, dead_pictures = false, plant_ticks = false, stage_hint = false },
-  textures = { burnt_ground = false, frozen_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
+  textures = { mask_objects = false, ruins_hover = false, ruins_remove = false, burnt_ground = false, frozen_ground = false, gravel_and_iron = false, no_heights_iron = false, mask = false, mask_by_type = false,
     below_objects = false, ruins = false },
-  water = { decorations = false, foam_on_sea = false, snow = false, any_height = false, swamp_unmodded = false },
-  brushes = { full_shape = false, shapes = false, smooth_line = false, fill_gaps = false, chance = false, size_keys = false, diagonal_rulers = false,
+  water = { waves_brush = false, decorations = false, foam_on_sea = false, snow = false, any_height = false, swamp_unmodded = false },
+  brushes = { sync = false, moat = false, full_shape = false, shapes = false, smooth_line = false, fill_gaps = false, chance = false, size_keys = false, diagonal_rulers = false,
     ruler_key = false, smaller_key = "oem_102", larger_key = "shift_oem_102", ruler_mode_key = "off" },
   undo = { enabled = false },
   pipette = { enabled = false, select_key_on = false, select_key = "letter_p", read_key_on = false, read_key = "ctrl",
@@ -23,7 +23,7 @@ local DEFAULTS = {
   rocks = { update_paths = false, signpost = false, random_preview = false, variants = false, invisible = false, tile_tools = false,
     ground_toggle = false,
     erase_invisible = false, remove_lost = false },
-  castle = { building_counts = false, tower_ruins = false, tunnel_and_tents = false, statues_and_shrines = false,
+  castle = { quarry_rotation = false, building_counts = false, tower_ruins = false, tunnel_and_tents = false, statues_and_shrines = false,
     barrier = false, several_keeps = false, several_storage_and_recruitment = false, tower_engines_anywhere = false,
     keep_parts = false, damaged_walls = false, moat_kinds = false, moat_on_marsh = false,
     moat_removal_keeps_ground = false, moat_any_height = false, moat_dug_keep_ground = false, variant_panels = false, ruined_cathedral = false, all_players = false,
@@ -38,7 +38,7 @@ local DEFAULTS = {
   map_settings = { show_locked = false, menu = false, size_refresh = false, camera_edge = false,
     path_views_in_games = false, editor_pause_in_games = false, extreme_maps = false, export_copy = false, hide_button = false,
     freebuild_name = false },
-  heights = { max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false,
+  heights = { pick = false, max_height = false, tool_options = false, invert_key_on = false, invert_key = "ctrl", absolute = false,
     ford_depth = false },
   grid = { enabled = false, key = "letter_g", outside_editor = false, flattened_only = false, hide_in_v_view = false,
     grid_colour = "white", rotation_lines = false, rotation_colour = "cyan", mine_boxes = false, mine_colour = "red",
@@ -207,7 +207,7 @@ K.CACTUS_TYPES = { first = 16, last = 19, eight = 16 }
 K.CACTI = { [153] = { first = 10, count = 8 }, [154] = { first = 1, count = 3 }, [155] = { first = 4, count = 3 },
   [156] = { first = 7, count = 3 } }
 -- The Vegetation menu's rows, inside the parchment: in from both ends, the shrub row lifted.
-K.VEGETATION_ROWS = { left = 12, right = 36, lift = 10 }
+K.VEGETATION_ROWS = { left = 12, right = 36, lift = -2 }
 K.COLOUR_ROW_TOOLTIP = { "Tree colour of the next trees placed:", "Default: the game's own choice",
   "1 - 10: always this one of the tree's 10 colours", "?: a random colour for each tree" }
 K.COLOUR_ROW_LABELS = { [0] = "Default", [K.RANDOM_COLOUR] = "?" }
@@ -231,6 +231,13 @@ K.APPLE_STAGE_PICTURE = { [0] = 1, 26, 76, 51, 76, 76, 1 }
 -- Dead trees: stage 5 and 6 (regular trees, shown as growth stages 6 and 7), 6 (apple trees).
 -- Their age counter starts at the lowest number, so they never get old enough to go.
 K.TREE_TRACKER = 0x84
+-- 79.1: dead trees keep the game's lifetime; two more entries place them never despawning (the
+-- counter at the lowest number) or gone after a number of months. updateTreeStage compares the
+-- counter with a table by type*7 + stage, and counts once per 512 ticks; a month is 800 ticks.
+K.AOB_TREE_STAGE_TABLE = "3B 14 AD ? ? ? ? 0F 8C ? ? ? ? 83 C0 01 50 53 8B CF"
+K.DEAD_STAYS, K.DEAD_TIMED = 1, 2
+K.DEAD_ENTRY = { stay = "Not despawning", timed = "%d months", width = 108, most = 300, start = 12, ticks = 800, count = 512 }
+K.DEAD_STAY_PARAM, K.DEAD_STAY_ITEM = 0x300, 11     -- the apple panel's entry
 K.DEAD_STAGE, K.APPLE_DEAD_STAGE = 5, 6
 K.PLANT_TICK_COMMANDS = 27                      -- tick masks for commands 130 .. 156
 K.STAGE_HINT_STAGE = 4                          -- shown with growth stage 5 chosen
@@ -650,6 +657,11 @@ K.AOB_COMPASS_TURN = { { "83 F8 03 75 23 8B 15 ? ? ? ? 52 B9 ? ? ? ? E8", "compa
 K.COMPASS_TURN_SITE = 5
 K.AOB_COMPASS_DRAW = "03 0D ? ? ? ? 83 C7 26 51 57 6A 10 B9 ? ? ? ? E8"
 K.COMPASS_DRAW = { first = 8, gm = 12 }
+-- A click on it (79.11): the orientation the map takes next (+4 of the current one), the steps for
+-- counter-clockwise and clockwise, and the mouse state's button words.
+K.COMPASS_CLICK = { next = 4, left = 2, right = 6 }
+K.RIGHT_BUTTON = 2
+K.MOUSE = { rightStop = 0x30, rightStart = 0x3C, left = 0x40, right = 0x48, raw = 0x1FA, rawRight = 0x10 }
 K.COMPASS_PICTURE = { [0] = 0, [2] = 3, [4] = 2, [6] = 1 }
 -- Unit display player (46.1): PlaceUnit's single unit `push ecx / push eax / push eax / mov ecx,
 -- UnitsState / call spawnUnit / pop edi ...`; the panel shows in the castle tabs 26 and 29.
@@ -1200,7 +1212,11 @@ K.RAISE_TOOL, K.LOWER_TOOL, K.EQUALIZE_TOOL = 2, 3, 23
 K.MIN_HEIGHT_TOOL, K.MAX_HEIGHT_TOOL, K.MAX_HEIGHT_CONTROL = 21, 22, 153
 K.HEIGHT_TOOLS = { 2, 3, 21, 22, 23, 36, 37, 47, 48 }
 K.HEIGHTS_TOP_ROW = { 37, 36, 21 }       -- hill, mountain, min height (then max, then iron)
-K.MAX_HEIGHT_NAME = "Max Height"
+K.MAX_HEIGHT_NAME = { en = "Max Height", de = "Max. H\246he" }
+-- 79.3 Picking a height from the map: a tool of its own, which the game's click handlers leave
+-- alone, until a tile was clicked; then the height tool is back.
+K.PICK_TOOL = 0x1FA
+K.PICK_LABELS = { value = "Pick from tile", min = "Pick min from tile", max = "Pick max from tile" }
 -- What a height tool does to a rock it touches: "Tile only" moves just the tiles under the brush,
 -- "Whole rock" moves every tile of the rock by the same amount, "Erase rock" takes it away.
 K.ROCK_TILE_ONLY, K.ROCK_WHOLE, K.ROCK_ERASE = 0, 1, 2
@@ -1278,7 +1294,7 @@ K.AOB_MASK_ROCK = "51 8B 44 24 08 53 55 56 57 33 DB 33 FF 3D 8F 01 00 00"
 K.MASK_ROCK = { size = 5 }
 -- The mask button: at the top left of the menu's panel, right of the category buttons (menu
 -- coordinates; the category buttons sit at user controls 137..182, 460).
-K.MASK_BUTTON = { x = 240, y = 455 }
+K.MASK_BUTTON = { x = 240, y = 449 }
 -- 69.4 The farm tile panel: tile_farmland.gm1 (gm 14, 62 single tiles) in the rows asked for
 -- (wheat 1-37, the dairy fences and young apple tree 56-62, hops 38-55); the tool it chooses (no
 -- building command: the build click handler ignores it); placeRock's own start (x, y, kind).
@@ -1470,6 +1486,20 @@ K.QUARRY_TAB_COMMANDS = { 55, 56 }                -- ox tether and quarry: the q
 K.AOB_PILE_STONE = "6A 04 57 B9 ? ? ? ? E8 ? ? ? ? 85 C0 74 ? 8B 86 ? ? ? ? 01 9E ? ? ? ? 8B CF 69 C9 ? ? ? ? 01 99 ? ? ? ? 83 C0 FF 89 86 ? ? ? ? 8D 81 ? ? ? ? 57 B9 ? ? ? ? E8 ? ? ? ? 57 B9 ? ? ? ? 89 9E ? ? ? ? E8"
 K.PILE_STONE = { field = 39, buildings = 60, recount = 64, redraw = 81 }
 K.QUARRY_PANEL = { gap = 6, inset = 3, columns = 8, quarryLabel = "Quarry", pileLabel = "Stone pile" }
+-- getBuildingSize's table (one byte per command from 44 on, an index into its cases): the pile's
+-- byte is the "no building" case (13), so its clicks were ignored; the 2x2 case is the ox tether's.
+K.BUILDING_SIZE = { first = 44, table = 0x11, none = 13, twoByTwo = 4, like = 55 }
+-- 79.7: the search for a free spot around a building (the quarry's pile), `mov ecx,[ring lengths +
+-- size*4] / ... / mov edi,eax / sar edi,2`: it starts a quarter round; the hook adds the turns.
+K.AOB_RING = "8B 0C AD ? ? ? ? 8B C1 99 83 E2 03 03 C2 57 8B F8 C1 FF 02 85 C9 89 4C 24 0C C7 44 24 20 00 00 00 00 7E ? 53"
+K.RING = { site = 0x10, size = 5 }
+-- 79.4: the small waves click's `mov dword [size],1` after its mode 0x20.
+K.AOB_WAVES_SIZE = "81 FE 97 00 00 00 75 14 C7 05 ? ? ? ? 20 00 00 00 C7 05 ? ? ? ? 01 00 00 00"
+K.WAVES_SIZE = { site = 0x12, size = 10 }
+-- The option panels (editor/widgets.lua) and their spot above the main part of the landscape menu
+-- (right of the category buttons; below tabsTop the castle and nature buttons end it at tabsLeft).
+K.WIDGETS = { gap = 8, padding = 4, margin = 6, row = 18, rowGap = 3, edge = 4, box = 14, option = 20, rightmost = 790 }
+K.MAIN_SPOT = { left = 250, right = 660, centre = 443, bottom = 444, least = 100, tabsTop = 406, tabsLeft = 700 }
 K.HEIGHT_PANEL = { gap = 14, slider = 112, rangeSlider = 256, sliderHeight = 10, dropdown = 6, optionHeight = 20,
   rowGap = 4 }
 -- The height range of raise, lower and equalize (the game's: 8 .. 128 for raise and lower, 8 ..
@@ -1527,6 +1557,23 @@ K.TREE_ROOM_EDGE = 0x10
 -- The variant panels' pictures: the building composed from its tiles, made smaller to fit.
 K.VARIANT_THUMB = { width = 72, height = 84 }
 K.LOST_ROCKS_LABEL = "Remove lost rocks"
+-- 81. Tree growth. The tree update: `cmp [game mode],ebp (1) / jne +4 / mov [esp+0xC],ebx (0: no
+-- stage step)`; and updateTreeStage: `cmp dword [edi+4],0 / je out / cmp dword [menu view],12 (the
+-- landscape menu) / je out`.
+K.AOB_GROWTH_STEP = "39 2D ? ? ? ? 75 04 89 5C 24 0C 89 1E 39 1D"
+K.GROWTH_STEP = { mode = 2, size = 12 }
+K.AOB_GROWTH_VIEW = "83 7F 04 00 0F 84 ? ? ? ? 83 3D ? ? ? ? 0C 0F 84 ? ? ? ? 83 86"
+K.GROWTH_VIEW = { site = 0x0A, view = 2, size = 7 }
+K.GROWTH_TEXT = { on = "Tree growth: on", off = "Tree growth: off" }
+-- 80.6-80.8: the panel of options between the Vegetation and Rocks menus and their variant panels.
+K.OPTION_LABELS = { obstacles = "Trees near obstacles:", loose = "Vegetation on rocks/water:", invisible = "Invisible rocks:",
+  ground = "Reset ground:" }
+K.APPLE_TRIMMED = 17                       -- 80.4: rows cut off the top of the apple tree pictures
+K.TREE_NUMBER_LIFT = 10                    -- 80.3: the counts of the two leftmost trees, moved up
+-- 79.10: the animal command's last step: `lea edx,[ecx+ecx*2] / mov edx,[edx*4+rows] / movzx edx,
+-- byte[edx+eax+height] / push edx / push ecx / push eax / ... / call <place animal> / ret`.
+K.AOB_MASK_ANIMAL = "8D 14 49 8B 14 95 ? ? ? ? 0F B6 94 02 ? ? ? ? 52 51 50 A1"
+K.MASK_ANIMAL = { size = 10, rows = 6, leave = 0x25 }
 K.LOST_SHRUBS_LABEL = "Remove lost shrubs"
 K.LOST_ROCKS_BUTTON = { padding = 5, height = 22, below = 6 }
 -- The in-game key handlers' guard (five share it): `... cmp [menu guard],-1`, -1 while nothing
@@ -1730,6 +1777,7 @@ K.OCCUPATION_ICONS = { size = 7, skip = 0x12 }   -- the cmp taken over; the je's
 K.AOB_RUIN_GROUND = "66 81 8C 77 ? ? ? ? 00 20 EB 0A 66 81 8C 77 ? ? ? ? 00 40 83 C5 01 C6 84 37 ? ? ? ? 02"
 K.RUIN_GROUND = { flags = 4, mark = 0x1C, type = -0x14, typeBytes = { -0x17, { 0xC6, 0x84, 0x3E } } }
 K.RUIN_EDGE, K.RUIN_INNER, K.RUIN_MARK = 0x2000, 0x4000, 2
+K.RUIN_STANDING = 0x500                      -- a wall or a building on the tile
 K.RUIN_WOOD_TYPE, K.RUIN_STONE_TYPE = 3, 9   -- woodcutter's hut, barracks
 K.RUIN_WOOD_TOOL, K.RUIN_STONE_TOOL = 0x1F7, 0x1F8
 -- Painted ruins store types the game draws right without any module and that name no building:
@@ -1752,7 +1800,6 @@ K.BURNT_PATCH = {
   { 2, 0 }, { 3, 1 }, { 4, 2 }, { 5, 3 }, { 6, 4 }, { 7, 5 }, { -3, -6 }, { -2, -5 },
   { -1, -4 }, { 0, -3 }, { 1, -2 }, { 2, -1 }, { 3, 0 }, { 4, 1 }, { 5, 2 }, { 6, 3 },
 }
-K.AOB_RUIN_HOVER = "0F B6 8F ? ? ? ? 89 4E 48 EB"      -- the hover's `movzx ecx, byte [edi+types]`
 K.RUIN_HOVER_SIZE = 7
 -- 62.2: destroying with the demolish tool. The click: `cmp [erase flag],edi / mov dword
 -- [CommandParam1],0x32 (refund percent) / jne` before queueing command 0x1D.
@@ -1818,6 +1865,37 @@ K.AOB_BRUSH_BUTTON = "A1 ? ? ? ? 83 C0 01 83 F8 07 A3 ? ? ? ? 7E 0A B8 01 00 00 
 K.BRUSH_BUTTON = { brush = 1, half = 0x70, halfBytes = { 0x6E, { 0xD1, 0xF8, 0xA3 } }, reset = 0x77,
   resetBytes = { 0x75, { 0xC7, 0x05 } } }
 K.BRUSH_SMALLEST, K.BRUSH_LARGEST = 1, 7
+-- The brush settings panel (80.11).
+K.BRUSH_PANEL = { title = "Brush settings", sync = "Sync between tools", shape = "Shape:", density = "Density %d%%",
+  widest = "Density 100%", chance = 100, angle = "Angle to the drag %d", angleWidest = "Angle to the drag 180",
+  angleTrack = 112, size = "Size:" }
+-- 79.2: the moat tools (dig and remove) paint with the brush like the landscape tools. The game
+-- gives them the size 2 on the click and at the cursor, 9 tiles and their own walk (mode 0) in
+-- setTerrain, and their own preview; in the map editor they use the brush walk instead.
+K.MOAT_REMOVE_TOOL, K.MOAT_BRUSH_SIZE, K.MOAT_BRUSH_SHAPE = 0x2C, 2, 2
+K.AOB_MOAT_BRUSH_CLICK = "89 0D ? ? ? ? 89 15 ? ? ? ? C7 05 ? ? ? ? 02 00 00 00 C7 05 ? ? ? ? 00 00 00 40 75 1E 6A 15"
+K.AOB_MOAT_BRUSH_CURSOR = "57 55 B9 ? ? ? ? C7 05 ? ? ? ? 02 00 00 00 E8 ? ? ? ? 85 C0"
+K.AOB_MOAT_BRUSH_PREVIEW = "83 FF 2D 89 54 24 18 74 ? 83 FF 2C 74 ? 83 FF 6A 74 ? 83 FF 6B 74 ? 33 FF"
+K.AOB_MOAT_BRUSH_COUNT = "81 7D 18 00 00 00 40 75 07 C7 45 F8 09 00 00 00"
+K.AOB_MOAT_BRUSH_WALK = "81 7D 18 00 00 00 40 75 20 8B 45 FC 50"
+K.MOAT_BRUSH = { click = 0x0C, cursor = 7, sizeBytes = 10, previewBytes = 7, previewBrush = 0x18,
+  count = 9, countBytes = 7, walkBytes = 9, walkBrush = 0x29 }
+-- 79.8, 79.9: taking the ruin ground off again, and its hover text. The game keeps one byte per
+-- tile, the type of the building that stood there: it picks the text (group 78, some types sent on
+-- to another's) and the wooden or stone picture, and 0 shows no ruin ground at all. So each picture
+-- offers the types drawn like it. Types 107 and 90 mean "None": this module hides their text
+-- wherever the hover reads the byte.
+K.RUIN_REMOVE = { tool = 0x208, label = "Remove ruins", remove = true }
+K.RUIN_STONE_TYPES = {}
+for _, t in ipairs({ 9, 10, 11, 24, 25, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 48, 52, 74, 75, 76, 77, 78, 90, 106 }) do
+  K.RUIN_STONE_TYPES[t] = true
+end
+K.RUIN_TEXTS = { group = 78, last = 106, items = 64, columns = 4, none = "None", label = "Hover text:",
+  sent = { [41] = 74, [42] = 75, [79] = 76, [86] = 77, [87] = 78, [88] = 42, [89] = 44 } }
+K.AOB_RUIN_HOVERS = {
+  { "0F B6 8F ? ? ? ? 89 4E 48 EB", "ecx", "edi" },
+  { "0F B6 88 ? ? ? ? 89 4E 48 A1 ? ? ? ? 3B C3", "ecx", "eax" },
+  { "0F B6 81 ? ? ? ? C7 44 24 14 FF FF FF FF 89 46 48 EB", "eax", "ecx" } }
 K.VK_OEM_102, K.VK_SHIFT = 0xE2, 0x10
 
 return {

@@ -632,7 +632,7 @@ end
 function C.patchPipettePreview(self, R, readFlag)
   wr32(readFlag, K.NO_TOOL)
   patchJump(self, R.previewSite, K.PIPETTE_PREVIEW.size, core.allocateAssembly(templates.pipettePreview, {
-    ONE_TILE = readFlag, BRUSH = R.brushField, BACK = R.previewSite + K.PIPETTE_PREVIEW.size,
+    ONE_TILE = readFlag, PICK_TOOL = K.PICK_TOOL, BRUSH = R.brushField, BACK = R.previewSite + K.PIPETTE_PREVIEW.size,
   }))
 end
 

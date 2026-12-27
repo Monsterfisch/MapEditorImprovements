@@ -115,6 +115,7 @@ end
 -- The set height slot the chosen tool uses (the chosen preset with min height), or nil.
 function C.setHeightSlot(G, H)
   if not H.setEnabled then return nil end
+  if H.pick ~= nil then return H.pick.slot end
   local slot = K.SET_HEIGHT_SLOTS[rd32(G.subtype)]
   if slot == 0 and rd32(H.preset) ~= 0 then slot = rd32(H.preset) end
   return slot
@@ -130,7 +131,8 @@ end
 
 -- The items the heights menu gets, in the order they are inserted at the end of its tab.
 K.HEIGHT_PANEL_ITEMS = { "heightReset", "heightBreak", "heightWater", "heightFarmland", "heightSnap", "heightInvert",
-  "heightRange", "heightStrength", "heightMode", "heightRangeReset", "heightSetAdd", "heightSetValue", "heightSetReset" }
+  "heightRange", "heightStrength", "heightMode", "heightRangeReset", "heightSetAdd", "heightSetValue", "heightSetReset",
+  "heightPickValue", "heightPickMin", "heightPickMax" }
 function C.heightItems(O)
   local list = {}
   if O.maxHeight then list[#list + 1] = "maxHeight" end
@@ -360,19 +362,26 @@ function C.makeHeightPanel(G, data, H, items, leftHeld)
   return function()
     for _, address in ipairs(items.all) do wr16(address + ITEM_HIDDEN, 1) end
     follow()
-    local tool = rd32(G.subtype)
+    local tool = H.pick ~= nil and H.pick.tool or rd32(G.subtype)
+    if tool == K.PICK_TOOL then return end
+    local function pickButton(what)
+      return { item = items.pick[what], button = true, label = K.PICK_LABELS[what],
+        chosen = H.pick ~= nil and H.pick.what == what }
+    end
     local strength = H.strength[tool]
     local ranged = strength ~= nil
     -- The rows: { kind, item } entries with their widths.
     local rows = { { checks[1], checks[2], checks[3], checks[4] } }
     if ranged then
+      -- the range slider (a pixel per height) and its Reset button on a row of their own, where
+      -- the set height tools have theirs
+      rows[#rows + 1] = { { item = items.range, slider = "range" },
+        { item = items.rangeReset, button = true, label = "Reset" } }
       local row = { checks[5] }
       if tool == K.EQUALIZE_TOOL then row[#row + 1] = checks[6] end
       row[#row + 1] = { item = items.strength, slider = "strength" }
+      if H.canPick then row[#row + 1], row[#row + 2] = pickButton("min"), pickButton("max") end
       rows[#rows + 1] = row
-      -- the range slider (a pixel per height) and its Reset button on a row of their own
-      rows[#rows + 1] = { { item = items.range, slider = "range" },
-        { item = items.rangeReset, button = true, label = "Reset" } }
     end
     -- set heights: Add height, the height (a pixel per height) and its Reset; above, the presets
     local slot = C.setHeightSlot(G, H)
@@ -387,9 +396,10 @@ function C.makeHeightPanel(G, data, H, items, leftHeld)
         row[i] = { item = items.presets[i], button = true, preset = at,
           label = string.format("%s%d", rd32(H.setAdds + at * 4) ~= 0 and "+" or "", rd32(H.setHeights + at * 4)) }
       end
+      if H.canPick then row[#row + 1] = pickButton("value") end
       rows[#rows + 1] = row
     end
-    local activePreset = tool == K.MIN_HEIGHT_TOOL and rd32(H.preset) or -1
+    local activePreset = tool == K.MIN_HEIGHT_TOOL and (H.pick ~= nil and H.pick.preset or rd32(H.preset)) or -1
     rows[#rows + 1] = { { item = items.mode, list = true } }
     local modeWidth = 0
     for _, entry in ipairs(K.ROCK_MODES) do modeWidth = math.max(modeWidth, width(entry[2])) end
@@ -467,7 +477,7 @@ function C.makeHeightPanel(G, data, H, items, leftHeld)
     for _, row in ipairs(rows) do
       for _, element in ipairs(row) do
         local address = element.item
-        local chosen = element.preset ~= nil and element.preset == activePreset
+        local chosen = element.chosen or (element.preset ~= nil and element.preset == activePreset)
         if element.track == nil and (rd16(address + ITEM_HOVERED) ~= 0 or chosen) then
           local l, t = offsetX + rd32(address + ITEM_X), offsetY + rd32(address + ITEM_Y)
           roundedBox(G.pencil, l, t, l + rd32(address + ITEM_WIDTH), t + rd32(address + ITEM_HEIGHT), BOX_BLEND)
@@ -594,6 +604,7 @@ function C.heightsMenu(M)
       rangeReset = added.heightRangeReset,
       snap = added.heightSnap, invert = added.heightInvert, range = added.heightRange, options = {},
       setAdd = added.heightSetAdd, setValue = added.heightSetValue, setReset = added.heightSetReset, presets = {},
+      pick = { value = added.heightPickValue, min = added.heightPickMin, max = added.heightPickMax },
     }
     for i = 1, #K.ROCK_MODES do items.options[i] = added["heightOption" .. i] end
     for i = 1, K.HEIGHT_PRESETS do items.presets[i] = added["heightPreset" .. i] end
@@ -700,7 +711,61 @@ function C.heightsMenu(M)
     local panel = added.heightPanel
     local commands = {}
     for _, tool in ipairs(K.HEIGHT_TOOLS) do commands[#commands + 1] = tool end
+    commands[#commands + 1] = K.PICK_TOOL
     commands[#commands + 1] = -1
+    -- 79.3: a click on a Pick button waits for a click on the map; its tile's height goes to the
+    -- slider, and once the mouse button is let go the height tool is back.
+    H.canPick = O.heightPick
+    for what, address in pairs(items.pick) do
+      button(address, function()
+        if H.pick ~= nil then                      -- clicked again: back to the tool
+          local pick = H.pick
+          H.pick = nil
+          wr32(G.subtype, pick.tool)
+          wr32(H.preset, pick.preset)
+          if pick.what == what then return end
+        end
+        local slot = C.setHeightSlot(G, H)
+        H.pick = { what = what, tool = rd32(G.subtype), slot = slot, preset = rd32(H.preset), wait = true }
+        wr32(G.subtype, K.PICK_TOOL)
+      end, "the height picking")
+    end
+    if O.heightPick then
+      local mouseSetup, flatSetup = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
+      wr32(added.heightPickTick + ITEM_TYPE, TYPE_EVERY_FRAME)
+      wr32(added.heightPickTick + ITEM_ACTION, C.luaPad(function()
+        local pick = H.pick
+        if pick == nil then return end
+        if rd32(G.subtype) ~= K.PICK_TOOL then     -- another tool was chosen meanwhile
+          H.pick = nil
+          return
+        end
+        local held = leftHeld()
+        if pick.wait then
+          pick.wait = held
+        elseif pick.done then
+          if held then return end
+          H.pick = nil
+          wr32(G.subtype, pick.tool)
+          wr32(H.preset, pick.preset)
+        elseif held and rd32(R.clickHeld) ~= 0 and rd32(G.onMap) ~= 0 then
+          if rd32(R.flatView) ~= 0 then flatSetup(R.viewport) else mouseSetup(R.viewport) end
+          local x, y = rd32(R.mouseX), rd32(R.mouseY)
+          if x < 0 or y < 0 or x >= K.MAP_SIZE or y >= K.MAP_SIZE then return end
+          local height = rd8(R.tileMap + R.defaultHeight + rd32(R.rows + y * 12) + x) & 0xFF
+          if pick.what == "value" then
+            if pick.slot ~= nil then wr32(H.setHeights + pick.slot * 4, height) end
+          elseif pick.what == "min" then
+            wr32(H.rangeMin, height)
+            wr32(H.rangeMax, math.max(height, rd32(H.rangeMax)))
+          else
+            wr32(H.rangeMax, height)
+            wr32(H.rangeMin, math.min(height, rd32(H.rangeMin)))
+          end
+          pick.done = true
+        end
+      end, "the height picking"))
+    end
     wr32(panel + ITEM_TYPE, TYPE_CLICKABLE)    -- no size, so never under the mouse
     wr32(panel + ITEM_RENDER_TYPE, RENDER_SIMPLE)
     wr32(panel + ITEM_RENDER, core.allocateAssembly(templates.toolPanel, {
@@ -759,7 +824,7 @@ function C.heightsMenu(M)
 
   -- The lost rocks button, bottom right of the Rocks menu (both Rocks tabs), and the lost shrubs
   -- button, bottom right of the Vegetation menu.
-  if O.lostRocks or O.lostShrubs then
+  if (O.lostRocks or O.lostShrubs) and not O.optionPanels then
     local R = C.resolvePipette(G)
     local roundedBox = core.exposeCode(G.roundedBox, 6, 1)
     local textWidth = core.exposeCode(G.textWidth, 4, 1)

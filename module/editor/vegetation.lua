@@ -64,7 +64,7 @@ local function patchTrees(self, G, O, data)
     }))
   end
   -- 60: after the felled tree hook, which it jumps on to
-  if O.plantVariants or O.plantColours or O.appleVariants or O.deadStay or (O.felled and O.stumps) then
+  if O.plantVariants or O.plantColours or O.appleVariants or O.deadStay or O.deadTimer or (O.felled and O.stumps) then
     local ok, problem = pcall(C.patchPlantColours, self, G, O, data)
     if not ok then
       log(ERROR, "Shrub colours, cactus pictures, the colour row, apple tree colours, stumps and dead trees that stay have no effect on placed plants.")

@@ -59,6 +59,7 @@ local drawTooltipOnTop = require("editor.ui").drawTooltipOnTop
 local lane = require("editor.lane")
 local actions = require("editor.actions")
 local frame = require("editor.frame")
+local widgets = require("editor.widgets")
 
 local function byteAt(address) return rd8(address) & 0xFF end
 local function signed8(value) return value >= 0x80 and value - 0x100 or value end
@@ -228,24 +229,136 @@ end
 local function groundTools(O)
   local list = {}
   if O.ruins then for _, kind in ipairs(K.RUIN_TOOLS) do list[#list + 1] = kind end end
+  if O.ruins and O.ruinsRemove then list[#list + 1] = K.RUIN_REMOVE end
   if O.burnt then list[#list + 1] = { tool = K.BURNT_TOOL, label = K.BURNT.label, burnt = true } end
+  return list
+end
+
+-- The brush settings' items (a panel in the landscape menu, one for the moat in the castle menu).
+local function settingItems(O, prefix)
+  local list = {}
+  if O.brushSync then list[#list + 1] = prefix .. "Sync" end
+  if O.brushShapes then
+    list[#list + 1] = prefix .. "Shape"
+    for i = 1, #K.BRUSH_SHAPES do list[#list + 1] = prefix .. "Option" .. i end
+  end
+  if O.brushChance then list[#list + 1] = prefix .. "Chance" end
+  if O.brushShapes and O.brushSmooth then list[#list + 1] = prefix .. "Angle" end
   return list
 end
 
 function C.brushItems(O)
   local panel = {}
-  for i = 1, #groundTools(O) do panel[#panel + 1] = "ruin" .. i end
-  if O.brushShapes then
-    panel[#panel + 1] = "brushShape"
-    for i = 1, #K.BRUSH_SHAPES do panel[#panel + 1] = "brushOption" .. i end
+  if O.brushShapes or O.brushChance then
+    panel = settingItems(O, "brush")
+    panel[#panel + 1] = "brushPanel"
   end
-  if O.brushChance then panel[#panel + 1] = "brushChance" end
-  if O.brushShapes and O.brushSmooth then panel[#panel + 1] = "brushAngle" end
-  if O.keepHeightBox then panel[#panel + 1] = "brushKeep" end
-  if #panel > 0 then panel[#panel + 1] = "brushPanel" end
+  local ground = {}
+  for i = 1, #groundTools(O) do ground[#ground + 1] = "ruin" .. i end
+  if O.ruins and O.ruinsHover then
+    ground[#ground + 1] = "ruinHover"
+    for i = 1, K.RUIN_TEXTS.items do ground[#ground + 1] = "ruinHover" .. i end
+  end
+  if O.keepHeightBox then ground[#ground + 1] = "brushKeep" end
+  if O.belowObjects then ground[#ground + 1] = "belowBox" end
+  if #ground > 0 then
+    ground[#ground + 1] = "groundPanel"
+    for _, kind in ipairs(ground) do panel[#panel + 1] = kind end
+  end
   local ticks = {}
   if #panel > 0 or O.sizeKeys then ticks[1] = "brushTick" end
   return ticks, panel
+end
+
+-- The shape list, density, angle and Sync of the chosen tool on a panel of editor/widgets.lua;
+-- returns what adds their rows. (80.11: slim enough for the main part of the menu.)
+local function settingRows(panel, added, prefix, B)
+  local P = K.BRUSH_PANEL
+  local sync, shape, chance, angle = added[prefix .. "Sync"], added[prefix .. "Shape"], added[prefix .. "Chance"],
+    added[prefix .. "Angle"]
+  local options = {}
+  if sync ~= nil then panel.add(sync, function() B.setSync(not B.sync) end) end
+  if shape ~= nil then
+    for i = 1, #K.BRUSH_SHAPES do options[i] = added[prefix .. "Option" .. i] end
+    panel.list(shape, options, function(i)
+      local S = B.chosenState()
+      if S ~= nil then S.shape = i end
+    end)
+  end
+  if chance ~= nil then
+    panel.slider(chance, function(share)
+      local S = B.chosenState()
+      if S ~= nil then S.chance = 1 + math.floor(share * 99 + 0.5) end
+    end)
+  end
+  if angle ~= nil then
+    panel.slider(angle, function(share)
+      local S, step = B.chosenState(), K.BRUSH_ANGLE_STEP
+      if S ~= nil then S.angle = math.floor(share * K.BRUSH_ANGLE_MOST / step + 0.5) * step end
+    end)
+  end
+  return function(rows, S, sizes)
+    local title = { { text = P.title } }
+    if sync ~= nil then title[2] = { item = sync, check = B.sync, label = P.sync } end
+    rows[#rows + 1] = title
+    if sizes ~= nil then rows[#rows + 1] = sizes end
+    if angle ~= nil and S.shape == K.BRUSH_FOLLOW then
+      rows[#rows + 1] = { { item = angle, part = S.angle / K.BRUSH_ANGLE_MOST, track = P.angleTrack,
+        label = string.format(P.angle, S.angle), widest = P.angleWidest } }
+    end
+    local row = {}
+    if shape ~= nil then
+      row[1] = { text = P.shape }
+      row[2] = { item = shape, options = options, names = K.BRUSH_SHAPES, selected = S.shape,
+        listWidth = panel.widest(K.BRUSH_SHAPES) }
+    end
+    if chance ~= nil then
+      row[#row + 1] = { item = chance, part = (S.chance - 1) / 99, track = P.chance,
+        label = string.format(P.density, S.chance), widest = P.widest }
+    end
+    rows[#rows + 1] = row
+  end
+end
+
+-- 79.2: the moat's brush settings, above the row of moat kinds in the castle menu.
+function C.moatBrushItems(O)
+  if not (O.brushShapes or O.brushChance) then
+    log(ERROR, "The moat's brush settings are off: they need the brush shapes or the random chance.")
+    O.moatBrush = false
+    return {}
+  end
+  local list = settingItems(O, "moatBrush")
+  for size = 1, #K.BRUSH_RADII do list[#list + 1] = "moatBrushSize" .. size end
+  list[#list + 1] = "moatBrushPanel"
+  return list
+end
+function C.moatBrushPanel(M)
+  local G, B, data, added = M.G, C.brushState, M.data, M.added
+  if B == nil or not B.installed then error("the brush shapes are not on", 0) end
+  B.tools[K.MOAT_TOOL], B.tools[K.MOAT_REMOVE_TOOL] = true, true
+  local panel = widgets.new({ G = G, data = data, guarded = M.guarded, tab = 0, menu = M.B.menu,
+    painter = added.moatBrushPanel, what = "the moat's brush settings" })
+  local add = settingRows(panel, added, "moatBrush", B)
+  local size = C.moatSizeWord()
+  for n = 1, #K.BRUSH_RADII do panel.add(added["moatBrushSize" .. n], function() wr32(size, n) end) end
+  panel.show(function()
+    local tool = rd32(G.subtype)
+    if rd32(G.gameMode) ~= K.MAP_EDITOR or not C.moatBrushOn or rd32(G.activeTab) ~= K.TAB_GATEHOUSES
+        or (tool ~= K.MOAT_TOOL and tool ~= K.MOAT_REMOVE_TOOL) then return nil end
+    B.update()
+    local sizes = { { text = K.BRUSH_PANEL.size } }
+    for n = 1, #K.BRUSH_RADII do
+      sizes[#sizes + 1] = { item = added["moatBrushSize" .. n], label = tostring(n), least = K.WIDGETS.row,
+        chosen = rd32(size) == n }
+    end
+    local rows = {}
+    add(rows, B.chosenState(), sizes)
+    return rows
+  end, function(width, height)
+    local over = data.moatPanel ~= nil and rd32(G.subtype) == K.MOAT_TOOL and data.moatPanel.top or nil
+    local bottom = over ~= nil and over - 3 * K.PANEL_ROW_SPACE or layout.PANEL_BOTTOM
+    return rd32(G.screenWidth) // 2 - rd32(M.B.menu + MENU_X) + K.PANEL_SHIFT[K.TAB_GATEHOUSES] - width // 2, bottom - height
+  end)
 end
 
 -- The panel, the tick and the size keys (while the landscape menu's new table is built; M holds
@@ -256,6 +369,7 @@ function C.brushMenu(M)
   local T = R.tileMap
   local B = { tools = {}, state = {}, hooked = O.brushShapes or O.brushChance }
   data.brushes = B
+  C.brushState = B
   -- The tools that paint with the brush.
   for _, tool in ipairs(K.HEIGHT_TOOLS) do B.tools[tool] = true end
   for param, button in pairs(G.buttons) do
@@ -266,14 +380,35 @@ function C.brushMenu(M)
   if O.pipette then B.tools[K.PIPETTE_TOOL] = true end
   if O.ruins then
     for _, ruin in ipairs(K.RUIN_TOOLS) do B.tools[ruin.tool] = true end
+    if O.ruinsRemove then B.tools[K.RUIN_REMOVE.tool] = true end
   end
   local function stateOf(tool)
+    if tool == K.MOAT_REMOVE_TOOL then tool = K.MOAT_TOOL end
+    if B.sync then return B.shared end
     local S = B.state[tool]
     if S == nil then
-      S = { shape = 1, chance = 100, angle = K.BRUSH_ANGLE_DEFAULT }
+      S = { shape = tool == K.MOAT_TOOL and K.MOAT_BRUSH_SHAPE or 1, chance = 100, angle = K.BRUSH_ANGLE_DEFAULT }
       B.state[tool] = S
     end
     return S
+  end
+  function B.chosenState()
+    local tool = rd32(G.subtype)
+    if tool == K.PICK_TOOL and C.heightWords().pick ~= nil then tool = C.heightWords().pick.tool end
+    return B.tools[tool] and stateOf(tool) or nil
+  end
+  -- 79.5 Sync: the chosen tool's settings go to every tool, which then share them; switched off,
+  -- each tool keeps them as its own.
+  function B.setSync(on)
+    if on then
+      B.shared = B.chosenState()
+      if B.shared == nil then return end
+      B.sync = true
+      return
+    end
+    B.sync = false
+    local S = B.shared
+    for tool in pairs(B.tools) do B.state[tool] = { shape = S.shape, chance = S.chance, angle = S.angle } end
   end
 
   -- The brush hook's words and the lists (the hook itself goes in with C.patchBrushes).
@@ -463,7 +598,7 @@ function C.brushMenu(M)
     wr32(B.active, 1)
     current = key
   end
-  B.restore = restore
+  B.restore, B.update = restore, updateBrush
 
   -- 63.3 The size keys: the brush button's steps, both ways, with its wrap-around (rocks skip
   -- the even sizes, as the button does for them).
@@ -521,20 +656,59 @@ function C.brushMenu(M)
   local walk = core.exposeCode(R.walk, 4, 1)
   local mouseSetup, flatSetup = core.exposeCode(R.mouseSetup, 1, 1), core.exposeCode(R.flatSetup, 1, 1)
   local out = core.allocate(8, true)
+  -- 79.9: the hover texts for a ruin picture: { type, name } (first: none), read from the game's
+  -- texts; the words they all start with ("This was ") are left out.
+  local ruinTexts, ruinChoice = {}, {}
+  local getText = O.ruinsHover and O.ruins and core.exposeCode(scanUnique(K.AOB_GET_TEXT, "the game's texts"), 3, 1) or nil
+  local function textsFor(kind)
+    if ruinTexts[kind.tool] ~= nil then return ruinTexts[kind.tool] end
+    local W = K.RUIN_TEXTS
+    local list, seen = {}, {}
+    for type = 1, W.last do
+      if (K.RUIN_STONE_TYPES[type] or false) == (K.RUIN_STONE_TYPES[kind.type] or false)
+          and type ~= K.RUIN_TOOLS[1].type and type ~= K.RUIN_TOOLS[2].type then
+        local at, name = getText(G.textManager, W.group, W.sent[type] or type), ""
+        while at ~= 0 and #name < 60 and byteAt(at + #name) ~= 0 do name = name .. string.char(byteAt(at + #name)) end
+        if name ~= "" and tonumber(name) == nil and not seen[name] and #list < W.items - 1 then
+          seen[name] = true
+          list[#list + 1] = { type = type, name = name }
+        end
+      end
+    end
+    local common = list[1] ~= nil and list[1].name or ""
+    for _, entry in ipairs(list) do
+      while common ~= "" and entry.name:sub(1, #common) ~= common do common = common:sub(1, -2) end
+    end
+    common = common:match("^.* ") or ""
+    for _, entry in ipairs(list) do entry.name = entry.name:sub(#common + 1) end
+    table.insert(list, 1, { type = kind.type, name = W.none })
+    list.names = {}
+    for i, entry in ipairs(list) do list.names[i] = entry.name end
+    ruinTexts[kind.tool] = list
+    return list
+  end
   local lastTile = nil
   local ruinWait = false      -- a ruin entry was just clicked: no painting until that click is let go
   local function paintRuins(kind, x, y)
     local base = rd32(R.rows + y * 12) + x
     local count = rd32(R.brushSizes + rd32(T + R.brushField) * 4)
+    local ruinType = kind.type
+    if ruinChoice[kind.tool] ~= nil then ruinType = textsFor(kind)[ruinChoice[kind.tool]].type end
     if O.undo ~= nil then O.undo.beginEdit() end
     for i = 0, count - 1 do
       tileForBrush(T, 1, i, out, out + 4, base, y)
       local tile = rd32(out)
       if tile > 0 and tile < K.MAP_TILES then
-        core.writeByte(T + ruin.type + tile, kind.type)
         local flags = rd16(T + ruin.flags + tile * 2) & 0xFFFF
-        wr16(T + ruin.flags + tile * 2, (flags & ~K.RUIN_EDGE & 0xFFFF) | K.RUIN_INNER)
-        core.writeByte(T + ruin.mark + tile, K.RUIN_MARK)
+        if not kind.remove then
+          core.writeByte(T + ruin.type + tile, ruinType)
+          wr16(T + ruin.flags + tile * 2, (flags & ~K.RUIN_EDGE & 0xFFFF) | K.RUIN_INNER)
+          core.writeByte(T + ruin.mark + tile, K.RUIN_MARK)
+        elseif rd32(T + K.TILE_LOGIC + tile * 4) & K.RUIN_STANDING == 0 and byteAt(T + ruin.type + tile) ~= 0 then
+          core.writeByte(T + ruin.type + tile, 0)
+          wr16(T + ruin.flags + tile * 2, flags & ~(K.RUIN_EDGE | K.RUIN_INNER) & 0xFFFF)
+          core.writeByte(T + ruin.mark + tile, K.RUIN_MARK)
+        end
       end
     end
     wr32(T + R.logicFlag, 1)
@@ -634,333 +808,93 @@ function C.brushMenu(M)
     end, "the brush tick"))
   end
 
-  local panel = added.brushPanel
-  if panel == nil then return end
-  -- The panel: the ruin entries while the Textures menu is shown, the shape list and the chance
-  -- slider while a brush tool is chosen.
-  local items = { all = {}, ruins = {}, options = {}, shape = added.brushShape, chance = added.brushChance,
-    angle = added.brushAngle, keep = added.brushKeep }
-  local function clickable(address, fn, what)
-    wr32(address + ITEM_TYPE, TYPE_CLICKABLE)
-    wr32(address + ITEM_ACTION, C.luaPad(fn, what))
-    wr32(address + ITEM_RENDER_TYPE, RENDER_NONE)
-    wr32(address + ITEM_TEXT, 0)
-    wr16(address + ITEM_CONTROL, -1)
-    wr16(address + ITEM_HIDDEN, 1)
-    items.all[#items.all + 1] = address
-    guarded[#guarded + 1] = address
-    guarded[#guarded + 1] = 0
+  -- The brush settings (80.11), right above the menu while a brush tool is chosen.
+  local brushPanel = nil
+  if added.brushPanel ~= nil then
+    brushPanel = widgets.new({ G = G, data = data, guarded = guarded, tab = 0, painter = added.brushPanel,
+      what = "the brush settings" })
+    local add = settingRows(brushPanel, added, "brush", B)
+    brushPanel.show(function()
+      local S, tool = B.chosenState(), rd32(G.subtype)
+      if S == nil or tool == K.MOAT_TOOL or tool == K.MOAT_REMOVE_TOOL then return nil end
+      local rows = {}
+      add(rows, S)
+      return rows
+    end)
   end
-  local open = false
-  local drag = false
-  local chosenRect = nil     -- the list just closed by a choice: kept off the map until the button is up
+  -- The ground options (80.9, 80.10) above them: the ruin entries, their hover text, Burnt ground,
+  -- Below objects and Keep ground height, in the Textures and Water menus.
+  if added.groundPanel == nil then return end
+  local ground = widgets.new({ G = G, data = data, guarded = guarded, tab = 0, painter = added.groundPanel,
+    what = "the ground options" })
   for i, kind in ipairs(tools) do
-    items.ruins[i] = added["ruin" .. i]
-    clickable(items.ruins[i], function()
+    ground.add(added["ruin" .. i], function()
       wr32(G.subtype, kind.tool)
       ruinWait = true
-    end, "the ruin ground entries")
+    end)
   end
-  if items.shape ~= nil then
-    clickable(items.shape, function() open = not open end, "the brush shape list")
-    for i = 1, #K.BRUSH_SHAPES do
-      items.options[i] = added["brushOption" .. i]
-      clickable(items.options[i], function()
-        local tool = rd32(G.subtype)
-        if B.tools[tool] then stateOf(tool).shape = i end
-        open = false
-        chosenRect = chosenRect or {}
-      end, "the brush shape list")
-    end
-  end
-  local valueAt
-  if items.chance ~= nil then
-    clickable(items.chance, function()
-      local tool = rd32(G.subtype)
-      if not B.tools[tool] then return end
-      stateOf(tool).chance = valueAt(items.chance)
-      drag = "chance"
-    end, "the random chance slider")
-  end
-  local function angleAt()
-    local step = K.BRUSH_ANGLE_STEP
-    return (((valueAt(items.angle) - 1) * K.BRUSH_ANGLE_MOST // 99 + step // 2) // step) * step
-  end
-  if items.angle ~= nil then
-    clickable(items.angle, function()
-      local tool = rd32(G.subtype)
-      if not B.tools[tool] then return end
-      stateOf(tool).angle = angleAt()
-      drag = "angle"
-    end, "the line angle slider")
+  local hoverOptions = {}
+  if added.ruinHover ~= nil then
+    for i = 1, K.RUIN_TEXTS.items do hoverOptions[i] = added["ruinHover" .. i] end
+    ground.list(added.ruinHover, hoverOptions, function(i)
+      local kind = ruinKind(rd32(G.subtype))
+      if kind ~= nil then ruinChoice[kind.tool] = i > 1 and i or nil end
+    end)
   end
   local keepFlag = nil
-  if items.keep ~= nil then
+  if added.brushKeep ~= nil then
     keepFlag = C.keepHeightFlag(false)
-    clickable(items.keep, function() core.writeByte(keepFlag, 1 - core.readByte(keepFlag)) end, "the Keep ground height check box")
+    ground.add(added.brushKeep, function() core.writeByte(keepFlag, 1 - core.readByte(keepFlag)) end)
   end
-  local leftHeld = function() return down(K.LEFT_BUTTON) end
-
-  local rect, listRect = C.takeRect(data), C.takeRect(data)
-  local owner = { items = items.all }
-  local roundedBox = core.exposeCode(G.roundedBox, 6, 1)
-  local colourBox = core.exposeCode(G.colourBox, 6, 1)
-  local textWidth = core.exposeCode(G.textWidth, 4, 1)
-  local shadowedText = core.exposeCode(G.shadowedText, 10, 1)
-  local buffer = core.allocate(128, true)
-  local P = K.HEIGHT_PANEL
-  local box = K.CHECK_BOX_SIZE
-  local function width(text)
-    writeCString(buffer, text)
-    return textWidth(G.textManager, buffer, #text, TOOLTIP_FONT)
+  if added.belowBox ~= nil then
+    ground.add(added.belowBox, function() core.writeByte(data.belowObjects, 1 - core.readByte(data.belowObjects)) end)
   end
-  local function write(text, x, y)
-    writeCString(buffer, text)
-    shadowedText(G.textManager, buffer, x, y, ALIGN_LEFT, TOOLTIP_COLOUR, 0, TOOLTIP_FONT, 0, 0)
-  end
-  local function place(address, x, y, w, h)
-    wr32(address + ITEM_X, x)
-    wr32(address + ITEM_Y, y)
-    wr32(address + ITEM_WIDTH, w)
-    wr32(address + ITEM_HEIGHT, h)
-    wr16(address + ITEM_HIDDEN, 0)
-  end
-  valueAt = function(address)
-    local left = rd32(G.menu + MENU_X) + rd32(address + ITEM_X)
-    local w = math.max(1, rd32(address + ITEM_WIDTH))
-    local value = 1 + ((C.mouseX(G) - left) * 99 + w // 2) // w
-    return math.max(1, math.min(100, value))
-  end
-  local shapeLabel = "Brush shape:"
-  local lastList = nil
-  local shapeWidth = nil
-
-  wr32(panel + ITEM_TYPE, TYPE_CLICKABLE)    -- no size, so never under the mouse
-  wr32(panel + ITEM_WIDTH, 0)
-  wr32(panel + ITEM_HEIGHT, 0)
-  wr32(panel + ITEM_TEXT, 0)
-  wr16(panel + ITEM_CONTROL, -1)
-  wr16(panel + ITEM_HIDDEN, 0)
-  wr32(panel + ITEM_RENDER_TYPE, RENDER_SIMPLE)
-  wr32(panel + ITEM_RENDER, C.luaPad(function()
-    for _, address in ipairs(items.all) do wr16(address + ITEM_HIDDEN, 1) end
-    data.lateOverlay = nil
-    local tool = rd32(G.subtype)
-    local S = B.tools[tool] and stateOf(tool) or nil
-    if drag then
-      if not leftHeld() or S == nil then drag = false
-      elseif drag == "angle" then S.angle = angleAt()
-      else S.chance = valueAt(items.chance) end
-    end
-    local rows = {}
-    if #items.ruins > 0 and rd32(G.activeTab) == TEXTURES then
-      local row = {}
+  ground.show(function()
+    local tab, tool = rd32(G.activeTab), rd32(G.subtype)
+    local rows, row = {}, {}
+    if tab == TEXTURES and #tools > 0 then
+      local entries = {}
       for i, kind in ipairs(tools) do
-        row[i] = { item = items.ruins[i], button = true, label = kind.label, chosen = tool == kind.tool }
+        entries[i] = { item = added["ruin" .. i], label = kind.label, chosen = tool == kind.tool }
       end
-      rows[#rows + 1] = row
-    end
-    if keepFlag ~= nil and (rd32(G.activeTab) == K.WATER or K.KEEP_HEIGHT_TOOLS[tool]) then
-      rows[#rows + 1] = { { item = items.keep, check = core.readByte(keepFlag) ~= 0, label = "Keep ground height" } }
-    end
-    if S ~= nil and items.angle ~= nil and S.shape == K.BRUSH_FOLLOW then
-      rows[#rows + 1] = { { item = items.angle, slider = true, label = string.format("Angle to the drag %d", S.angle),
-        widest = "Angle to the drag 180", part = S.angle / K.BRUSH_ANGLE_MOST } }
-    end
-    if S ~= nil and (items.shape ~= nil or items.chance ~= nil) then
-      local row = {}
-      if items.shape ~= nil then row[#row + 1] = { item = items.shape, list = true } end
-      if items.chance ~= nil then
-        row[#row + 1] = { item = items.chance, slider = true, label = string.format("Random chance %d%%", S.chance),
-          widest = "Random chance 100%", part = (S.chance - 1) / 99 }
-      end
-      rows[#rows + 1] = row
-    else
-      open = false
-    end
-    if #rows == 0 then
-      C.markRect(rect, 0, 0, 0, 0)
-      C.markRect(listRect, 0, 0, 0, 0)
-      return
-    end
-    if shapeWidth == nil then
-      shapeWidth = 0
-      for _, name in ipairs(K.BRUSH_SHAPES) do shapeWidth = math.max(shapeWidth, width(name)) end
-    end
-    local panelWidth = 0
-    for _, row in ipairs(rows) do
-      row.width = 0
-      for _, element in ipairs(row) do
-        if element.list then
-          element.width = width(shapeLabel) + TOOLTIP_PADDING + shapeWidth + 3 * TOOLTIP_PADDING + width("v")
-        elseif element.slider then
-          element.track = P.slider
-          element.width = width(element.widest) + TOOLTIP_PADDING + P.slider
-        elseif element.check ~= nil then
-          element.width = box + TOOLTIP_PADDING + width(element.label)
-        else
-          element.width = width(element.label) + 2 * TOOLTIP_PADDING
-        end
-        row.width = row.width + element.width
-      end
-      row.width = row.width + P.gap * (#row - 1)
-      panelWidth = math.max(panelWidth, row.width)
-    end
-    local total = panelWidth + 2 * TOOLTIP_PADDING
-    local height = #rows * box + (#rows - 1) * P.rowGap + 2 * TOOLTIP_PADDING
-    local left, top = lane.spot(G, data, owner, total, height)
-    local bottom = top + height
-    C.markRect(rect, left, top, total, height)
-    local list = nil
-    for r, row in ipairs(rows) do
-      row.y = top + TOOLTIP_PADDING + (r - 1) * (box + P.rowGap)
-      local x = left + TOOLTIP_PADDING + (panelWidth - row.width) // 2
-      for _, element in ipairs(row) do
-        element.x = x
-        if element.track ~= nil then
-          place(element.item, x + element.width - element.track, row.y, element.track, box)
-        else
-          place(element.item, x, row.y, element.width, box)
-        end
-        if element.list then list = element end
-        x = x + element.width + P.gap
+      rows[1] = entries
+      local kind = ruinKind(tool)
+      if kind ~= nil and added.ruinHover ~= nil and not kind.burnt and not kind.remove then
+        local texts = textsFor(kind)
+        row[1] = { text = K.RUIN_TEXTS.label }
+        row[2] = { item = added.ruinHover, options = hoverOptions, names = texts.names,
+          selected = ruinChoice[kind.tool] or 1, listWidth = ground.widest(texts.names), columns = K.RUIN_TEXTS.columns }
       end
     end
-    local options = #K.BRUSH_SHAPES
-    local listTop = top - P.dropdown - options * P.optionHeight
-    if open and list ~= nil then
-      for i = 1, options do
-        place(items.options[i], list.x, listTop + (i - 1) * P.optionHeight, list.width, P.optionHeight)
-      end
-      C.markRect(listRect, list.x, listTop, list.width, options * P.optionHeight)
-      chosenRect = nil
-      lastList = { list.x, listTop, list.width, options * P.optionHeight }
-    elseif chosenRect ~= nil and lastList ~= nil and leftHeld() then
-      C.markRect(listRect, lastList[1], lastList[2], lastList[3], lastList[4])
-    else
-      chosenRect = nil
-      C.markRect(listRect, 0, 0, 0, 0)
+    if added.belowBox ~= nil and data.belowObjects ~= nil and data.belowTools ~= nil and data.belowTools[tool]
+        and (tab == TEXTURES or tab == K.WATER) then
+      row[#row + 1] = { item = added.belowBox, check = core.readByte(data.belowObjects) ~= 0, label = K.BELOW_OBJECTS_LABEL }
     end
+    if keepFlag ~= nil and (tab == K.WATER or K.KEEP_HEIGHT_TOOLS[tool]) then
+      row[#row + 1] = { item = added.brushKeep, check = core.readByte(keepFlag) ~= 0, label = "Keep ground height" }
+    end
+    if #row > 0 then rows[#rows + 1] = row end
+    return rows
+  end, function(width, height)
+    return widgets.mainSpot(width, height, brushPanel ~= nil and brushPanel.top ~= nil and brushPanel.top - K.PANEL_ROW_SPACE or nil)
+  end)
+end
 
-    local offsetX = rd32(G.menu + MENU_X) - rd32(G.menu + MENU_SCROLL) + rd32(G.cameraX)
-    local offsetY = rd32(G.menu + MENU_Y) + rd32(G.cameraY)
-    local white = rd32(G.pixelFormat) == 0x565 and 0xFFFF or 0x7FFF
-    local function outline(l, t, r, b)
-      colourBox(G.pencil, l, t, r, t + 1, white)
-      colourBox(G.pencil, l, b - 1, r, b, white)
-      colourBox(G.pencil, l, t, l + 1, b, white)
-      colourBox(G.pencil, r - 1, t, r, b, white)
-    end
-    local target = rd32(G.pencil + PENCIL_TARGET)
-    wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
-    roundedBox(G.pencil, offsetX + left, offsetY + top, offsetX + left + total, offsetY + bottom, BOX_BLEND)
-    for _, row in ipairs(rows) do
-      for _, element in ipairs(row) do
-        local address = element.item
-        local l, t = offsetX + element.x, offsetY + row.y
-        if element.track == nil and (rd16(address + ITEM_HOVERED) ~= 0 or element.chosen) then
-          roundedBox(G.pencil, l, t, l + element.width, t + box, BOX_BLEND)
-        end
-        if element.list then
-          element.headX = l + width(shapeLabel) + TOOLTIP_PADDING
-          outline(element.headX, t + 3, l + element.width, t + box - 3)
-        elseif element.check ~= nil then
-          outline(l + 5, t + 5, l + box - 5, t + box - 5)
-          if element.check then colourBox(G.pencil, l + 9, t + 9, l + box - 9, t + box - 9, white) end
-        elseif element.button then
-          outline(l, t + 3, l + element.width, t + box - 3)
-          if element.chosen then outline(l + 1, t + 4, l + element.width - 1, t + box - 4) end
-        elseif element.track ~= nil then
-          local sl = offsetX + rd32(address + ITEM_X)
-          local middle = t + box // 2
-          local st, sb = middle - P.sliderHeight // 2, middle + P.sliderHeight // 2
-          roundedBox(G.pencil, sl, st, sl + element.track, sb, BOX_BLEND)
-          local filled = sl + math.floor(element.track * element.part)
-          colourBox(G.pencil, sl, middle - 1, filled, middle + 1, white)
-          colourBox(G.pencil, filled - 2, st - 3, filled + 2, sb + 3, white)
-          outline(sl, st, sl + element.track, sb)
-        end
-      end
-    end
-    wr32(G.pencil + PENCIL_TARGET, target)
-
-    local layer = rd32(G.textLayer)
-    wr32(G.textLayer, MAP_LAYER)
-    for _, row in ipairs(rows) do
-      local textY = offsetY + row.y + (box - TOOLTIP_LINE) // 2 + 2
-      for _, element in ipairs(row) do
-        local l = offsetX + element.x
-        if element.list then
-          write(shapeLabel, l, textY)
-          write(K.BRUSH_SHAPES[S.shape], element.headX + TOOLTIP_PADDING, textY)
-          write("v", l + element.width - TOOLTIP_PADDING - width("v"), textY)
-        elseif element.check ~= nil then
-          write(element.label, l + box + TOOLTIP_PADDING, textY)
-        elseif element.button then
-          write(element.label, l + TOOLTIP_PADDING, textY)
-        else
-          write(element.label, l, textY)
-        end
-      end
-    end
-    wr32(G.textLayer, layer)
-    -- The open list: drawn last (again after each floating panel drawn later this frame), and the
-    -- items of the other panels under it are hidden so a click goes to the list only.
-    if open and list ~= nil then
-      local listX, listWidth, listBottom, shape = list.x, list.width, top - P.dropdown, S.shape
-      data.lateOverlay = function()
-        for other in pairs(data.lanePlaced or {}) do
-          if other ~= owner and type(other) == "table" and other.items ~= nil then
-            for _, address in ipairs(other.items) do
-              if rd16(address + ITEM_HIDDEN) == 0 then
-                local x, y = rd32(address + ITEM_X), rd32(address + ITEM_Y)
-                if x < listX + listWidth and x + rd32(address + ITEM_WIDTH) > listX
-                    and y < listBottom and y + rd32(address + ITEM_HEIGHT) > listTop then
-                  wr16(address + ITEM_HIDDEN, 1)
-                end
-              end
-            end
-          end
-        end
-        local l = offsetX + listX
-        local was = rd32(G.pencil + PENCIL_TARGET)
-        wr32(G.pencil + PENCIL_TARGET, MAP_LAYER)
-        for _ = 1, 3 do      -- darker than one box: the panels under it stay readable through one
-          roundedBox(G.pencil, l, offsetY + listTop, l + listWidth, offsetY + listBottom, BOX_BLEND)
-        end
-        for i = 1, options do
-          local ot = offsetY + listTop + (i - 1) * P.optionHeight
-          if rd16(items.options[i] + ITEM_HOVERED) ~= 0 then
-            roundedBox(G.pencil, l, ot, l + listWidth, ot + P.optionHeight, BOX_BLEND)
-          end
-          if i == shape then outline(l, ot, l + listWidth, ot + P.optionHeight) end
-        end
-        wr32(G.pencil + PENCIL_TARGET, was)
-        local textWas = rd32(G.textLayer)
-        wr32(G.textLayer, MAP_LAYER)
-        for i = 1, options do
-          local ot = offsetY + listTop + (i - 1) * P.optionHeight
-          write(K.BRUSH_SHAPES[i], l + TOOLTIP_PADDING, ot + (P.optionHeight - TOOLTIP_LINE) // 2 + 2)
-        end
-        wr32(G.textLayer, textWas)
-      end
-    else
-      data.lateOverlay = nil
-    end
-    drawTooltipOnTop(data)
-  end, "the brush panel"))
+-- Painted ruins without a hover text: hidden wherever the hover reads the tile's type.
+function C.patchRuinTypes(self)
+  local patches = {}
+  for _, entry in ipairs(K.AOB_RUIN_HOVERS) do
+    local hover = scanUnique(entry[1], "the ruin hover text")
+    local script = templates.ruinHover:gsub("INTO", entry[2]):gsub("FROM", entry[3])
+    patches[#patches + 1] = { hover, core.allocateAssembly(script, {
+      TYPES = rd32(hover + 3), WOOD_PAINTED = K.RUIN_TOOLS[1].type, STONE_PAINTED = K.RUIN_TOOLS[2].type,
+      BACK = hover + K.RUIN_HOVER_SIZE,
+    }) }
+  end
+  for _, P in ipairs(patches) do patchJump(self, P[1], K.RUIN_HOVER_SIZE, P[2]) end
 end
 
 -- The brush hook at getTileForBrush's entry and its frame routine (after the table is in).
--- Painted ruins: no hover text.
-function C.patchRuinTypes(self)
-  local hover = scanUnique(K.AOB_RUIN_HOVER, "the ruin hover text")
-  patchJump(self, hover, K.RUIN_HOVER_SIZE, C.assemble("ruinHover", {
-    TYPES = rd32(hover + 3), WOOD_PAINTED = K.RUIN_TOOLS[1].type, STONE_PAINTED = K.RUIN_TOOLS[2].type,
-    BACK = hover + K.RUIN_HOVER_SIZE,
-  }))
-end
-
 function C.patchBrushes(self, G, data)
   local B = data.brushes
   if B == nil or not B.hooked then return end

@@ -259,40 +259,15 @@ end
 -- The Below objects box: a panel of one check box above the Textures and Water menus while a
 -- ground or water tool is chosen.
 function C.belowObjectsPanel(M)
-  local G, data, added = M.G, M.data, M.added
+  local G, data = M.G, M.data
   data.belowObjects = data.belowObjects or core.allocate(4, true)
-  local commands = {}
+  local tools = {}
   for param, button in pairs(G.buttons) do
-    if button.block == TEXTURES or button.block == K.WATER then commands[#commands + 1] = param end
+    if button.block == TEXTURES or button.block == K.WATER then tools[param] = true end
   end
-  for _, extra in ipairs({ layout.GRAVEL_COMMAND, layout.IRON_COMMAND }) do commands[#commands + 1] = extra end
-  for _, decoration in ipairs(K.WATER_DECORATIONS) do commands[#commands + 1] = decoration.command end
-  commands[#commands + 1] = -1
-  for _, tab in ipairs({ TEXTURES, K.WATER }) do
-    local box, render = added["below" .. tab], added["belowPanel" .. tab]
-    if box ~= nil and render ~= nil then
-      wr32(box + ITEM_TYPE, TYPE_CLICKABLE)
-      wr32(box + ITEM_ACTION, core.allocateAssembly(templates.flip, { FLAG = data.belowObjects }))
-      wr32(box + ITEM_RENDER_TYPE, RENDER_NONE)
-      wr32(box + ITEM_TEXT, 0)
-      wr16(box + ITEM_CONTROL, -1)
-      wr16(box + ITEM_HIDDEN, 1)
-      M.guarded[#M.guarded + 1] = box
-      M.guarded[#M.guarded + 1] = tab
-      local panel = { items = { box }, info = added.info }
-      local paint = makePanel(G, { counts = false }, data, panel, function()
-        local on = rd8(data.belowObjects) ~= 0
-        return { { item = box, image = on and K.CHECKED_IMAGE or K.UNCHECKED_IMAGE, label = K.BELOW_OBJECTS_LABEL,
-          chosen = on, minWidth = K.BELOW_OBJECTS_WIDTH }, labelRoom = K.PIPETTE_LABEL_ROOM }
-      end)
-      wr32(render + ITEM_TYPE, TYPE_CLICKABLE)
-      wr32(render + ITEM_RENDER_TYPE, RENDER_SIMPLE)
-      wr32(render + ITEM_RENDER, core.allocateAssembly(templates.toolPanel, {
-        SUBTYPE = G.subtype, COMMANDS = dwordList(commands), PANEL_ITEMS = dwordList({ box }), ITEM_HIDDEN = ITEM_HIDDEN,
-        PAD = C.luaPad(paint, "the Below objects panel"),
-      }))
-    end
-  end
+  tools[layout.GRAVEL_COMMAND], tools[layout.IRON_COMMAND] = true, true
+  for _, decoration in ipairs(K.WATER_DECORATIONS) do tools[decoration.command] = true end
+  data.belowTools = tools        -- its check box is in the ground options panel (editor/brushes.lua)
 end
 
 -- setTerrain refuses, per terrain branch, tiles with a wall or keep (0x10000400), a building

@@ -28,6 +28,51 @@ function C.patchMoatClick(self, data)
   }))
 end
 
+-- 79.2: the moat tools' brush size, and the patches that make them use the brush.
+function C.moatSizeWord()
+  if C.moatSizeCell == nil then
+    C.moatSizeCell = core.allocate(4, true)
+    memory.wr32(C.moatSizeCell, K.MOAT_BRUSH_SIZE)
+  end
+  return C.moatSizeCell
+end
+function C.patchMoatBrush(self)
+  if C.brushState == nil or not C.brushState.installed then error("the brush shapes are not on", 0) end
+  local gameMode = rd32(scan(AOB_GAME_MODE, "the game mode") + GAME_MODE_OPERAND)
+  local M, editor = K.MOAT_BRUSH, K.MAP_EDITOR
+  local click = scan(K.AOB_MOAT_BRUSH_CLICK, "the moat click's size") + M.click
+  local cursor = scan(K.AOB_MOAT_BRUSH_CURSOR, "the moat cursor's size") + M.cursor
+  local preview = scan(K.AOB_MOAT_BRUSH_PREVIEW, "the moat preview")
+  local count = scan(K.AOB_MOAT_BRUSH_COUNT, "the moat's tile count") + M.count
+  local walk = scan(K.AOB_MOAT_BRUSH_WALK, "the moat's tiles")
+  local patches = {}
+  for _, site in ipairs({ click, cursor }) do
+    expectBytes(site, { 0xC7, 0x05 }, "the moat's brush size")
+    patches[#patches + 1] = { site, M.sizeBytes, core.allocateAssembly(templates.moatBrushSize, {
+      GAME_MODE = gameMode, MAP_EDITOR = editor, MOAT_SIZE = C.moatSizeWord(), TARGET = rd32(site + 2),
+      BACK = site + M.sizeBytes }) }
+  end
+  patches[#patches + 1] = { preview, M.previewBytes, core.allocateAssembly(templates.moatBrushPreview, {
+    GAME_MODE = gameMode, MAP_EDITOR = editor, MOAT_TOOL = K.MOAT_TOOL, REMOVE_TOOL = K.MOAT_REMOVE_TOOL,
+    BACK = preview + M.previewBytes, BRUSH = preview + M.previewBrush }) }
+  patches[#patches + 1] = { count, M.countBytes, core.allocateAssembly(templates.moatBrushCount, {
+    GAME_MODE = gameMode, MAP_EDITOR = editor, BACK = count + M.countBytes }) }
+  patches[#patches + 1] = { walk, M.walkBytes, core.allocateAssembly(templates.moatBrushWalk, {
+    GAME_MODE = gameMode, MAP_EDITOR = editor, MOAT = walk + M.walkBytes, BRUSH = walk + M.walkBrush }) }
+  for _, P in ipairs(patches) do patchJump(self, P[1], P[2], P[3]) end
+  C.moatBrushOn = true
+end
+
+-- 79.4: small waves on every tile of the brush (the click keeps the brush's size).
+function C.patchWavesBrush(self)
+  local site = scan(K.AOB_WAVES_SIZE, "the small waves click") + K.WAVES_SIZE.site
+  self.saved = self.saved or {}
+  table.insert(self.saved, { address = site, bytes = core.readBytes(site, K.WAVES_SIZE.size) })
+  local nops = {}
+  for i = 1, K.WAVES_SIZE.size do nops[i] = 0x90 end
+  core.writeCode(site, nops)
+end
+
 -- setTerrain's moat modes: permanent moat (mode 4), and a removal (mode 3) that only touches
 -- moat tiles and leaves their ground as it is.
 function C.patchMoatModes(self, permanent, keepGround, anyHeight, dugKeep, keepHeight)

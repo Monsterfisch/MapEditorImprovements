@@ -23,7 +23,9 @@ trees_plant_variants_tooltip: "Choosing a shrub or cactus in Vegetation shows a 
 trees_plant_colours: "Colour row for trees and cacti"
 trees_plant_colours_tooltip: "Choosing a tree or cactus in Vegetation shows a row above it: Default (the game's colour), colour 1 to 10 or Random."
 trees_dead_stay: "Dead trees stay"
-trees_dead_stay_tooltip: "Dead trees placed in the map editor (the two largest growth stages, and the dead apple tree) never disappear, also in games without this module."
+trees_dead_stay_tooltip: 'Adds a Not despawning entry to the panel of dead trees (the two largest growth stages, and the dead apple tree): such a tree never disappears, also in games without this module. The other entries keep the usual lifetime.'
+trees_dead_timer: 'Dead trees with a set lifetime'
+trees_dead_timer_tooltip: 'Adds a dead tree entry with a slider (1-300 game months) to the panel of a dead tree: the tree disappears after that time, also in games without this module.'
 trees_stumps: "Tree stumps"
 trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
 trees_apple_variants: "Apple tree colours and stump"
@@ -48,10 +50,14 @@ textures_mask: Paint only the starting texture
 textures_mask_tooltip: Click the half-filled square at the top left, then start each stroke on the texture to change.
 textures_mask_by_type: Treat water variants as one texture
 textures_mask_by_type_tooltip: With the mask on, paint across variants of the starting sea, river or ford texture.
+textures_mask_objects: 'Mask also for plants, rocks and animals'
+textures_mask_objects_tooltip: 'With the mask on, dragging also places trees, shrubs, rocks and animals only on the ground texture the stroke started on. Needs the mask.'
 water_group: Water
 water_group_descr: Paint river details in Landscape mode.
 water_decorations: Foam and small waves in Water
 water_decorations_tooltip: Choose Foam or Small waves in Water and paint them onto river tiles.
+water_waves_brush: 'Small waves on the whole brush'
+water_waves_brush_tooltip: 'Small waves are painted on every tile of the brush instead of only the middle one.'
 water_foam_on_sea: Turn sea tiles into foaming river
 water_foam_on_sea_tooltip: Paint Foam from the Water menu onto sea tiles to turn them into river.
 rocks_group: Rocks
@@ -76,6 +82,8 @@ heights_max_height: Max Height in Heights
 heights_max_height_tooltip: Choose Max Height beside Min Height to raise the ground under the brush to its maximum height.
 heights_tool_options: Height brush controls
 heights_tool_options_tooltip: Choose a Heights tool to adjust brush range, strength, terrain protection and rock handling above the menu.
+heights_pick: 'Pick heights from the map'
+heights_pick_tooltip: 'Adds Pick from tile buttons to the height tools: click one, then a tile, and its height goes to the slider. Needs the height brush controls.'
 heights_invert_key: Hold to reverse Equalize
 heights_invert_key_tooltip: With Equalize selected, hold this key to roughen the ground and release it to smooth again. With Custom Hotkeys, change a letter or F key under Options → Custom Hotkeys.
 heights_absolute: 'Set heights and presets'
@@ -128,7 +136,7 @@ castle_moat_removal_keeps_ground_tooltip: Removing a moat brings back the ground
 castle_moat_any_height: "Permanent moat on any height"
 castle_moat_any_height_tooltip: "Needs \"Choose the moat type\". Permanent moat can be placed on raised ground too; the ground goes 8 lower (at least to 0) instead of to 0."
 castle_moat_dug_keep_ground: "Dug moat that keeps the ground"
-castle_moat_dug_keep_ground_tooltip: "Needs \"Choose the moat type\". A \"Dug (keep ground)\" button above Dug digs moat without clearing the ground textures underneath."
+castle_moat_dug_keep_ground_tooltip: 'Needs Choose the moat type. A Dug (keep ground) entry next to Dug digs moat without clearing the ground textures underneath.'
 herds_group: Herds
 herds_group_descr: Manage herds and birds in Landscape mode.
 herds_panel: Herd size and behavior
@@ -210,6 +218,12 @@ map_settings_camera_edge: Show the full map edge
 map_settings_camera_edge_tooltip: Move the camera to the edge to see the outermost map tiles.
 menu_compass: Show north in the editor
 menu_compass_tooltip: Read north from the fixed compass at the top left, below Undo and Redo if enabled.
+menu_compass_click: 'Turn the map with the compass'
+menu_compass_click_tooltip: 'Left-click the compass at the top left to turn the map counterclockwise, right-click it to turn clockwise. Needs the compass.'
+menu_tree_growth: 'Tree growth button'
+menu_tree_growth_tooltip: 'Adds a button under the compass that lets the trees grow, spread and die in the map editor. It is switched off whenever a map is loaded.'
+menu_option_panels: 'Options in a panel of their own'
+menu_option_panels_tooltip: 'Vegetation and Rocks show their check boxes and the Remove lost button with names in a small panel between the menu and the variants.'
 menu_compass_turn: Ctrl reverses the map turn
 menu_compass_turn_tooltip: Open the right-click ring and hold Ctrl while moving onto its compass to turn counterclockwise.
 menu_dust_clouds: Prevent dust-cloud crashes
@@ -358,6 +372,10 @@ menu_hide_occupation_icons: 'Hide worker icons with the menu'
 menu_hide_occupation_icons_tooltip: 'When Tab hides the menu, also hide the icons above workplaces that are asleep or have no worker.'
 textures_ruins: 'Ruin ground textures'
 textures_ruins_tooltip: 'Adds a panel above the Textures menu with Wooden ruins and Stone ruins. They paint the ground a destroyed building leaves, with the current brush.'
+textures_ruins_remove: 'Remove ruin ground'
+textures_ruins_remove_tooltip: 'Adds Remove ruins to the ruin ground entries: it takes wooden and stone ruin ground off again. Needs the ruin ground textures.'
+textures_ruins_hover: 'Choose the ruin ground''s hover text'
+textures_ruins_hover_tooltip: 'Adds a list of buildings to the ruin ground entries: which building the painted ground says stood there. None only stays without a text while this module is on. Needs the ruin ground textures.'
 textures_burnt_ground: 'Burnt ground'
 textures_burnt_ground_tooltip: 'Adds Burnt ground to the panel above the Textures menu. A click paints one patch of burnt ground (tile_burnt, 64 tiles) under the mouse, for the current view direction. Each tile gets an invisible rock so it stays, also without this module. Tiles with buildings, water or rocks are skipped.'
 castle_destroy: 'Destroy buildings with the demolish tool'
@@ -373,6 +391,10 @@ brushes_fill_gaps: 'No gaps in dragged lines'
 brushes_fill_gaps_tooltip: 'While you drag one of the line brushes (vertical, horizontal, diagonal, across drag), every tile the line passes between two mouse positions is painted too, so fast drags leave no gaps.'
 brushes_chance: 'Random brush chance'
 brushes_chance_tooltip: 'Adds a Random chance slider (1-100%) above the menu for the same tools. Below 100%, each tile under the brush is only painted with that chance.'
+brushes_moat: 'Brush settings for moats'
+brushes_moat_tooltip: 'The moat tools get brush sizes 1-7, a shape and a density above the menu. Needs brush shapes or the random chance.'
+brushes_sync: 'Sync brush settings between tools'
+brushes_sync_tooltip: 'Adds a check box to the brush settings. While it is ticked, all tools share one shape and density.'
 brushes_size_keys: 'Brush size keys'
 brushes_size_keys_tooltip: 'Two keys (chosen below) make the brush smaller and larger, wrapping around like the brush button.'
 brushes_diagonal_rulers: 'Diagonal rulers'
@@ -409,6 +431,8 @@ castle_farm_tiles_delete: 'Delete tool removes farm tiles'
 castle_farm_tiles_delete_tooltip: 'The castle menu''s Delete tool also removes farm tiles painted with the farm tile panel (with their invisible rock), so you do not need the landscape eraser for them.'
 castle_stone_piles: 'Standalone quarry stone pile'
 castle_stone_piles_tooltip: 'Choosing the quarry shows a panel with the quarry and a quarry stone pile on its own. Clicking the stone pile opens a list of stone counts (1-48): new piles placed with it hold that many stones.'
+castle_quarry_rotation: 'Quarry stone pile follows the rotation'
+castle_quarry_rotation_tooltip: 'The Rotation list also chooses the side of a new quarry on which its stone pile is placed.'
 castle_random_ruins: 'Random ruin button'
 castle_random_ruins_tooltip: 'The Ruins menu gets a "Random ruin of this size" button. While it is on, every click on the map with a ruin chosen places that ruin and then chooses another ruin of the same size at random for the next click.'
 castle_unit_colour_above: 'Unit color panel above the menu'

@@ -131,7 +131,7 @@ local function plantEntries(G, O, data, items)
       local s = stage()
       local variant = rd32(data.plantVariant)
       local same = not young and rd32(data.plantVariantCommand) == command
-      local list = {}
+      local list = { lift = K.FELLED_PANEL_LIFT }
       for v = 1, K.APPLE_VARIANTS do
         list[#list + 1] = { item = items[v], gm = gm, picture = K.APPLE_STAGE_PICTURE[s] or 1,
           palette = applePalette(v - 1, s), label = tostring(v),
@@ -145,6 +145,15 @@ local function plantEntries(G, O, data, items)
       list[#list + 1] = { item = items[v + 1], gm = gm, picture = K.APPLE_STAGE_PICTURE[s] or 1,
         palette = applePalette(0, s), label = K.RANDOM_LABEL, param = param(command, 0, K.PLANT_CLICK.variant),
         chosen = not young and (not same or variant == 0) }
+      -- 79.1: a dead one that never despawns
+      if O.deadStay and s >= K.APPLE_DEAD_STAGE then
+        local stays = not young and rd32(data.deadMode) == K.DEAD_STAYS and rd32(data.deadMode + 4) == command
+        if stays then for _, entry in ipairs(list) do entry.chosen = false end end
+        list[#list + 1] = { item = items[K.DEAD_STAY_ITEM], gm = gm, picture = K.APPLE_STAGE_PICTURE[s] or 1,
+          palette = applePalette(0, s), label = K.DEAD_ENTRY.stay, minWidth = K.DEAD_ENTRY.width,
+          param = K.DEAD_STAY_PARAM, chosen = stays }
+        list.labelRoom = K.PIPETTE_LABEL_ROOM
+      end
       -- 76.5: the young apple tree, a frozen tile
       local picture = data.youngApple ~= nil and data.youngApple.picture() or nil
       if picture ~= nil then
@@ -159,7 +168,7 @@ local function plantEntries(G, O, data, items)
     elseif K.COLOUR_SHRUBS[command] then
       shrubBase = command
     end
-    local list = {}
+    local list = { lift = K.FELLED_PANEL_LIFT }
     if shrubBase ~= nil then
       local shrubType = G.plantTypes[shrubBase]
       if shrubType == nil then return nil end
@@ -210,7 +219,12 @@ function C.preparePlantPanel(ctx, panel)
   local entries = plantEntries(G, O, data, items)
   local chooseEntry = core.exposeCode(click, 1, 0)
   local function choose(value)
-    if value == K.YOUNG_APPLE.tool then
+    wr32(data.deadMode, 0)
+    if value == K.DEAD_STAY_PARAM then
+      wr32(data.deadMode + 4, APPLE_COMMAND)
+      wr32(data.deadMode, K.DEAD_STAYS)
+      chooseEntry(param(APPLE_COMMAND, 0, K.PLANT_CLICK.variant))
+    elseif value == K.YOUNG_APPLE.tool then
       if data.youngApple ~= nil then data.youngApple.choose() end
     else
       chooseEntry(value)
@@ -226,6 +240,11 @@ function C.preparePlantPanel(ctx, panel)
     data.overPlants = over
     local item = items[K.YOUNG_APPLE.item]
     wr32(item + ITEM_ACTION, C.luaPad(function() choose(rd32(item + ITEM_PARAM)) end, "the young apple tree entry"))
+  end
+  if O.deadStay then
+    for _, item in ipairs(items) do
+      wr32(item + ITEM_ACTION, C.luaPad(function() choose(rd32(item + ITEM_PARAM)) end, "the plant panel entries"))
+    end
   end
   if not O.plantTicks then
     data.plantEntries = entries
@@ -326,7 +345,7 @@ function C.makeColourRow(ctx, treePanel)
     -- the tree panel draws (before this row) for trees with the felled panel, for cacti with
     -- the cactus panels; otherwise its top is left from an earlier frame
     local below = (isTree and O.felled) or (not isTree and O.plantVariants)
-    if below and treePanel ~= nil and treePanel.top ~= nil then list.onTopOf = treePanel end
+    if below and treePanel ~= nil and treePanel.top ~= nil then list.onTopOf = treePanel else list.lift = K.FELLED_PANEL_LIFT end
     return list
   end
   local pad = ctx.luaPad(ctx.makePanel(G, O, data, row, entries), "the colour row")
@@ -334,6 +353,7 @@ function C.makeColourRow(ctx, treePanel)
   for command in pairs(K.CACTI) do cacti[#cacti + 1] = command end
   table.sort(cacti)
   ctx.panelItem(added.colourPanel, row.items, FIRST_TREE_COMMAND, LAST_TREE_COMMAND, cacti[1], cacti[#cacti], pad)
+  return row
 end
 
 -- The placement hook: after createTree in placeTree, chained onto the felled tree hook when that
@@ -342,8 +362,8 @@ function C.patchPlantColours(self, G, O, data)
   preparePlantState(data)
   data.plantColoursAll = O.plantColours
   data.appleVariants = O.appleVariants
-  local deadStay = core.allocate(4, true)
-  wr32(deadStay, O.deadStay and 1 or 0)
+  local stageTable = nil
+  if O.deadTimer then stageTable = rd32(scan(K.AOB_TREE_STAGE_TABLE, "the tree ages") + 3) end
   local unused = core.allocate(8, true)
   local appleTicks = core.allocate(4, true)    -- no apple panel: never ticked
   if O.appleVariants then appleTicks = data.plantTicks + (APPLE_COMMAND - K.FIRST_PLANT_COMMAND) * 4 end
@@ -402,7 +422,11 @@ function C.patchPlantColours(self, G, O, data)
   values.APPLE_TICKS = appleTicks
   values.APPLE_STUMP_VARIANT = K.APPLE_STUMP_VARIANT
   values.APPLE_STUMP_PICTURE = K.APPLE_STUMP_PICTURE
-  values.DEAD_STAY = deadStay
+  values.DEAD_MODE = data.deadMode
+  values.DEAD_COMMAND = data.deadMode + 4
+  values.DEAD_COUNTS = data.deadMode + 8
+  values.DEAD_TIMED = stageTable ~= nil and K.DEAD_TIMED or 0x7FFFFFFF
+  values.DEAD_TABLE = stageTable or 0
   values.GAME_MODE = rd32(scan(layout.AOB_GAME_MODE, "the game mode") + layout.GAME_MODE_OPERAND)
   values.MAP_EDITOR = K.MAP_EDITOR
   values.APPLE_DEAD_STAGE = K.APPLE_DEAD_STAGE

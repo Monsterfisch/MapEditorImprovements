@@ -94,6 +94,13 @@ mov ecx,[ecx+MENU_Y]
 add ecx,[eax+ITEM_Y]
 add ecx,[eax+ITEM_HEIGHT]
 sub ecx,NUMBER_FROM_BOTTOM
+cmp eax,LIFTED_ONE
+je lift_number
+cmp eax,LIFTED_TWO
+jne number_height
+lift_number:
+sub ecx,NUMBER_LIFT
+number_height:
 mov eax,[eax+ITEM_WIDTH]
 sar eax,1
 add edx,eax
@@ -276,6 +283,7 @@ xor eax,eax
 choose:
 mov [FELLED_LOGS],eax
 mov [FELLED_COMMAND],edx
+mov dword [DEAD_MODE],0
 ret
 ]]
 
@@ -2025,8 +2033,11 @@ ret
 -- objects one at a time) shows one tile.
 templates.pipettePreview = [[
 mov edx,[esp+0x18]
+cmp edx,PICK_TOOL
+je preview_one
 cmp edx,[ONE_TILE]
 jne preview_brush
+preview_one:
 mov edx,1
 jmp BACK
 preview_brush:
@@ -2557,6 +2568,19 @@ ret
 templates.maskRelease = [[
 cmp dword [CLICK_HELD],0
 jne mask_held
+; the object tools end the game's click after each object: with OBJECTS the button itself counts
+mov eax,OBJECTS
+test eax,eax
+je mask_let_go
+push ecx
+push edx
+push 1
+call dword [IMPORT]
+pop edx
+pop ecx
+test eax,0x8000
+jnz mask_held
+mask_let_go:
 mov dword [REF_VALID],0
 mask_held:
 ret
@@ -3243,6 +3267,24 @@ test dword [edi+ebp*4+LOGIC],TEST_MASK
 jmp BACK
 ]]
 
+-- The animal command's placing (eax = x, ecx = y): left out when the mask says no for the tile.
+templates.animalMask = [[
+push eax
+push ecx
+lea edx,[ecx+ecx*2]
+add eax,[ROWS+edx*4]
+mov ecx,eax
+mov edx,1
+call MASK_CHECK
+test eax,eax
+pop ecx
+pop eax
+je LEAVE_ANIMAL
+lea edx,[ecx+ecx*2]
+mov edx,[ROWS+edx*4]
+jmp BACK
+]]
+
 -- placeRock's start `push ecx / mov eax,[esp+8]` (x, y on the stack): returns at once when the
 -- mask says no for the rock's tile.
 templates.rockMask = [[
@@ -3860,8 +3902,11 @@ imul ecx,ebx,TREE_SIZE
 add ecx,TREES
 movsx edx,word [ecx+TREE_TYPE]
 apple_done:
-cmp byte [DEAD_STAY],0
+cmp dword [DEAD_MODE],0
 je plant_end
+movsx eax,word [esp+COMMAND_ON_STACK+16]
+cmp eax,[DEAD_COMMAND]
+jne plant_end
 cmp dword [GAME_MODE],MAP_EDITOR
 jne plant_end
 cmp edx,APPLE_TYPE
@@ -3875,6 +3920,14 @@ cmp eax,LAST_TREE_TYPE-1
 ja plant_end
 cmp dword [ecx+TREE_STAGE],DEAD_STAGE
 jl plant_end
+cmp dword [DEAD_MODE],DEAD_TIMED
+jne dead_keep
+imul eax,edx,7
+add eax,[ecx+TREE_STAGE]
+mov eax,[DEAD_TABLE+eax*4]
+sub eax,[DEAD_COUNTS]
+mov [ecx+TREE_TRACKER],eax
+jmp plant_end
 dead_keep:
 mov dword [ecx+TREE_TRACKER],0x80000000
 jmp plant_end
@@ -4005,13 +4058,13 @@ jmp BACK
 -- no refund in the map editor, the building is marked for rubble (MARK) even with the flag set.
 -- The hover over a ruin: a painted ruin's type reads as none, so no "This was ..." text.
 templates.ruinHover = [[
-movzx ecx,byte [edi+TYPES]
-cmp ecx,WOOD_PAINTED
+movzx INTO,byte [FROM+TYPES]
+cmp INTO,WOOD_PAINTED
 je ruin_hover_none
-cmp ecx,STONE_PAINTED
+cmp INTO,STONE_PAINTED
 jne ruin_hover_back
 ruin_hover_none:
-xor ecx,ecx
+xor INTO,INTO
 ruin_hover_back:
 jmp BACK
 ]]
@@ -4250,6 +4303,101 @@ brush_frame_done:
 pop edx
 pop eax
 ret
+]]
+
+-- 79.7: the first spot tried for the quarry's stone pile, a quarter round per turn (map editor,
+-- the quarry chosen). ecx = the ring's length, eax = a quarter of it * 4 still to be shifted.
+templates.quarrySide = [[
+mov edi,eax
+sar edi,2
+cmp dword [GAME_MODE],MAP_EDITOR
+jne quarry_side_done
+cmp dword [TOOL],QUARRY
+jne quarry_side_done
+test ecx,ecx
+jle quarry_side_done
+mov eax,[TURNS]
+and eax,3
+imul eax,edi
+add edi,eax
+quarry_side_wrap:
+cmp edi,ecx
+jl quarry_side_done
+sub edi,ecx
+jmp quarry_side_wrap
+quarry_side_done:
+jmp BACK
+]]
+
+-- 79.2: the moat's brush size on the click and at the cursor (the game: 2), in the map editor.
+templates.moatBrushSize = [[
+pushfd
+push eax
+mov eax,2
+cmp dword [GAME_MODE],MAP_EDITOR
+jne moat_size_store
+mov eax,[MOAT_SIZE]
+moat_size_store:
+mov [TARGET],eax
+pop eax
+popfd
+jmp BACK
+]]
+
+-- The moat's preview through the brush walk (edi = the tool).
+templates.moatBrushPreview = [[
+mov [esp+0x18],edx
+cmp dword [GAME_MODE],MAP_EDITOR
+jne moat_preview_game
+cmp edi,MOAT_TOOL
+je moat_preview_brush
+cmp edi,REMOVE_TOOL
+je moat_preview_brush
+moat_preview_game:
+cmp edi,MOAT_TOOL
+jmp BACK
+moat_preview_brush:
+jmp BRUSH
+]]
+
+-- setTerrain's tile count for moats: the brush's, already in [ebp-8], in the map editor.
+templates.moatBrushCount = [[
+cmp dword [GAME_MODE],MAP_EDITOR
+je moat_count_done
+mov dword [ebp-8],9
+moat_count_done:
+jmp BACK
+]]
+
+-- setTerrain's walk for moats: the brush's in the map editor.
+templates.moatBrushWalk = [[
+cmp dword [GAME_MODE],MAP_EDITOR
+je moat_walk_brush
+cmp dword [ebp+0x18],0x40000000
+jne moat_walk_brush
+jmp MOAT
+moat_walk_brush:
+jmp BRUSH
+]]
+
+-- 81: the tree update's stage step in the map editor, left on while GROWTH is set.
+templates.growthStep = [[
+cmp [GAME_MODE],ebp
+jne growth_step_back
+cmp dword [GROWTH],0
+jne growth_step_back
+mov [esp+0xC],ebx
+growth_step_back:
+jmp BACK
+]]
+
+-- updateTreeStage's test for the open landscape menu (je: no growth), never equal while GROWTH is set.
+templates.growthView = [[
+cmp dword [GROWTH],0
+jne growth_view_back
+cmp dword [VIEW],LANDSCAPE
+growth_view_back:
+jmp BACK
 ]]
 
 return templates

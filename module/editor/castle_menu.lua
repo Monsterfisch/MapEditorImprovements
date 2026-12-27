@@ -64,6 +64,7 @@ function C.build(G, B, O, barrierGM)
     insert(0, "redo")
   end
   if O.compass then insert(0, "compass") end
+  if O.treeGrowth then insert(0, "growth") end
   if O.unitColour then
     for p = 0, K.PLAYERS do insert(0, "unitColour" .. p) end
     insert(0, "unitColourPanel")
@@ -242,26 +243,19 @@ function C.build(G, B, O, barrierGM)
     -- goes back to dug.
     local row = { when = { [K.MOAT_TOOL] = true } }
     local images = { [K.MOAT_TOOL] = lookup(K.TAB_GATEHOUSES, K.MOAT_BUTTON) }
-    for _, kind in ipairs({ K.MOAT_DUG, K.MOAT_PLANNED, K.MOAT_PERMANENT }) do
+    local kinds = { K.MOAT_DUG, K.MOAT_PLANNED, K.MOAT_PERMANENT }
+    if O.moatDugKeep then table.insert(kinds, 2, K.MOAT_DUG_KEEP) end
+    for _, kind in ipairs(kinds) do
       row[#row + 1] = { images = images, tool = K.MOAT_BUTTON, label = K.MOAT_LABELS[kind], flag = data.moatMode,
-        value = kind, minWidth = K.MOAT_ENTRY_WIDTH }
+        value = kind, minWidth = kind == K.MOAT_DUG_KEEP and K.MOAT_KEEP_WIDTH or K.MOAT_ENTRY_WIDTH }
     end
     resets[#resets + 1] = { K.TAB_GATEHOUSES, K.MOAT_BUTTON, data.moatMode }
-    local shift = K.PANEL_SHIFT[K.TAB_GATEHOUSES] - K.MOAT_PANEL_LEFT
-    local moatPanel = { tab = K.TAB_GATEHOUSES, rows = { row }, shift = shift }
-    panels[#panels + 1] = moatPanel
-    if O.moatDugKeep then
-      -- Dug (keep ground): a row of its own above Dug, centred over it.
-      local dug = K.MOAT_ENTRY_WIDTH
-      local three = 3 * dug + 2 * layout.PANEL_GAP
-      local above = { when = { [K.MOAT_TOOL] = true }, { images = images, tool = K.MOAT_BUTTON,
-        label = K.MOAT_LABELS[K.MOAT_DUG_KEEP], flag = data.moatMode, value = K.MOAT_DUG_KEEP,
-        minWidth = K.MOAT_KEEP_WIDTH } }
-      above.shift = shift + (dug - three) // 2
-      above.onTopOf = moatPanel
-      panels[#panels + 1] = { tab = K.TAB_GATEHOUSES, rows = { above }, shift = above.shift }
-    end
+    -- 79.2: one row above the menu; the brush settings go above it
+    data.moatPanel = { tab = K.TAB_GATEHOUSES, rows = { row }, shift = K.PANEL_SHIFT[K.TAB_GATEHOUSES] }
+    panels[#panels + 1] = data.moatPanel
   end
+  local moatBrush = O.moatBrush and C.moatBrushItems(O) or {}
+  for _, kind in ipairs(moatBrush) do insert(0, kind) end
   for p, panel in ipairs(panels) do
     local most = 0
     for _, row in ipairs(panel.rows) do most = math.max(most, #row) end
@@ -434,6 +428,15 @@ function C.build(G, B, O, barrierGM)
     }))
   end
 
+  if #moatBrush > 0 then
+    local ok, problem = pcall(C.moatBrushPanel, { G = G, B = B, O = O, data = data, added = added, guarded = guarded })
+    if not ok then
+      O.moatBrush = false
+      log(ERROR, "The moat's brush settings are off.")
+      log(WARNING, tostring(problem))
+      for _, kind in ipairs(moatBrush) do wr16(added[kind] + ITEM_HIDDEN, 1) end
+    end
+  end
   if #farmQuarryLists > 0 then C.farmQuarry(G, B, O, data, added, guarded, farmQuarryLists) end
   if O.undo then C.undoButtons(G, added, guarded, O.undo) end
   if added.shieldZeroClick ~= nil then C.shieldZero(G, added.shieldZeroClick, added.shieldZeroDraw) end
@@ -445,8 +448,15 @@ function C.build(G, B, O, barrierGM)
       log(WARNING, tostring(problem))
     end
   end
+  if added.growth ~= nil then
+    local ok, problem = pcall(C.growthButton, G, added.growth, O.undo, O.compass, guarded)
+    if not ok then
+      log(ERROR, "The tree growth button is off.")
+      log(WARNING, tostring(problem))
+    end
+  end
   if added.compass ~= nil then
-    local ok, problem = pcall(C.compassItem, G, added.compass, O.undo)
+    local ok, problem = pcall(C.compassItem, G, added.compass, O.undo, O.compassClick, guarded)
     if not ok then
       log(ERROR, "The castle editor compass is off.")
       log(WARNING, tostring(problem))
@@ -476,6 +486,7 @@ function C.build(G, B, O, barrierGM)
     local options = {}
     for i = 1, #K.ROTATIONS do options[i] = added["rotation" .. i] end
     data.rotationMoved, data.rotationGrace = O.rotationMoved, O.rotationNoPlace
+    data.quarryRotation = O.quarryRotation
     local ok, problem = pcall(C.buildingRotation, C.owner, G, B, data, added.rotationHead, options)
     if not ok then
       wr16(added.rotationHead + ITEM_HIDDEN, 1)

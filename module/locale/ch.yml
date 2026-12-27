@@ -23,7 +23,9 @@ trees_plant_variants_tooltip: "在“植被”中选择灌木或仙人掌时，�
 trees_plant_colours: "树木和仙人掌的颜色行"
 trees_plant_colours_tooltip: "在“植被”中选择树木或仙人掌时，上方会显示一行：默认（游戏的颜色）、颜色 1 到 10 或随机。"
 trees_dead_stay: "Dead trees stay"
-trees_dead_stay_tooltip: "Dead trees placed in the map editor (the two largest growth stages, and the dead apple tree) never disappear, also in games without this module."
+trees_dead_stay_tooltip: 'Adds a Not despawning entry to the panel of dead trees (the two largest growth stages, and the dead apple tree): such a tree never disappears, also in games without this module. The other entries keep the usual lifetime.'
+trees_dead_timer: 'Dead trees with a set lifetime'
+trees_dead_timer_tooltip: 'Adds a dead tree entry with a slider (1-300 game months) to the panel of a dead tree: the tree disappears after that time, also in games without this module.'
 trees_stumps: "Tree stumps"
 trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
 trees_apple_variants: "Apple tree colours and stump"
@@ -48,10 +50,14 @@ textures_mask: 仅覆盖起始贴图
 textures_mask_tooltip: 点击左上角的半实心方块，再从要替换的贴图上起笔绘制。
 textures_mask_by_type: 将水域变体视为同一种贴图
 textures_mask_by_type_tooltip: 开启遮罩时，可跨起始海洋、河流或浅滩贴图的各种变体绘制。
+textures_mask_objects: 'Mask also for plants, rocks and animals'
+textures_mask_objects_tooltip: 'With the mask on, dragging also places trees, shrubs, rocks and animals only on the ground texture the stroke started on. Needs the mask.'
 water_group: 水域
 water_group_descr: 在地形模式中绘制河流细节。
 water_decorations: 在“水域”中加入水沫与小波浪
 water_decorations_tooltip: 在“水域”中选择水沫或小波浪并绘制到河流地块上。
+water_waves_brush: 'Small waves on the whole brush'
+water_waves_brush_tooltip: 'Small waves are painted on every tile of the brush instead of only the middle one.'
 water_foam_on_sea: 将海洋地块转为起沫河流
 water_foam_on_sea_tooltip: 用“水域”菜单中的水沫涂抹海洋地块，即可将其变为河流。
 rocks_group: 岩石
@@ -76,6 +82,8 @@ heights_max_height: 在“高度”中加入最大高度
 heights_max_height_tooltip: 在“最小高度”旁选择“Max Height”，将画笔下的地面升至最高。
 heights_tool_options: 高度画笔控件
 heights_tool_options_tooltip: 选择任一“高度”工具，在菜单上方调节画笔范围、强度、地形保护与岩石处理。
+heights_pick: 'Pick heights from the map'
+heights_pick_tooltip: 'Adds Pick from tile buttons to the height tools: click one, then a tile, and its height goes to the slider. Needs the height brush controls.'
 heights_invert_key: 按住以反转“平滑”工具
 heights_invert_key_tooltip: 选中“平滑”时，按住此键可使地面变崎岖，松开即恢复平滑。启用 Custom Hotkeys 后，字母键和 F 键在“选项 > 自定义快捷键”中更改。
 heights_absolute: '设定高度与预设'
@@ -128,7 +136,7 @@ castle_moat_removal_keeps_ground_tooltip: 移除护城河后会还原其下方�
 castle_moat_any_height: "任意高度的永久护城河"
 castle_moat_any_height_tooltip: "需要“选择护城河类型”。永久护城河也可放在抬高的地面上；地面降低 8（最低为 0），而不是降到 0。"
 castle_moat_dug_keep_ground: "保留地面的已挖护城河"
-castle_moat_dug_keep_ground_tooltip: "需要“选择护城河类型”。Dug 上方的“Dug (keep ground)”按钮挖护城河时不会清除下方的地面纹理。"
+castle_moat_dug_keep_ground_tooltip: 'Needs Choose the moat type. A Dug (keep ground) entry next to Dug digs moat without clearing the ground textures underneath.'
 herds_group: 兽群
 herds_group_descr: 在地形模式中管理兽群与鸟类。
 herds_panel: 兽群规模与行为
@@ -206,6 +214,12 @@ menu_group: 编辑器行为
 menu_group_descr: 控制编辑器的显示与重绘行为。
 menu_compass: 在编辑器中显示北方
 menu_compass_tooltip: 通过左上角的固定指南针辨认北方（若启用撤销/重做，则位于其下方）。
+menu_compass_click: 'Turn the map with the compass'
+menu_compass_click_tooltip: 'Left-click the compass at the top left to turn the map counterclockwise, right-click it to turn clockwise. Needs the compass.'
+menu_tree_growth: 'Tree growth button'
+menu_tree_growth_tooltip: 'Adds a button under the compass that lets the trees grow, spread and die in the map editor. It is switched off whenever a map is loaded.'
+menu_option_panels: 'Options in a panel of their own'
+menu_option_panels_tooltip: 'Vegetation and Rocks show their check boxes and the Remove lost button with names in a small panel between the menu and the variants.'
 menu_compass_turn: 按住 Ctrl 反向旋转地图
 menu_compass_turn_tooltip: 打开右键环形菜单，按住 Ctrl 移到指南针上即可逆时针旋转。
 menu_dust_clouds: 防止尘云导致崩溃
@@ -358,6 +372,10 @@ menu_hide_occupation_icons: 'Hide worker icons with the menu'
 menu_hide_occupation_icons_tooltip: 'When Tab hides the menu, also hide the icons above workplaces that are asleep or have no worker.'
 textures_ruins: 'Ruin ground textures'
 textures_ruins_tooltip: 'Adds a panel above the Textures menu with Wooden ruins and Stone ruins. They paint the ground a destroyed building leaves, with the current brush.'
+textures_ruins_remove: 'Remove ruin ground'
+textures_ruins_remove_tooltip: 'Adds Remove ruins to the ruin ground entries: it takes wooden and stone ruin ground off again. Needs the ruin ground textures.'
+textures_ruins_hover: 'Choose the ruin ground''s hover text'
+textures_ruins_hover_tooltip: 'Adds a list of buildings to the ruin ground entries: which building the painted ground says stood there. None only stays without a text while this module is on. Needs the ruin ground textures.'
 textures_burnt_ground: 'Burnt ground'
 textures_burnt_ground_tooltip: 'Adds Burnt ground to the panel above the Textures menu. A click paints one patch of burnt ground (tile_burnt, 64 tiles) under the mouse, for the current view direction. Each tile gets an invisible rock so it stays, also without this module. Tiles with buildings, water or rocks are skipped.'
 castle_destroy: 'Destroy buildings with the demolish tool'
@@ -373,6 +391,10 @@ brushes_fill_gaps: 'No gaps in dragged lines'
 brushes_fill_gaps_tooltip: 'While you drag one of the line brushes (vertical, horizontal, diagonal, across drag), every tile the line passes between two mouse positions is painted too, so fast drags leave no gaps.'
 brushes_chance: 'Random brush chance'
 brushes_chance_tooltip: 'Adds a Random chance slider (1-100%) above the menu for the same tools. Below 100%, each tile under the brush is only painted with that chance.'
+brushes_moat: 'Brush settings for moats'
+brushes_moat_tooltip: 'The moat tools get brush sizes 1-7, a shape and a density above the menu. Needs brush shapes or the random chance.'
+brushes_sync: 'Sync brush settings between tools'
+brushes_sync_tooltip: 'Adds a check box to the brush settings. While it is ticked, all tools share one shape and density.'
 brushes_size_keys: 'Brush size keys'
 brushes_size_keys_tooltip: 'Two keys (chosen below) make the brush smaller and larger, wrapping around like the brush button.'
 brushes_diagonal_rulers: 'Diagonal rulers'
@@ -409,6 +431,8 @@ castle_farm_tiles_delete: 'Delete tool removes farm tiles'
 castle_farm_tiles_delete_tooltip: 'The castle menu''s Delete tool also removes farm tiles painted with the farm tile panel (with their invisible rock), so you do not need the landscape eraser for them.'
 castle_stone_piles: 'Standalone quarry stone pile'
 castle_stone_piles_tooltip: 'Choosing the quarry shows a panel with the quarry and a quarry stone pile on its own. Clicking the stone pile opens a list of stone counts (1-48): new piles placed with it hold that many stones.'
+castle_quarry_rotation: 'Quarry stone pile follows the rotation'
+castle_quarry_rotation_tooltip: 'The Rotation list also chooses the side of a new quarry on which its stone pile is placed.'
 castle_random_ruins: 'Random ruin button'
 castle_random_ruins_tooltip: 'The Ruins menu gets a "Random ruin of this size" button. While it is on, every click on the map with a ruin chosen places that ruin and then chooses another ruin of the same size at random for the next click.'
 castle_unit_colour_above: 'Unit color panel above the menu'

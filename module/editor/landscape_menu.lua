@@ -77,6 +77,7 @@ local makeRockEntries = ui.makeRockEntries
 local makePanel = ui.makePanel
 local makeHerdPanel = ui.makeHerdPanel
 local makeLayout = ui.makeLayout
+local widgets = require("editor.widgets")
 
 ---------------------------------------------------------------------------------------
 -- The new item table
@@ -86,6 +87,8 @@ local makeLayout = ui.makeLayout
 -- whose index they are listed under) and fills them in.
 local function buildTable(G, O, bins)
   local data = {}
+  -- 80.6-80.8: with the option panels the boxes and buttons at the menus' right end are in them.
+  local boxes = { obstacles = O.obstacles and not O.optionPanels, rocksAndWater = O.rocksAndWater and not O.optionPanels }
   C.guardRects(data)
   local pictures = {}
   if O.apple then pictures.apple = buttonPictures("apple") end
@@ -94,7 +97,7 @@ local function buildTable(G, O, bins)
   for _, tab in ipairs({ ROCKS, K.ROCKS_SKIRMISH }) do
     if G.blockEnd[tab] ~= nil then
       if O.variants then rockTabs[#rockTabs + 1] = tab end
-      if O.invisibleRocks then boxTabs[#boxTabs + 1] = tab end
+      if O.invisibleRocks and not O.optionPanels then boxTabs[#boxTabs + 1] = tab end
     end
   end
 
@@ -109,6 +112,7 @@ local function buildTable(G, O, bins)
     insert(MAP_CLICK_ITEM, "redo")
   end
   if O.compass then insert(MAP_CLICK_ITEM, "compass") end
+  if O.treeGrowth then insert(MAP_CLICK_ITEM, "growth") end
   if O.rockPlaced then insert(MAP_CLICK_ITEM, "rockTick") end
   if O.counts then insert(INFO_BEFORE_ITEM, "info") end
   if O.treePreview then insert(INFO_BEFORE_ITEM, "treePreview") end
@@ -135,7 +139,6 @@ local function buildTable(G, O, bins)
     for i = 1, #K.ERASER_MODES do insert(INFO_BEFORE_ITEM, "eraserMode" .. i) end
     insert(INFO_BEFORE_ITEM, "eraserPanel")
   end
-  if O.textureMask then insert(G.firstBlock, "maskButton") end
   if O.counts or O.obstacles or O.rocksAndWater or O.invisibleRocks or O.apple or O.textures or O.waterDecorations
       or O.maxHeight or O.lostRocks or O.lostShrubs or O.textureMask or #bins > 0 then
     insert(G.firstBlock, "tooltip")
@@ -146,7 +149,10 @@ local function buildTable(G, O, bins)
     O.maxHeight, O.heightTools = false, false
   end
   for _, kind in ipairs(C.heightItems(O)) do insert(G.blockEnd[K.HEIGHTS_TAB], kind) end
-  if O.heightTools then insert(MAP_CLICK_ITEM, "heightTick") end
+  if O.heightTools then
+    insert(MAP_CLICK_ITEM, "heightTick")
+    if O.heightPick then insert(MAP_CLICK_ITEM, "heightPickTick") end
+  end
   local animalsEnd = G.blockEnd[ANIMALS]
   if O.herds then
     insert(animalsEnd, "herdCheck")
@@ -168,15 +174,21 @@ local function buildTable(G, O, bins)
     if O.randomMix then insert(vegetationEnd, "randomShrub") end
   end
   local felledButtons = 1 + MOST_LOGS + (O.randomMix and 2 or 0)
-  if O.obstacles then insert(vegetationEnd, OBSTACLES_BUTTON) end
-  if O.rocksAndWater then insert(vegetationEnd, "rocksAndWater") end
+  if boxes.obstacles then insert(vegetationEnd, OBSTACLES_BUTTON) end
+  if boxes.rocksAndWater then insert(vegetationEnd, "rocksAndWater") end
   if O.felled then
     for i = 1, felledButtons do insert(vegetationEnd, "felled" .. i) end
+    if O.deadStay then insert(vegetationEnd, "deadStay") end
+    if O.deadTimer then insert(vegetationEnd, "deadTimed") end
   end
   local plantItems, colourItems = C.plantItemNames(O)
   for _, kind in ipairs(plantItems) do insert(vegetationEnd, kind) end
   if O.shrubs or O.felled or O.plantVariants or O.appleVariants then insert(vegetationEnd, "panel") end
   for _, kind in ipairs(colourItems) do insert(vegetationEnd, kind) end
+  if O.felled and O.deadTimer then
+    insert(vegetationEnd, "deadMonths")
+    insert(vegetationEnd, "deadMonthsPanel")
+  end
   if O.counts then insert(vegetationEnd, "numbers" .. VEGETATION) end
   if O.spreadOutlines then insert(vegetationEnd, "spreadOutline") end
   if O.textures then
@@ -189,19 +201,30 @@ local function buildTable(G, O, bins)
   if O.waterDecorations and G.blockEnd[K.WATER] ~= nil then
     for _, decoration in ipairs(K.WATER_DECORATIONS) do insert(G.blockEnd[K.WATER], "water" .. decoration.command) end
   end
-  local rockEntries = O.rockGround and K.ROCK_GROUND_ENTRY or K.ROCK_VARIANTS + 2
+  local optionKinds = {}
+  if O.optionPanels then
+    for _, tab in ipairs({ VEGETATION, ROCKS, K.ROCKS_SKIRMISH }) do
+      if G.blockEnd[tab] ~= nil then
+        for _, kind in ipairs(C.optionPanelItems(O, tab)) do
+          insert(G.blockEnd[tab], kind)
+          optionKinds[#optionKinds + 1] = kind
+        end
+      end
+    end
+  end
+  local rockEntries = (O.rockGround and not O.optionPanels) and K.ROCK_GROUND_ENTRY or K.ROCK_VARIANTS + 2
   for _, tab in ipairs(rockTabs) do
     for v = 1, rockEntries do insert(G.blockEnd[tab], "rock" .. tab .. "/" .. v) end
     insert(G.blockEnd[tab], "rockPanel" .. tab)
   end
   for _, tab in ipairs(boxTabs) do insert(G.blockEnd[tab], "invisible" .. tab) end
-  if O.lostRocks then
+  if O.lostRocks and not O.optionPanels then
     for _, tab in ipairs({ ROCKS, K.ROCKS_SKIRMISH }) do
       if G.blockEnd[tab] ~= nil then insert(G.blockEnd[tab], "lostRocks" .. tab) end
     end
   end
-  if O.lostShrubs and G.blockEnd[VEGETATION] ~= nil then insert(G.blockEnd[VEGETATION], "lostShrubs") end
-  local tileKinds, belowKinds = { "tileTick" }, {}
+  if O.lostShrubs and not O.optionPanels and G.blockEnd[VEGETATION] ~= nil then insert(G.blockEnd[VEGETATION], "lostShrubs") end
+  local tileKinds = { "tileTick" }
   if O.tileTools then
     insert(MAP_CLICK_ITEM, "tileTick")
     for _, tab in ipairs({ ROCKS, K.ROCKS_SKIRMISH }) do
@@ -213,17 +236,14 @@ local function buildTable(G, O, bins)
       end
     end
   end
-  if O.belowObjects then
-    for _, tab in ipairs({ TEXTURES, K.WATER }) do
-      if G.blockEnd[tab] ~= nil then
-        for _, kind in ipairs({ "below" .. tab, "belowPanel" .. tab }) do
-          insert(G.blockEnd[tab], kind)
-          belowKinds[#belowKinds + 1] = kind
-        end
-      end
+  -- The mask button once per menu, last there: over the menu's own buttons (80.5).
+  local maskKinds = {}
+  if O.textureMask then
+    for tab, before in pairs(G.blockEnd) do
+      insert(before, "maskButton" .. tab)
+      maskKinds["maskButton" .. tab] = tab
     end
   end
-
   local count = ITEM_COUNT + 1
   for _, list in pairs(inserts) do count = count + #list end
   local newTable = core.allocate(count * MENU_ITEM_SIZE, true)
@@ -270,6 +290,14 @@ local function buildTable(G, O, bins)
   wr32(data.shown, O.shown and 1 or 0)
   data.felledLogs = core.allocate(4, true)
   data.felledCommand = core.allocate(4, true)
+  -- dead trees (79.1): the choice, the tree it is for, the counter's steps, the months chosen
+  data.deadMode = core.allocate(16, true)
+  local function deadMonths(months)
+    local D = K.DEAD_ENTRY
+    wr32(data.deadMode + 8, math.floor(months * D.ticks / D.count + 0.5))
+    wr32(data.deadMode + 12, months)
+  end
+  deadMonths(K.DEAD_ENTRY.start)
   data.rockLock = core.allocate(4, true)
   -- the Random entry: the variant it draws next, the last placed one, the placed count seen
   data.rockRandom = core.allocate(12, true)
@@ -344,7 +372,9 @@ local function buildTable(G, O, bins)
       table.insert(counted[VEGETATION], added.apple)
       table.insert(counted[VEGETATION], data.typeCounts + APPLE_TYPE * 4)
     end
+    local leftmost = O.spreadOrder and K.SPREAD_TREES or VEGETATION_TREES
     local tabNumbers = core.allocateAssembly(templates.tabNumbers, {
+      LIFTED_ONE = button(leftmost[1]), LIFTED_TWO = button(leftmost[2]), NUMBER_LIFT = K.TREE_NUMBER_LIFT,
       SHOWN = data.shown, ITEM_MENU = ITEM_MENU, ITEM_HIDDEN = ITEM_HIDDEN, MENU_X = MENU_X, MENU_Y = MENU_Y,
       MENU_SCROLL = MENU_SCROLL, ITEM_X = ITEM_X, ITEM_Y = ITEM_Y, ITEM_WIDTH = ITEM_WIDTH,
       ITEM_HEIGHT = ITEM_HEIGHT, NUMBER_FROM_BOTTOM = NUMBER_FROM_BOTTOM, NUMBER_FONT = NUMBER_FONT,
@@ -427,12 +457,15 @@ local function buildTable(G, O, bins)
   if O.apple then
     tooltips[#tooltips + 1] = { item = added.apple, name = K.NAMES.apple }
     pictureButton(added.apple, VEGETATION_TREES[1], APPLE_COMMAND, pictures.apple)
+    wr32(added.apple + ITEM_ACTION, core.allocateAssembly(templates.rockButton, {
+      ROCK_LOCK = data.deadMode, ACTION = rd32(added.apple + ITEM_ACTION),
+    }))
     sizeOf[added.apple] = { pictures.apple.width, pictures.apple.height }
     newButtons[added.apple] = true
   end
 
   -- The obstacles check box: in the Vegetation menu, drawn like the menu's buttons.
-  if O.obstacles then
+  if boxes.obstacles then
     local box = added[OBSTACLES_BUTTON]
     wr32(box + ITEM_TYPE, TYPE_CLICKABLE)
     wr32(box + ITEM_WIDTH, K.CHECK_BOX_SIZE)
@@ -456,14 +489,19 @@ local function buildTable(G, O, bins)
   -- The Vegetation on rocks and water check box: right of the Vegetation menu, below the
   -- obstacles check box (which moves up and left to make room).
   local finishes = {}
-  if O.obstacles then
+  if boxes.obstacles then
     local box = added[OBSTACLES_BUTTON]
     finishes[#finishes + 1] = function()
       wr32(box + ITEM_X, rd32(box + ITEM_X) + K.OBSTACLES_NUDGE[1])
       wr32(box + ITEM_Y, rd32(box + ITEM_Y) + K.OBSTACLES_NUDGE[2])
     end
   end
-  if O.rocksAndWater then
+  if O.apple then        -- 80.4: trimmed at the top, the tree stays where it was
+    finishes[#finishes + 1] = function()
+      wr32(added.apple + ITEM_Y, rd32(added.apple + ITEM_Y) + K.APPLE_TRIMMED // 2)
+    end
+  end
+  if boxes.rocksAndWater then
     local box = added.rocksAndWater
     wr32(box + ITEM_TYPE, TYPE_CLICKABLE)
     wr32(box + ITEM_WIDTH, K.CHECK_BOX_SIZE)
@@ -480,7 +518,7 @@ local function buildTable(G, O, bins)
     tooltips[#tooltips + 1] = { item = box, lines = function()
       return { "Vegetation on rocks and water: " .. (rd8(data.rocksAndWater) ~= 0 and "allowed" or "not allowed") }
     end, raise = K.CHECK_BOX_TOOLTIP_RAISE }
-    local above = O.obstacles and added[OBSTACLES_BUTTON] or nil
+    local above = boxes.obstacles and added[OBSTACLES_BUTTON] or nil
     local top = button(VEGETATION_TREES[1])
     finishes[#finishes + 1] = function()
       if above ~= nil then
@@ -502,7 +540,7 @@ local function buildTable(G, O, bins)
     for _, param in ipairs(O.spreadOrder and K.SPREAD_TREES or VEGETATION_TREES) do top[#top + 1] = button(param) end
     if O.apple then top[#top + 1] = added.apple end
     if not O.sortedRows then top[#top + 1] = button(TOP_ROW_SHRUB) end
-    if O.obstacles then top[#top + 1] = added[OBSTACLES_BUTTON] end
+    if boxes.obstacles then top[#top + 1] = added[OBSTACLES_BUTTON] end
     rows[#rows + 1] = top
   end
   if O.sortedRows then
@@ -689,6 +727,7 @@ local function buildTable(G, O, bins)
       data.heights = nil
       local kinds = C.heightItems(O)
       if O.heightTools then kinds[#kinds + 1] = "heightTick" end
+      kinds[#kinds + 1] = "heightPickTick"
       for _, tab in ipairs({ ROCKS, K.ROCKS_SKIRMISH }) do kinds[#kinds + 1] = "lostRocks" .. tab end
       kinds[#kinds + 1] = "lostShrubs"
       for _, kind in ipairs(kinds) do              -- harmless: never hit, never drawn, no action
@@ -737,7 +776,8 @@ local function buildTable(G, O, bins)
   end
   extra(#bins > 0, function(M) C.animalsMenu(M, bins) end, binKinds, "The animal removal buttons are off.")
   extra(O.tileTools, C.tileTools, tileKinds, "Enable tile and Disable tile are off.")
-  data.belowPanel = extra(O.belowObjects, C.belowObjectsPanel, belowKinds, "Textures below objects is off.")
+  extra(O.optionPanels, C.optionPanels, optionKinds, "The option panels of the Vegetation and Rocks menus are off.")
+  data.belowPanel = extra(O.belowObjects, C.belowObjectsPanel, {}, "Textures below objects is off.")
   local eraserKinds = { "eraserPanel" }
   for i = 1, #K.ERASER_MODES do eraserKinds[#eraserKinds + 1] = "eraserMode" .. i end
   data.eraserChoice = extra(O.eraserChoice, C.eraserMenu, eraserKinds, "The eraser mode panel is off.")
@@ -752,14 +792,21 @@ local function buildTable(G, O, bins)
   if O.textureMask then
     local counts = { places = #places, tooltips = #tooltips }
     local ok, problem = pcall(C.textureMask, { G = G, O = O, data = data, added = added, moved = moved,
-      newTable = newTable, places = places, tooltips = tooltips })
-    if not ok then
+      newTable = newTable, places = places, tooltips = tooltips, kinds = maskKinds })
+    if ok then
+      for kind, tab in pairs(maskKinds) do
+        guarded[#guarded + 1] = added[kind]
+        guarded[#guarded + 1] = tab
+      end
+    else
       log(ERROR, "The texture mask is off.")
       log(WARNING, tostring(problem))
       for i = #places, counts.places + 1, -1 do places[i] = nil end
       for i = #tooltips, counts.tooltips + 1, -1 do tooltips[i] = nil end
       data.mask = nil
-      for _, kind in ipairs({ "maskButton", "maskTick" }) do   -- harmless: never hit, never drawn
+      local kinds = { "maskTick" }
+      for kind in pairs(maskKinds) do kinds[#kinds + 1] = kind end
+      for _, kind in ipairs(kinds) do   -- harmless: never hit, never drawn
         local into = added[kind]
         if into == nil then goto skip end
         wr32(into + ITEM_TYPE, TYPE_CLICKABLE)
@@ -821,13 +868,28 @@ local function buildTable(G, O, bins)
     if O.felled then
       local click = core.allocateAssembly(templates.felledClick, {
         SUBTYPE = G.subtype, FELLED_LOGS = data.felledLogs, FELLED_COMMAND = data.felledCommand,
+        DEAD_MODE = data.deadMode,
       })
       for command = FIRST_TREE_COMMAND, LAST_TREE_COMMAND do
         panel.images[command] = rd32(item(G.table, G.buttons[command].index, ITEM_IMAGE)) & IMAGE_INDEX_MASK
         -- The menu's tree buttons place standing trees again.
         wr32(button(command) + ITEM_ACTION, core.allocateAssembly(templates.rockButton, {
-          ROCK_LOCK = data.felledLogs, ACTION = G.buttons[command].action,
+          ROCK_LOCK = data.felledLogs, ACTION = core.allocateAssembly(templates.rockButton, {
+            ROCK_LOCK = data.deadMode, ACTION = G.buttons[command].action,
+          }),
         }))
+      end
+      for _, kind in ipairs({ "deadStay", "deadTimed" }) do
+        local into = added[kind]
+        if into ~= nil then
+          plainButton(into, C.luaPad(function()
+            wr32(data.felledLogs, 0)
+            wr32(data.deadMode + 4, rd32(G.subtype))
+            wr32(data.deadMode, kind == "deadStay" and K.DEAD_STAYS or K.DEAD_TIMED)
+          end, "the dead tree entries"))
+          panel[kind] = into
+          panel.items[#panel.items + 1] = into
+        end
       end
       for i = 1, felledButtons do
         plainButton(added["felled" .. i], click)
@@ -853,9 +915,30 @@ local function buildTable(G, O, bins)
   end
 
   -- 60.3, 60.4: the colour row over the tree and cactus panels.
+  local colourRow = nil
   if O.plantColours then
-    C.makeColourRow({ G = G, O = O, data = data, added = added, guarded = guarded, tooltips = tooltips, plainButton = plainButton,
+    colourRow = C.makeColourRow({ G = G, O = O, data = data, added = added, guarded = guarded, tooltips = tooltips, plainButton = plainButton,
       luaPad = luaPad, panelItem = panelItem, makePanel = makePanel }, treePanel)
+  end
+
+  -- 79.1: the months a dead tree stands, on top of the tree panels while that entry is chosen.
+  if added.deadMonthsPanel ~= nil then
+    local D = K.DEAD_ENTRY
+    local slider = widgets.new({ G = G, data = data, guarded = guarded, tab = VEGETATION,
+      painter = added.deadMonthsPanel, what = "the dead tree months" })
+    slider.slider(added.deadMonths, function(share) deadMonths(1 + math.floor(share * (D.most - 1) + 0.5)) end)
+    slider.show(function()
+      local tool = rd32(G.subtype)
+      if rd32(data.deadMode) ~= K.DEAD_TIMED or rd32(data.deadMode + 4) ~= tool or rd32(data.felledLogs) ~= 0
+          or tool < FIRST_TREE_COMMAND or tool > LAST_TREE_COMMAND or treePanel.top == nil
+          or not O.growth or rd32(G.brush) - 1 < K.DEAD_STAGE then return nil end
+      local months = rd32(data.deadMode + 12)
+      return { { { item = added.deadMonths, part = (months - 1) / (D.most - 1), track = D.most,
+        label = string.format("Despawns after %d months", months), widest = "Despawns after 300 months" } } }
+    end, function(width, height)
+      local over = colourRow ~= nil and colourRow.top or treePanel.top
+      return rd32(G.screenWidth) // 2 - rd32(G.menu + MENU_X) - width // 2, over - 3 * K.PANEL_ROW_SPACE - height
+    end)
   end
 
   -- The rock variant panels (one per Rocks tab), and the Rocks menu's own buttons going back
@@ -955,8 +1038,15 @@ local function buildTable(G, O, bins)
     end)
     if not ok then log(WARNING, tostring(problem) .. "; refused rock clicks keep the rotation") end
   end
+  if added.growth ~= nil then
+    local ok, problem = pcall(C.growthButton, G, added.growth, O.undo, O.compass, guarded)
+    if not ok then
+      log(ERROR, "The tree growth button is off.")
+      log(WARNING, tostring(problem))
+    end
+  end
   if added.compass ~= nil then
-    local ok, problem = pcall(C.compassItem, G, added.compass, O.undo)
+    local ok, problem = pcall(C.compassItem, G, added.compass, O.undo, O.compassClick, guarded)
     if not ok then
       log(ERROR, "The landscape editor compass is off.")
       log(WARNING, tostring(problem))

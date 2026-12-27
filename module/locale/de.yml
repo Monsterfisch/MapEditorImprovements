@@ -23,7 +23,9 @@ trees_plant_variants_tooltip: "Bei Auswahl eines Strauchs oder Kaktus in Vegetat
 trees_plant_colours: "Farbreihe für Bäume und Kakteen"
 trees_plant_colours_tooltip: "Bei Auswahl eines Baums oder Kaktus in Vegetation erscheint darüber eine Reihe: Standard (die Farbe des Spiels), Farbe 1 bis 10 oder Zufall."
 trees_dead_stay: "Tote Bäume bleiben"
-trees_dead_stay_tooltip: "Im Karteneditor gesetzte tote Bäume (die zwei größten Wachstumsstufen und der tote Apfelbaum) verschwinden nie, auch in Spielen ohne dieses Modul."
+trees_dead_stay_tooltip: 'Fügt der Leiste toter Bäume (die zwei größten Wachstumsstufen und der tote Apfelbaum) den Eintrag Not despawning hinzu: so ein Baum verschwindet nie, auch in Spielen ohne dieses Modul. Die anderen Einträge behalten die übliche Lebensdauer.'
+trees_dead_timer: 'Tote Bäume mit fester Lebensdauer'
+trees_dead_timer_tooltip: 'Fügt der Leiste eines toten Baums einen Eintrag mit Regler hinzu (1-300 Spielmonate): der Baum verschwindet nach dieser Zeit, auch in Spielen ohne dieses Modul.'
 trees_stumps: "Baumstümpfe"
 trees_stumps_tooltip: "Die Reihe der gefällten Bäume bekommt für die vier Bäume am Ende einen Baumstumpf. Stümpfe ändern sich nie, Holzfäller lassen sie stehen und Feuer verbrennt sie nicht."
 trees_apple_variants: "Apfelbaumfarben und Stumpf"
@@ -48,10 +50,14 @@ textures_mask: Nur die Starttextur übermalen
 textures_mask_tooltip: Klicke oben links auf das halb gefüllte Quadrat und beginne jeden Strich auf der zu ersetzenden Textur.
 textures_mask_by_type: Wasservarianten als eine Textur behandeln
 textures_mask_by_type_tooltip: Bei aktiver Maske über Varianten der gewählten Meer-, Fluss- oder Furttextur hinweg malen.
+textures_mask_objects: 'Maske auch für Pflanzen, Felsen und Tiere'
+textures_mask_objects_tooltip: 'Bei aktiver Maske werden beim Ziehen auch Bäume, Sträucher, Felsen und Tiere nur auf der Bodentextur gesetzt, auf der der Strich begann. Benötigt die Maske.'
 water_group: Wasser
 water_group_descr: Flussdetails im Landschaftsmodus malen.
 water_decorations: Schaum und kleine Wellen im Wassermenü
 water_decorations_tooltip: Wähle im Wassermenü Schaum oder kleine Wellen und male sie auf Flussfelder.
+water_waves_brush: 'Kleine Wellen im ganzen Pinsel'
+water_waves_brush_tooltip: 'Kleine Wellen werden auf jedes Feld des Pinsels gemalt statt nur auf das mittlere.'
 water_foam_on_sea: Meerfelder in schäumenden Fluss verwandeln
 water_foam_on_sea_tooltip: Male Schaum aus dem Wassermenü auf Meerfelder, um daraus Flussfelder zu machen.
 rocks_group: Felsen
@@ -76,6 +82,8 @@ heights_max_height: Maximalhöhe unter Höhen
 heights_max_height_tooltip: Wähle „Max Height“ neben „Min. Höhe“, um den Boden unter dem Pinsel auf die maximale Höhe anzuheben.
 heights_tool_options: Höhenpinsel-Regler
 heights_tool_options_tooltip: Wähle ein Höhenwerkzeug, um Pinselbereich, Stärke, Geländeschutz und Felsenbehandlung über dem Menü einzustellen.
+heights_pick: 'Höhen von der Karte übernehmen'
+heights_pick_tooltip: 'Fügt den Höhenwerkzeugen Schaltflächen hinzu: erst die Schaltfläche, dann ein Feld anklicken, und dessen Höhe wird in den Regler übernommen. Benötigt die Höhenpinsel-Regler.'
 heights_invert_key: „Ebnen“ per Tastendruck umkehren
 heights_invert_key_tooltip: Wähle „Ebnen“. Halte die Taste gedrückt, um den Boden aufzurauen, und lass sie los, um wieder zu glätten. Mit Custom Hotkeys änderst du Buchstaben- und F-Tasten unter Optionen > Eigene Tastenkürzel.
 heights_absolute: 'Höhen festlegen und Vorgaben'
@@ -128,7 +136,7 @@ castle_moat_removal_keeps_ground_tooltip: Das Entfernen eines Burggrabens stellt
 castle_moat_any_height: "Permanenter Burggraben auf jeder Höhe"
 castle_moat_any_height_tooltip: "Benötigt „Burggrabentyp wählen“. Permanenter Burggraben geht auch auf erhöhtem Boden; der Boden sinkt um 8 (höchstens bis 0) statt auf 0."
 castle_moat_dug_keep_ground: "Gegrabener Burggraben behält den Boden"
-castle_moat_dug_keep_ground_tooltip: "Benötigt „Burggrabentyp wählen“. Eine Schaltfläche „Dug (keep ground)“ über Dug gräbt Burggraben, ohne die Bodentexturen darunter zu löschen."
+castle_moat_dug_keep_ground_tooltip: 'Benötigt die Wahl des Burggrabentyps. Ein Eintrag Dug (keep ground) neben Dug gräbt Burggraben, ohne die Bodentexturen darunter zu löschen.'
 herds_group: Herden
 herds_group_descr: Herden und Vögel im Landschaftsmodus verwalten.
 herds_panel: Herdengröße und -verhalten
@@ -206,6 +214,12 @@ menu_group: Editorverhalten
 menu_group_descr: Steuert Anzeige- und Neuzeichnungsverhalten des Editors.
 menu_compass: Norden im Editor anzeigen
 menu_compass_tooltip: Lies Norden am festen Kompass oben links ab. Sind die Pfeile zum Rückgängigmachen und Wiederholen aktiv, steht der Kompass darunter.
+menu_compass_click: 'Karte mit dem Kompass drehen'
+menu_compass_click_tooltip: 'Linksklick auf den Kompass oben links dreht die Karte gegen den Uhrzeigersinn, Rechtsklick im Uhrzeigersinn. Benötigt den Kompass.'
+menu_tree_growth: 'Schaltfläche für Baumwachstum'
+menu_tree_growth_tooltip: 'Fügt unter dem Kompass eine Schaltfläche hinzu, mit der die Bäume im Karteneditor wachsen, sich ausbreiten und sterben. Beim Laden einer Karte wird sie ausgeschaltet.'
+menu_option_panels: 'Optionen in einer eigenen Leiste'
+menu_option_panels_tooltip: 'Vegetation und Felsen zeigen ihre Kontrollkästchen und die Schaltfläche zum Entfernen verlorener Einträge mit Namen in einer kleinen Leiste zwischen Menü und Varianten.'
 menu_compass_turn: Ctrl kehrt die Kartendrehung um
 menu_compass_turn_tooltip: Öffne das Ringmenü per Rechtsklick. Halte Ctrl gedrückt und zeige auf den Kompass, um gegen den Uhrzeigersinn zu drehen.
 menu_dust_clouds: Staubwolken-Abstürze verhindern
@@ -358,6 +372,10 @@ menu_hide_occupation_icons: 'Arbeiter-Symbole mit dem Menü ausblenden'
 menu_hide_occupation_icons_tooltip: 'Wenn Tab das Menü ausblendet, auch die Symbole über schlafenden oder unbesetzten Arbeitsplätzen ausblenden.'
 textures_ruins: 'Ruinen-Bodentexturen'
 textures_ruins_tooltip: 'Fügt über dem Texturen-Menü Holzruinen und Steinruinen hinzu. Sie malen mit dem aktuellen Pinsel den Boden, den ein zerstörtes Gebäude hinterlässt.'
+textures_ruins_remove: 'Ruinenboden entfernen'
+textures_ruins_remove_tooltip: 'Fügt den Ruinenboden-Einträgen Remove ruins hinzu: es entfernt Holz- und Steinruinenboden wieder. Benötigt die Ruinen-Bodentexturen.'
+textures_ruins_hover: 'Text des Ruinenbodens wählen'
+textures_ruins_hover_tooltip: 'Fügt den Ruinenboden-Einträgen eine Gebäudeliste hinzu: welches Gebäude dort laut Text gestanden hat. None bleibt nur mit diesem Modul ohne Text. Benötigt die Ruinen-Bodentexturen.'
 textures_burnt_ground: 'Verbrannter Boden'
 textures_burnt_ground_tooltip: 'Fügt dem Panel über dem Texturen-Menü „Burnt ground“ hinzu. Ein Klick malt ein Feld verbrannten Bodens (tile_burnt, 64 Felder) unter der Maus, für die aktuelle Blickrichtung. Jedes Feld bekommt einen unsichtbaren Felsen, damit es bleibt, auch ohne dieses Modul. Felder mit Gebäuden, Wasser oder Felsen werden übersprungen.'
 castle_destroy: 'Gebäude mit dem Abrisswerkzeug zerstören'
@@ -373,6 +391,10 @@ brushes_fill_gaps: 'Keine Lücken in gezogenen Linien'
 brushes_fill_gaps_tooltip: 'Beim Ziehen eines Linienpinsels (senkrecht, waagerecht, diagonal, quer zum Ziehen) wird auch jedes Feld bemalt, das die Linie zwischen zwei Mauspositionen überstreicht. So bleiben bei schnellem Ziehen keine Lücken.'
 brushes_chance: 'Zufällige Pinselwahrscheinlichkeit'
 brushes_chance_tooltip: 'Fügt über dem Menü einen Zufallsregler (1-100%) für dieselben Werkzeuge hinzu. Unter 100% wird jedes Feld unter dem Pinsel nur mit dieser Wahrscheinlichkeit bemalt.'
+brushes_moat: 'Pinseleinstellungen für Burggräben'
+brushes_moat_tooltip: 'Die Burggrabenwerkzeuge erhalten Pinselgrößen 1-7, Form und Dichte über dem Menü. Benötigt Pinselformen oder die Zufallschance.'
+brushes_sync: 'Pinseleinstellungen zwischen Werkzeugen abgleichen'
+brushes_sync_tooltip: 'Fügt den Pinseleinstellungen ein Kontrollkästchen hinzu. Ist es angehakt, teilen sich alle Werkzeuge Form und Dichte.'
 brushes_size_keys: 'Tasten für die Pinselgröße'
 brushes_size_keys_tooltip: 'Zwei Tasten (unten wählbar) verkleinern und vergrößern den Pinsel, mit Umlauf wie die Pinsel-Schaltfläche.'
 brushes_diagonal_rulers: 'Diagonale Lineale'
@@ -409,6 +431,8 @@ castle_farm_tiles_delete: 'Abriss entfernt Feldkacheln'
 castle_farm_tiles_delete_tooltip: 'Das Abriss-Werkzeug im Burgmenü entfernt auch mit dem Feldkachel-Menü gemalte Kacheln (samt unsichtbarem Felsen), ohne den Radierer der Landschaft.'
 castle_stone_piles: 'Einzelner Steinhaufen'
 castle_stone_piles_tooltip: 'Beim Steinbruch erscheint eine Leiste mit dem Steinbruch und einem einzelnen Steinhaufen. Ein Klick auf den Steinhaufen öffnet eine Liste mit Steinzahlen (1-48): damit gesetzte Haufen enthalten so viele Steine.'
+castle_quarry_rotation: 'Steinhaufen folgt der Drehung des Steinbruchs'
+castle_quarry_rotation_tooltip: 'Die Drehungsliste bestimmt auch, auf welcher Seite eines neuen Steinbruchs sein Steinhaufen steht.'
 castle_random_ruins: 'Zufällige Ruine'
 castle_random_ruins_tooltip: 'Das Ruinen-Menü bekommt einen Knopf "Random ruin of this size". Ist er an, setzt jeder Klick auf die Karte die gewählte Ruine und wählt danach zufällig eine andere Ruine derselben Größe für den nächsten Klick.'
 castle_unit_colour_above: 'Einheitenfarben über dem Menü'

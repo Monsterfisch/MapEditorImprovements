@@ -193,6 +193,7 @@ function C.enableUndo(self)
       U.open = false
       forget(U.steps)
       forget(U.redo)
+      C.treeGrowthOff()
     end, "the undo history"),
     PATHFINDING = pathFinding, BACK = block + P.forget + P.forgetSize,
   }))

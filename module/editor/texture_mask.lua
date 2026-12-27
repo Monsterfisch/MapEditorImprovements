@@ -71,19 +71,22 @@ function C.textureMask(M)
       SCRATCH = core.allocate(32, true), PIXEL_FORMAT = G.pixelFormat,
     })
   end
-  for _, box in ipairs({ added.maskButton }) do
+  local flip = core.allocateAssembly(templates.flip, { FLAG = W.on })
+  local draw = core.allocateAssembly(templates.flagPictureButton, {
+    NORMAL = pictures.normal, HOVERED = pictures.hover, CHOSEN = pictures.chosen, FLAG = W.on,
+    HOVER = G.hover, PENCIL = G.pencil, PENCIL_TARGET = PENCIL_TARGET, ITEM_X = G.itemX, ITEM_Y = G.itemY,
+    BLIT = G.blit,
+  })
+  for kind in pairs(M.kinds) do
+    local box = added[kind]
     wr32(box + ITEM_TYPE, TYPE_CLICKABLE)
     wr32(box + ITEM_X, K.MASK_BUTTON.x)
     wr32(box + ITEM_Y, K.MASK_BUTTON.y)
     wr32(box + ITEM_WIDTH, pictures.width)
     wr32(box + ITEM_HEIGHT, pictures.height)
-    wr32(box + ITEM_ACTION, core.allocateAssembly(templates.flip, { FLAG = W.on }))
+    wr32(box + ITEM_ACTION, flip)
     wr32(box + ITEM_RENDER_TYPE, RENDER_SIMPLE)
-    wr32(box + ITEM_RENDER, core.allocateAssembly(templates.flagPictureButton, {
-      NORMAL = pictures.normal, HOVERED = pictures.hover, CHOSEN = pictures.chosen, FLAG = W.on,
-      HOVER = G.hover, PENCIL = G.pencil, PENCIL_TARGET = PENCIL_TARGET, ITEM_X = G.itemX, ITEM_Y = G.itemY,
-      BLIT = G.blit,
-    }))
+    wr32(box + ITEM_RENDER, draw)
     wr32(box + ITEM_TEXT, 0)
     wr16(box + ITEM_CONTROL, -1)
     wr16(box + ITEM_HIDDEN, 0)
@@ -106,15 +109,20 @@ function C.textureMask(M)
   for _, decoration in ipairs(K.WATER_DECORATIONS) do tools[#tools + 1] = decoration.command end
   for _, command in ipairs(SHRUB_COMMANDS) do tools[#tools + 1] = command end
   for _, command in ipairs({ APPLE_COMMAND, K.MAX_HEIGHT_TOOL, K.PIPETTE_TOOL }) do tools[#tools + 1] = command end
+  if O.maskObjects then
+    for param, entry in pairs(G.buttons) do
+      if entry.block == layout.ANIMALS then tools[#tools + 1] = param end
+    end
+  end
   tools[#tools + 1] = GRAVEL_COMMAND
   tools[#tools + 1] = IRON_COMMAND
   tools[#tools + 1] = -1
-  data.mask = { words = W, tools = dwordList(tools) }
+  data.mask = { words = W, tools = dwordList(tools), objects = O.maskObjects }
 
   local tick = added.maskTick
   wr32(tick + ITEM_TYPE, TYPE_EVERY_FRAME)
   wr32(tick + ITEM_ACTION, core.allocateAssembly(templates.maskRelease, {
-    CLICK_HELD = R.clickHeld, REF_VALID = W.valid,
+    CLICK_HELD = R.clickHeld, REF_VALID = W.valid, OBJECTS = O.maskObjects and 1 or 0, IMPORT = R.keyState,
   }))
 end
 
@@ -167,6 +175,13 @@ function C.patchTextureMask(self, G, data)
   stubs[#stubs + 1] = { rock, K.MASK_ROCK.size, C.assemble("rockMask", {
     MASK_CHECK = check, MAP_SIZE = K.MAP_SIZE, VALID = validTiles, ROWS = R.rows, BACK = rock + K.MASK_ROCK.size,
   }) }
+  if data.mask.objects then
+    local animal, AM = scan(K.AOB_MASK_ANIMAL, "the animal placement"), K.MASK_ANIMAL
+    if rd8(animal + AM.leave) & 0xFF ~= 0xC3 then error("the animal placement does not end as expected", 0) end
+    stubs[#stubs + 1] = { animal, AM.size, C.assemble("animalMask", {
+      MASK_CHECK = check, ROWS = rd32(animal + AM.rows), LEAVE_ANIMAL = animal + AM.leave, BACK = animal + AM.size,
+    }) }
+  end
   for _, stub in ipairs(stubs) do C.patchJump(self, stub[1], stub[2], stub[3]) end
 end
 

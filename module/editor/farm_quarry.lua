@@ -1221,8 +1221,20 @@ local function quarryPanel(G, B, data, added, guarded, tab)
   local quarry, pile = added.quarryEntry, added.pileEntry
   clickable(quarry, direct, "the quarry panel", items, guarded, tab, K.QUARRY_COMMAND)
   local toggle = C.luaPad(function() open = not open end, "the quarry panel")
-  -- the pile's command has no menu button, so the game's button code refuses it: pick the quarry
-  -- (which sets the building tool up), then switch the chosen command to the pile
+  -- The game gives the pile's command no size, so it ignored the clicks: the pile gets the 2x2 case.
+  local sizes = rd32(scanUnique(K.AOB_BUILDING_SIZE, "the building sizes") + K.BUILDING_SIZE.table)
+  local function sizeCase(command) return rd8(sizes + command - K.BUILDING_SIZE.first) & 0xFF end
+  local pileSize = sizes + K.QUARRY_PILE_COMMAND - K.BUILDING_SIZE.first
+  if sizeCase(K.BUILDING_SIZE.like) ~= K.BUILDING_SIZE.twoByTwo then
+    error("the building sizes are not the ones the module expects", 0)
+  end
+  if sizeCase(K.QUARRY_PILE_COMMAND) == K.BUILDING_SIZE.none then
+    C.owner.saved = C.owner.saved or {}
+    table.insert(C.owner.saved, { address = pileSize, bytes = { K.BUILDING_SIZE.none } })
+    core.writeCode(pileSize, { K.BUILDING_SIZE.twoByTwo })
+  end
+  -- the pile's command has no menu button: pick the quarry (which sets the building tool up),
+  -- then switch the chosen command to the pile
   local pileTool = core.allocateAssembly([[
 push QUARRY
 call TOOLBAR
@@ -1299,7 +1311,12 @@ ret
     local cellHeight = TOOLTIP_LINE + P.inset + thumbHeight + 2 * P.inset
     local total = rowWidth + 2 * TOOLTIP_PADDING
     local height = cellHeight + 2 * TOOLTIP_PADDING
-    local left, top = lane.spot(GB, data, owner, total, height)
+    -- 79.6: above the building menu, where the tab's other panels sit
+    local menuX = rd32(B.menu + MENU_X)
+    local left = math.floor(math.max((rd32(G.screenWidth) - total) / 2 + (K.PANEL_SHIFT[tab] or K.PANEL_SHIFT[12]),
+      layout.PANEL_MARGIN) + 0.5) - menuX
+    local top = layout.PANEL_BOTTOM - height
+    lane.claim(data, owner, left, top, total, height)
     C.markRect(rect, left, top, total, height)
     local x = left + TOOLTIP_PADDING
     local y = top + TOOLTIP_PADDING

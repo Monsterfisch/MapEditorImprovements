@@ -109,6 +109,8 @@ require("editor.vegetation")
 require("editor.terrain_patches")
 require("editor.history")
 require("editor.moat")
+require("editor.option_panels")
+require("editor.tree_growth")
 require("editor.pipette_native")
 require("editor.vegetation_preview")
 require("editor.pipette")
@@ -263,6 +265,15 @@ local function enable(self, config)
       log(WARNING, tostring(result))
     end
   end
+  local treeGrowth = setting(config, "menu", "tree_growth") == true
+  if treeGrowth then
+    local ok, problem = pcall(C.patchTreeGrowth, self)
+    if not ok then
+      treeGrowth = false
+      log(ERROR, "The tree growth button is off.")
+      log(WARNING, tostring(problem))
+    end
+  end
   local O = {
     counts = setting(config, "counts", "enabled") == true,
     shown = setting(config, "counts", "shown") == true,
@@ -273,6 +284,16 @@ local function enable(self, config)
     plantVariants = setting(config, "trees", "plant_variants") == true,
     plantColours = setting(config, "trees", "plant_colours") == true,
     deadStay = setting(config, "trees", "dead_stay") == true,
+    deadTimer = setting(config, "trees", "felled") == true and setting(config, "trees", "dead_timer") == true,
+    optionPanels = setting(config, "menu", "option_panels") == true,
+    treeGrowth = treeGrowth,
+    compassClick = setting(config, "menu", "compass_click") == true,
+    wavesBrush = setting(config, "water", "waves_brush") == true,
+    brushSync = setting(config, "brushes", "sync") == true,
+    heightPick = setting(config, "heights", "pick") == true,
+    ruinsRemove = setting(config, "textures", "ruins_remove") == true,
+    ruinsHover = setting(config, "textures", "ruins_hover") == true,
+    maskObjects = setting(config, "textures", "mask_objects") == true,
     stumps = setting(config, "trees", "felled") == true and setting(config, "trees", "stumps") == true,
     appleVariants = setting(config, "trees", "apple") == true and setting(config, "trees", "apple_variants") == true,
     youngApple = setting(config, "trees", "apple") == true and setting(config, "trees", "apple_variants") == true
@@ -344,6 +365,14 @@ local function enable(self, config)
   end
   local castle = {
     buildingCounts = buildingCounts,
+    quarryRotation = setting(config, "castle", "quarry_rotation") == true,
+    compassClick = setting(config, "menu", "compass_click") == true,
+    treeGrowth = treeGrowth,
+    moatBrush = setting(config, "brushes", "moat") == true,
+    brushSync = setting(config, "brushes", "sync") == true,
+    brushShapes = setting(config, "brushes", "shapes") == true,
+    brushChance = setting(config, "brushes", "chance") == true,
+    brushSmooth = setting(config, "brushes", "smooth_line") == true,
     towerRuins = setting(config, "castle", "tower_ruins") == true,
     armyExtras = setting(config, "castle", "tunnel_and_tents") == true,
     statues = setting(config, "castle", "statues_and_shrines") == true,

@@ -130,6 +130,14 @@ options:
       type: boolean
       value: false
     header: '{{trees_dead_stay}}'
+  - url: map-editor-improvements.trees.dead_timer
+    name: map-editor-improvements-trees-dead-timer
+    text: '{{trees_dead_timer_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{trees_dead_timer}}'
   - url: map-editor-improvements.trees.stumps
     name: map-editor-improvements-trees-stumps
     text: '{{trees_stumps_tooltip}}'
@@ -237,6 +245,14 @@ options:
       type: boolean
       value: false
     header: '{{textures_mask_by_type}}'
+  - url: map-editor-improvements.textures.mask_objects
+    name: map-editor-improvements-textures-mask-objects
+    text: '{{textures_mask_objects_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{textures_mask_objects}}'
   - url: map-editor-improvements.textures.below_objects
     name: map-editor-improvements-textures-below-objects
     text: '{{textures_below_objects_tooltip}}'
@@ -253,6 +269,22 @@ options:
       type: boolean
       value: false
     header: '{{textures_ruins}}'
+  - url: map-editor-improvements.textures.ruins_remove
+    name: map-editor-improvements-textures-ruins-remove
+    text: '{{textures_ruins_remove_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{textures_ruins_remove}}'
+  - url: map-editor-improvements.textures.ruins_hover
+    name: map-editor-improvements-textures-ruins-hover
+    text: '{{textures_ruins_hover_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{textures_ruins_hover}}'
   - url: map-editor-improvements.textures.burnt_ground
     name: map-editor-improvements-textures-burnt-ground
     text: '{{textures_burnt_ground_tooltip}}'
@@ -286,6 +318,14 @@ options:
       type: boolean
       value: false
     header: '{{water_decorations}}'
+  - url: map-editor-improvements.water.waves_brush
+    name: map-editor-improvements-water-waves-brush
+    text: '{{water_waves_brush_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{water_waves_brush}}'
   - url: map-editor-improvements.water.foam_on_sea
     name: map-editor-improvements-water-foam-on-sea
     text: '{{water_foam_on_sea_tooltip}}'
@@ -434,6 +474,14 @@ options:
       type: boolean
       value: false
     header: '{{heights_tool_options}}'
+  - url: map-editor-improvements.heights.pick
+    name: map-editor-improvements-heights-pick
+    text: '{{heights_pick_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{heights_pick}}'
   - name: map-editor-improvements-heights-invert-key_details
     display: GroupBox
     hasHeader: true
@@ -1054,6 +1102,14 @@ options:
       type: boolean
       value: false
     header: '{{castle_stone_piles}}'
+  - url: map-editor-improvements.castle.quarry_rotation
+    name: map-editor-improvements-castle-quarry-rotation
+    text: '{{castle_quarry_rotation_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{castle_quarry_rotation}}'
   - url: map-editor-improvements.castle.random_ruins
     name: map-editor-improvements-castle-random-ruins
     text: '{{castle_random_ruins_tooltip}}'
@@ -1443,6 +1499,22 @@ options:
       type: boolean
       value: false
     header: '{{brushes_chance}}'
+  - url: map-editor-improvements.brushes.moat
+    name: map-editor-improvements-brushes-moat
+    text: '{{brushes_moat_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{brushes_moat}}'
+  - url: map-editor-improvements.brushes.sync
+    name: map-editor-improvements-brushes-sync
+    text: '{{brushes_sync_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{brushes_sync}}'
   - url: map-editor-improvements.brushes.size_keys
     name: map-editor-improvements-brushes-size-keys
     text: '{{brushes_size_keys_tooltip}}'
@@ -2082,6 +2154,30 @@ options:
     contents:
       type: boolean
       value: false
+  - url: map-editor-improvements.menu.compass_click
+    name: map-editor-improvements-menu-compass-click
+    text: '{{menu_compass_click_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{menu_compass_click}}'
+  - url: map-editor-improvements.menu.tree_growth
+    name: map-editor-improvements-menu-tree-growth
+    text: '{{menu_tree_growth_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{menu_tree_growth}}'
+  - url: map-editor-improvements.menu.option_panels
+    name: map-editor-improvements-menu-option-panels
+    text: '{{menu_option_panels_tooltip}}'
+    display: UCP2Switch
+    contents:
+      type: boolean
+      value: false
+    header: '{{menu_option_panels}}'
   - url: map-editor-improvements.menu.compass_turn
     name: map-editor-improvements-menu-compass-turn
     text: '{{menu_compass_turn}}'
