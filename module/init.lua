@@ -644,4 +644,8 @@ end
 return {
   enable = enable,
   disable = disable,
-}
+  -- for texture plugins: edge<width>e.tgx, edge_military_<width>e.tgx as the editor's right side picture (editor/side_panels.lua)
+  setEditorSidePanels = function(self, widths, military)
+    return require("editor.side_panels").enable(self, widths, military)
+  end,
+}, { public = { "setEditorSidePanels" } }
