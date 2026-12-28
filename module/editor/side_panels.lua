@@ -17,7 +17,6 @@
   is drawn from whatever the last menu left in slot 1. That instruction is taken out.
 ]]
 local memory = require("editor.memory")
-local layout = require("editor.layout")
 
 local PATTERN = "68 ? ? ? ? B9 ? ? ? ? 89 35 ? ? ? ? E8 ? ? ? ? 68 ? ? ? ? B9 ? ? ? ? E8 ? ? ? ?"
 local FIRST, SECOND, LOADS = 1, 22, 64
@@ -95,7 +94,7 @@ local function enable(self, widths, military)
     end
   end
   self.sidePanels = changed > 0
-  if changed == 0 then log(WARNING, layout.MODULE_NAME .. ": the editor's side pictures were not found") end
+  if changed == 0 then log(ERROR, "The editor's own side pictures are off: their loads were not found.") end
   return changed
 end
 

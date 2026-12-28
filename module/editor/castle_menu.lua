@@ -383,7 +383,8 @@ function C.build(G, B, O, barrierGM)
       if okThumbs then
         thumb = function() return pictures(K.BARRIER_COMMAND) end
       else
-        log(WARNING, tostring(pictures) .. "; the barrier button shows the sign")
+        log(ERROR, "The barrier picture is off: the barrier button shows the sign.")
+        log(WARNING, tostring(pictures))
       end
     end
     local draw = C.makeBarrier(G, barrierGM, thumb)
