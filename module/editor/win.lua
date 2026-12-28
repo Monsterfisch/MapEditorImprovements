@@ -1,9 +1,10 @@
 -- Windows' own ANSI file functions, for work UCP's io cannot do (absolute paths): the game's
 -- kernel32 imports where it has them, kernel32's export table for the rest.
 
+local memory = require("editor.memory")
+
 local W = {}
 
-local IMAGE_BASE = 0x400000
 local PATH_SIZE = 1024
 local MAX_FORWARDS = 4
 
@@ -11,21 +12,22 @@ local loadLibrary, kernel32, buffers
 local functions = {}
 
 local function importSlot(name)
-  local nt = IMAGE_BASE + core.readInteger(IMAGE_BASE + 0x3C)
-  local descriptor = IMAGE_BASE + core.readInteger(nt + 0x80)
+  local base = memory.mainImage()
+  local nt = base + core.readInteger(base + 0x3C)
+  local descriptor = base + core.readInteger(nt + 0x80)
   while core.readInteger(descriptor + 12) ~= 0 do
-    if core.readString(IMAGE_BASE + core.readInteger(descriptor + 12)):lower() == "kernel32.dll" then
+    if core.readString(base + core.readInteger(descriptor + 12)):lower() == "kernel32.dll" then
       local lookup = core.readInteger(descriptor)
       local addresses = core.readInteger(descriptor + 16)
       if lookup == 0 then lookup = addresses end
       local index = 0
-      local entry = core.readInteger(IMAGE_BASE + lookup)
+      local entry = core.readInteger(base + lookup)
       while entry ~= 0 do
-        if entry > 0 and core.readString(IMAGE_BASE + entry + 2) == name then
-          return IMAGE_BASE + addresses + index * 4
+        if entry > 0 and core.readString(base + entry + 2) == name then
+          return base + addresses + index * 4
         end
         index = index + 1
-        entry = core.readInteger(IMAGE_BASE + lookup + index * 4)
+        entry = core.readInteger(base + lookup + index * 4)
       end
     end
     descriptor = descriptor + 20
