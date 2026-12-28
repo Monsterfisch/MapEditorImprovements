@@ -427,7 +427,7 @@ config-sparse:
               suggested-value: true
           export_copy:
             contents:
-              suggested-value: true
+              suggested-value: false
           size_refresh:
             contents:
               suggested-value: true
