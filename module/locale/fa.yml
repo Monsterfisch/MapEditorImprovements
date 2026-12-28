@@ -22,22 +22,22 @@ trees_plant_variants: "رنگ بوته‌ها و تصاویر کاکتوس"
 trees_plant_variants_tooltip: "با انتخاب بوته یا کاکتوس در پوشش گیاهی، ردیفی با هر ۱۰ رنگ بوته یا هر تصویر کاکتوس و حالت تصادفی نمایش داده می‌شود."
 trees_plant_colours: "ردیف رنگ برای درختان و کاکتوس‌ها"
 trees_plant_colours_tooltip: "با انتخاب درخت یا کاکتوس در پوشش گیاهی، ردیفی بالای آن نمایش داده می‌شود: پیش‌فرض (رنگ بازی)، رنگ ۱ تا ۱۰ یا تصادفی."
-trees_dead_stay: "Dead trees stay"
-trees_dead_stay_tooltip: 'Adds a Not despawning entry to the panel of dead trees (the two largest growth stages, and the dead apple tree): such a tree never disappears, also in games without this module. The other entries keep the usual lifetime.'
-trees_dead_timer: 'Dead trees with a set lifetime'
-trees_dead_timer_tooltip: 'Adds a dead tree entry with a slider (1-300 game months) to the panel of a dead tree: the tree disappears after that time, also in games without this module.'
-trees_stumps: "Tree stumps"
-trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
-trees_apple_variants: "Apple tree colours and stump"
-trees_apple_variants_tooltip: "Choosing the apple tree in Vegetation shows a row with its 7 colour variants, an apple tree stump and ? (the game's own choice)."
-trees_young_apple: 'Small apple tree tile'
-trees_young_apple_tooltip: 'Adds the farm''s small apple tree to the end of the apple tree row, as a frozen tile (with an invisible rock, so it stays, also without this module). It behaves like the farm tile panel''s entry; the castle menu''s Delete tool removes it. Needs "Apple tree colours and stump".'
-trees_dead_pictures: 'Dead tree stages look different'
-trees_dead_pictures_tooltip: 'The cursor preview and the tree panel show the standing dead tree for growth stage 6 and the fallen one for stage 7, as the map does with "Show standing dead trees separately" on (Interface visual fixes). Without that fix they stay as the game draws them.'
-trees_plant_ticks: "Tick boxes for random plants"
-trees_plant_ticks_tooltip: "The shrub, cactus and apple tree rows get a tick box on each picture. With some ticked, each plant placed is one of them at random."
-trees_stage_hint: "Growth stage 5 hint"
-trees_stage_hint_tooltip: "With growth stage 5 chosen, the felled tree row says that woodcutters leave such trees and that living ones go back to stage 4."
+trees_dead_stay: "درختان خشک باقی بمانند"
+trees_dead_stay_tooltip: 'گزینهٔ Not despawning را به پنل درختان خشک (دو مرحلهٔ رشد بزرگ‌تر و درخت سیب خشک) می‌افزاید: چنین درختی هرگز ناپدید نمی‌شود، حتی در بازی‌های بدون این ماژول. سایر گزینه‌ها ماندگاری معمول خود را دارند.'
+trees_dead_timer: 'درختان خشک با ماندگاری مشخص'
+trees_dead_timer_tooltip: 'گزینهٔ درخت خشک همراه با لغزنده (1 تا 300 ماه بازی) را به پنل درخت خشک می‌افزاید: درخت پس از آن زمان ناپدید می‌شود، حتی در بازی‌های بدون این ماژول.'
+trees_stumps: "کندهٔ درخت"
+trees_stumps_tooltip: "به انتهای ردیف درخت افتادهٔ هر چهار درخت یک کنده اضافه می‌شود. کنده‌ها هرگز تغییر نمی‌کنند، هیزم‌شکن‌ها آن‌ها را قطع نمی‌کنند و آتش آن‌ها را نمی‌سوزاند."
+trees_apple_variants: "رنگ‌ها و کندهٔ درخت سیب"
+trees_apple_variants_tooltip: "با انتخاب درخت سیب در پوشش گیاهی، ردیفی با ۷ گونهٔ رنگی آن، یک کندهٔ درخت سیب و ? (انتخاب خود بازی) نمایش داده می‌شود."
+trees_young_apple: 'کاشی درخت سیب کوچک'
+trees_young_apple_tooltip: 'درخت سیب کوچک مزرعه را به انتهای ردیف درخت سیب به‌صورت کاشی ثابت (همراه با صخرهٔ نامرئی تا بدون این ماژول هم بماند) می‌افزاید. مانند گزینهٔ پنل کاشی‌های مزرعه عمل می‌کند و ابزار تخریب در منوی قلعه آن را حذف می‌کند. به «رنگ‌ها و کندهٔ درخت سیب» نیاز دارد.'
+trees_dead_pictures: 'تفاوت ظاهر مراحل درخت خشک'
+trees_dead_pictures_tooltip: 'پیش‌نمایش نشانگر و پنل درخت، برای مرحلهٔ رشد ۶ درخت خشک ایستاده و برای مرحلهٔ ۷ درخت افتاده را نشان می‌دهند، همانند نقشه هنگام فعال بودن «Show standing dead trees separately» (Interface visual fixes). بدون آن اصلاح، همان‌گونه که بازی رسم می‌کند می‌مانند.'
+trees_plant_ticks: "کادر انتخاب برای گیاهان تصادفی"
+trees_plant_ticks_tooltip: "ردیف‌های بوته، کاکتوس و درخت سیب روی هر تصویر یک کادر انتخاب می‌گیرند. با تیک زدن چند مورد، هر گیاه کاشته‌شده به‌تصادف یکی از آن‌هاست."
+trees_stage_hint: "راهنمای مرحلهٔ رشد ۵"
+trees_stage_hint_tooltip: "با انتخاب مرحلهٔ رشد ۵، ردیف درخت افتاده یادآوری می‌کند که هیزم‌شکن‌ها این درختان را قطع نمی‌کنند و درختان زنده به مرحلهٔ ۴ برمی‌گردند."
 trees_preview: پیش‌نمایش پوشش گیاهی زیر نشانگر
 trees_preview_tooltip: در بزرگ‌نمایی عادی، نشانگر را روی نقشه ببرید تا پیش‌نمایش درخت یا بوتهٔ انتخابی را ببینید.
 trees_no_stacking: جلوگیری از روی‌هم‌گذاری پوشش گیاهی
@@ -50,14 +50,14 @@ textures_mask: رنگ‌آمیزی فقط روی بافت آغازین
 textures_mask_tooltip: روی مربع نیمه‌پر در بالا سمت چپ کلیک کنید و هر حرکت را روی بافتی که می‌خواهید عوض شود آغاز کنید.
 textures_mask_by_type: یکی دانستن گونه‌های آب در بافت
 textures_mask_by_type_tooltip: با روشن بودن ماسک، روی گونه‌های مختلف بافت آغازین دریا، رود یا گذرگاه آب می‌کشد.
-textures_mask_objects: 'Mask also for plants, rocks and animals'
-textures_mask_objects_tooltip: 'With the mask on, dragging also places trees, shrubs, rocks and animals only on the ground texture the stroke started on. Needs the mask.'
+textures_mask_objects: 'ماسک برای گیاهان، صخره‌ها و حیوانات نیز'
+textures_mask_objects_tooltip: 'با روشن بودن ماسک، کشیدن ماوس درختان، بوته‌ها، صخره‌ها و حیوانات را نیز فقط روی بافت زمینی می‌گذارد که حرکت روی آن آغاز شده است. به ماسک نیاز دارد.'
 water_group: آب
 water_group_descr: افزودن جزئیات رودخانه در حالت چشم‌انداز.
 water_decorations: کف و موج کوچک در آب
 water_decorations_tooltip: کف یا موج کوچک را در منوی آب انتخاب کرده و روی کاشی‌های رودخانه بکشید.
-water_waves_brush: 'Small waves on the whole brush'
-water_waves_brush_tooltip: 'Small waves are painted on every tile of the brush instead of only the middle one.'
+water_waves_brush: 'موج کوچک روی کل قلم‌مو'
+water_waves_brush_tooltip: 'موج‌های کوچک به‌جای فقط کاشی میانی، روی همهٔ کاشی‌های زیر قلم‌مو کشیده می‌شوند.'
 water_foam_on_sea: تبدیل کاشی‌های دریا به رود کف‌آلود
 water_foam_on_sea_tooltip: کف را از منوی آب روی کاشی‌های دریا بکشید تا به رود تبدیل شوند.
 rocks_group: صخره‌ها
@@ -74,16 +74,16 @@ rocks_erase_invisible: پاک کردن صخره‌های نامرئی
 rocks_erase_invisible_tooltip: از پاک‌کن چشم‌انداز برای پاک‌سازی کاشی‌های مسدودشده با صخرهٔ نامرئی استفاده کنید.
 rocks_remove_lost: پاک‌سازی رکوردهای صخره‌های گمشده
 rocks_remove_lost_tooltip: روی «Remove lost rocks» در پایین راست صخره‌ها کلیک کنید تا بدون تغییر کاشی‌ها ظرفیت آزاد شود.
-rocks_update_paths: 'Rocks block paths at once'
-rocks_update_paths_tooltip: 'A placed rock blocks walking right away and shows in the Connect and Path views at once, as trees do. Otherwise only after something nearby changes or the map is saved and loaded.'
+rocks_update_paths: 'مسدودسازی فوری مسیر توسط صخره‌ها'
+rocks_update_paths_tooltip: 'صخرهٔ گذاشته‌شده مانند درختان فوراً عبور را مسدود می‌کند و بلافاصله در نماهای اتصال و مسیر دیده می‌شود. در غیر این صورت تنها پس از تغییری در اطراف یا ذخیره و بارگذاری نقشه اعمال می‌شود.'
 heights_group: ارتفاعات
 heights_group_descr: شکل‌دهی به پستی‌وبلندی زمین در حالت چشم‌انداز.
 heights_max_height: بیشینهٔ ارتفاع در ارتفاعات
 heights_max_height_tooltip: «Max Height» کنار کمینهٔ ارتفاع را انتخاب کنید تا زمین زیر قلم‌مو به بیشترین ارتفاع برسد.
 heights_tool_options: کنترل‌های قلم‌موی ارتفاع
 heights_tool_options_tooltip: یک ابزار ارتفاعات برگزینید تا بازه، قدرت، محافظت زمین و برخورد با صخره‌ها را بالای منو تنظیم کنید.
-heights_pick: 'Pick heights from the map'
-heights_pick_tooltip: 'Adds Pick from tile buttons to the height tools: click one, then a tile, and its height goes to the slider. Needs the height brush controls.'
+heights_pick: 'برداشت ارتفاع از نقشه'
+heights_pick_tooltip: 'دکمه‌های Pick from tile را به ابزارهای ارتفاع می‌افزاید: روی یکی و سپس روی یک کاشی کلیک کنید تا ارتفاع آن به لغزنده منتقل شود. به کنترل‌های قلم‌موی ارتفاع نیاز دارد.'
 heights_invert_key: نگه‌داشتن برای وارونه کردن هموارسازی
 heights_invert_key_tooltip: با انتخاب هموارسازی، این کلید را نگه دارید تا زمین ناهموار شود و برای هموارسازی دوباره رهایش کنید. با Custom Hotkeys، کلیدهای حرفی و F در «گزینه‌ها > میانبرهای سفارشی» تغییر می‌کنند.
 heights_absolute: 'ارتفاع‌های تعیین‌شده و پیش‌تعیین‌ها'
@@ -136,7 +136,7 @@ castle_moat_removal_keeps_ground_tooltip: حذف خندق زمین اصلی زی
 castle_moat_any_height: "خندق دائمی در هر ارتفاع"
 castle_moat_any_height_tooltip: "به «انتخاب نوع خندق» نیاز دارد. خندق دائمی روی زمین بلند هم قرار می‌گیرد؛ زمین به‌جای ۰، به اندازهٔ ۸ پایین می‌رود (حداقل تا ۰)."
 castle_moat_dug_keep_ground: "خندق کنده‌شده با حفظ زمین"
-castle_moat_dug_keep_ground_tooltip: 'Needs Choose the moat type. A Dug (keep ground) entry next to Dug digs moat without clearing the ground textures underneath.'
+castle_moat_dug_keep_ground_tooltip: 'به «انتخاب نوع خندق» نیاز دارد. گزینهٔ Dug (keep ground) کنار Dug خندق می‌کَند بی‌آنکه بافت‌های زمین زیر آن را پاک کند.'
 herds_group: گله‌ها
 herds_group_descr: مدیریت گله‌ها و پرندگان در حالت چشم‌انداز.
 herds_panel: اندازه و رفتار گله
@@ -214,12 +214,12 @@ menu_group: رفتار ویرایشگر
 menu_group_descr: نمایش و بازترسیم ویرایشگر را کنترل می‌کند.
 menu_compass: نمایش جهت شمال در ویرایشگر
 menu_compass_tooltip: شمال را از قطب‌نمای ثابت بالا سمت چپ (در صورت فعال بودن واگرد و از نو، زیر آن‌ها) بخوانید.
-menu_compass_click: 'Turn the map with the compass'
-menu_compass_click_tooltip: 'Left-click the compass at the top left to turn the map counterclockwise, right-click it to turn clockwise. Needs the compass.'
-menu_tree_growth: 'Tree growth button'
-menu_tree_growth_tooltip: 'Adds a button under the compass that lets the trees grow, spread and die in the map editor. It is switched off whenever a map is loaded.'
-menu_option_panels: 'Options in a panel of their own'
-menu_option_panels_tooltip: 'Vegetation and Rocks show their check boxes and the Remove lost button with names in a small panel between the menu and the variants.'
+menu_compass_click: 'چرخاندن نقشه با قطب‌نما'
+menu_compass_click_tooltip: 'کلیک چپ روی قطب‌نمای بالا سمت چپ نقشه را پادساعتگرد و کلیک راست آن را ساعتگرد می‌چرخاند. به قطب‌نما نیاز دارد.'
+menu_tree_growth: 'دکمهٔ رشد درختان'
+menu_tree_growth_tooltip: 'دکمه‌ای زیر قطب‌نما می‌افزاید که اجازه می‌دهد درختان در ویرایشگر نقشه رشد کنند، گسترش یابند و خشک شوند. با بارگذاری هر نقشه خاموش می‌شود.'
+menu_option_panels: 'گزینه‌ها در پنل جداگانه'
+menu_option_panels_tooltip: 'پوشش گیاهی و صخره‌ها کادرهای انتخاب خود و دکمهٔ پاک‌سازی موارد گمشده را همراه با نام در پنل کوچکی میان منو و گونه‌ها نشان می‌دهند.'
 menu_compass_turn: Ctrl جهت چرخش نقشه را برعکس کند
 menu_compass_turn_tooltip: حلقهٔ کلیک راست را باز کرده و هنگام رفتن روی قطب‌نمای آن، Ctrl را نگه دارید تا پادساعتگرد بچرخد.
 menu_dust_clouds: جلوگیری از کرش ابرهای گردوغبار
@@ -260,8 +260,8 @@ map_settings_menu: تنظیمات گستردهٔ نقشه
 map_settings_menu_tooltip: در ویرایشگر Alt+, را بزنید. لغزندهٔ «Map size» را بکشید و رها کنید تا اندازه اعمال شود. دکمهٔ «Map Settings» بالای «به نقشه» به‌طور پیش‌فرض فعال است.
 map_settings_extreme_maps: "نقشه‌های Extreme و معمولی"
 map_settings_extreme_maps_tooltip: "در Crusader Extreme، پنجرهٔ ذخیرهٔ نقشه در ویرایشگر دکمهٔ «ذخیره (غیر Extreme)» را بالای ذخیره (اکنون «ذخیره (Extreme)») می‌گیرد: نقشه طوری ذخیره می‌شود که Crusader معمولی بتواند آن را بارگذاری کند. یگان‌ها و اشیایی که جا نمی‌شوند پس از هشدار حذف می‌شوند. در Crusader معمولی، بارگذاری نقشهٔ Extreme ابتدا می‌پرسد و سپس هنگام بارگذاری آن را تبدیل می‌کند؛ فایل تغییر نمی‌کند."
-map_settings_export_copy: "Export copy when saving maps"
-map_settings_export_copy_tooltip: "The editor's Save dialog gets a check box 'Export to: Maps' (Extreme) or 'Export to: MapsExtreme' (Crusader). Ticked, each saved map is also copied into that folder. If a map of that name is there, you choose: replace it, skip it or append a number (_E1, _E2, ...). The box is off after loading a map."
+map_settings_export_copy: "ذخیرهٔ کپی خروجی هنگام ذخیرهٔ نقشه"
+map_settings_export_copy_tooltip: "پنجرهٔ ذخیرهٔ ویرایشگر کادر انتخاب «Export to: Maps» (در Extreme) یا «Export to: MapsExtreme» (در Crusader) می‌گیرد. با تیک زدن، هر نقشهٔ ذخیره‌شده در آن پوشه نیز کپی می‌شود. اگر نقشه‌ای هم‌نام آن‌جا باشد، انتخاب می‌کنید: جایگزین شود، رد شود یا شماره‌ای به انتها افزوده شود (_E1, _E2, ...). پس از بارگذاری نقشه این تیک برداشته می‌شود."
 map_settings_size_refresh: اعمال فوری نقشه‌های کوچک‌تر
 map_settings_size_refresh_tooltip: اندازهٔ کوچک‌تر نقشه را هنگام ویرایش اعمال کرده و لبه‌های جدید را بی‌درنگ ببینید.
 map_settings_camera_edge: نمایش کامل لبهٔ نقشه
@@ -364,20 +364,20 @@ castle_menus_in_games: 'منوهای سرباز و ویرانه در بازی'
 castle_menus_in_games_tooltip: 'منوی ساخت در طول بازی زبانه‌های ویرایشگر برای سربازان اروپایی، عرب و ویرانه‌ها را نشان می‌دهد تا برای آزمایش گذاشته شوند. فقط در بازی تک‌نفره.'
 castle_player_select_in_games: 'انتخاب بازیکن در بازی'
 castle_player_select_in_games_tooltip: 'یک نشان روی کلاه مشاور بالای نقشهٔ کوچک، در طول بازی نشان‌های بازیکن ویرایشگر را نشان می‌دهد. با کلیک روی یک نشان به جای آن بازیکن بازی کنید. فقط در بازی تک‌نفره.'
-castle_in_games_spectating_only: 'Only while spectating'
-castle_in_games_spectating_only_tooltip: 'The unit and ruin menus and Select Player show in games only while spectator mode (UCP2''s or Spectator Switch''s) is on. Off: in every single player game.'
+castle_in_games_spectating_only: 'فقط در حالت تماشاگر'
+castle_in_games_spectating_only_tooltip: 'منوهای سرباز و ویرانه و انتخاب بازیکن در بازی فقط زمانی نشان داده می‌شوند که حالت تماشاگر (UCP2 یا Spectator Switch) روشن باشد. خاموش: در هر بازی تک‌نفره.'
 menu_hide_new_ui: 'پنهان کردن دکمه‌های جدید همراه منو'
 menu_hide_new_ui_tooltip: 'وقتی Tab منو را پنهان می‌کند، دکمه‌های واگرد و از نو، قطب‌نما، فهرست چرخش ساختمان و سپر قلعه‌های فعال نیز پنهان شوند.'
 menu_hide_occupation_icons: 'پنهان کردن نماد کارگران همراه منو'
 menu_hide_occupation_icons_tooltip: 'وقتی Tab منو را پنهان می‌کند، نمادهای بالای کارگاه‌های غیرفعال یا بدون کارگر نیز پنهان شوند.'
 textures_ruins: 'بافت‌های زمین ویرانه'
 textures_ruins_tooltip: 'پنلی بالای منوی بافت‌ها با گزینه‌های ویرانهٔ چوبی و ویرانهٔ سنگی می‌افزاید. این بافت‌ها زمینی را که پس از نابودی ساختمان می‌ماند با قلم‌موی فعلی نقاشی می‌کنند.'
-textures_ruins_remove: 'Remove ruin ground'
-textures_ruins_remove_tooltip: 'Adds Remove ruins to the ruin ground entries: it takes wooden and stone ruin ground off again. Needs the ruin ground textures.'
-textures_ruins_hover: 'Choose the ruin ground''s hover text'
-textures_ruins_hover_tooltip: 'Adds a list of buildings to the ruin ground entries: which building the painted ground says stood there. None only stays without a text while this module is on. Needs the ruin ground textures.'
-textures_burnt_ground: 'Burnt ground'
-textures_burnt_ground_tooltip: 'Adds Burnt ground to the panel above the Textures menu. A click paints one patch of burnt ground (tile_burnt, 64 tiles) under the mouse, for the current view direction. Each tile gets an invisible rock so it stays, also without this module. Tiles with buildings, water or rocks are skipped.'
+textures_ruins_remove: 'حذف زمین ویرانه'
+textures_ruins_remove_tooltip: 'گزینهٔ Remove ruins را به بافت‌های زمین ویرانه می‌افزاید تا زمین ویرانهٔ چوبی و سنگی را دوباره پاک کند. به بافت‌های زمین ویرانه نیاز دارد.'
+textures_ruins_hover: 'انتخاب متن شناور زمین ویرانه'
+textures_ruins_hover_tooltip: 'فهرستی از ساختمان‌ها را به گزینه‌های زمین ویرانه می‌افزاید تا مشخص شود چه ساختمانی آن‌جا بوده است. گزینهٔ None فقط تا وقتی این ماژول روشن است بدون متن می‌ماند. به بافت‌های زمین ویرانه نیاز دارد.'
+textures_burnt_ground: 'زمین سوخته'
+textures_burnt_ground_tooltip: 'گزینهٔ Burnt ground را به پنل بالای منوی بافت‌ها می‌افزاید. یک کلیک، لکه‌ای از زمین سوخته (tile_burnt، ۶۴ کاشی) را مطابق جهت دید فعلی زیر نشانگر می‌کشد. هر کاشی یک صخرهٔ نامرئی می‌گیرد تا بدون این ماژول هم بماند. کاشی‌های دارای ساختمان، آب یا صخره رد می‌شوند.'
 castle_destroy: 'نابود کردن ساختمان‌ها با ابزار تخریب'
 castle_destroy_tooltip: 'تا زمانی که کلید زیر نگه داشته شود، ابزار تخریب مانند دشمن ساختمان‌ها را نابود می‌کند: منبعی برنمی‌گردد و ویرانه به جا می‌ماند. در این حالت روی ساختمان‌های همهٔ بازیکنان کار می‌کند.'
 castle_destroy_key: 'کلید نگهداشتنی برای نابودی'
@@ -385,83 +385,83 @@ key_left_shift: 'Shift چپ'
 key_right_shift: 'Shift راست'
 brushes_shapes: 'شکل‌های قلم‌مو'
 brushes_shapes_tooltip: 'فهرست شکل قلم‌مو را بالای منو برای ابزارهای ارتفاع، بافت، آب و قطره‌چکان می‌افزاید: لوزی، مربع، دایره، به‌علاوه یا X. هر ابزار شکل خود را نگه می‌دارد.'
-brushes_smooth_line: 'Smooth line across drag'
-brushes_smooth_line_tooltip: 'The Line across drag brush turns smoothly with the way you drag instead of jumping between straight and diagonal. An Angle to the drag slider above the menu sets how it lies: 90 is square to the drag, 30 is 30 degrees to it, 0 and 180 lie along it.'
-brushes_fill_gaps: 'No gaps in dragged lines'
-brushes_fill_gaps_tooltip: 'While you drag one of the line brushes (vertical, horizontal, diagonal, across drag), every tile the line passes between two mouse positions is painted too, so fast drags leave no gaps.'
+brushes_smooth_line: 'خط نرم عمود بر جهت کشیدن'
+brushes_smooth_line_tooltip: 'قلم‌موی «Line across drag» به‌جای پرش میان راست و مورب، به‌نرمی با جهت کشیدن می‌چرخد. لغزندهٔ زاویه بالای منو جهت آن را تعیین می‌کند: ۹۰ عمود بر کشیدن، ۳۰ با زاویهٔ ۳۰ درجه و ۰ یا ۱۸۰ در راستای کشیدن.'
+brushes_fill_gaps: 'بدون فاصله در خطوط کشیده‌شده'
+brushes_fill_gaps_tooltip: 'هنگام کشیدن هر یک از قلم‌موهای خطی (عمودی، افقی، مورب، عمود بر کشیدن)، همهٔ کاشی‌هایی که خط میان دو موقعیت ماوس از آن‌ها می‌گذرد نیز رنگ‌آمیزی می‌شوند تا کشیدن سریع فاصله نیندازد.'
 brushes_chance: 'احتمال تصادفی قلم‌مو'
 brushes_chance_tooltip: 'لغزندهٔ احتمال تصادفی (۱ تا ۱۰۰٪) را بالای منو برای همان ابزارها می‌افزاید. زیر ۱۰۰٪ هر کاشی زیر قلم‌مو فقط با همان احتمال نقاشی می‌شود.'
-brushes_moat: 'Brush settings for moats'
-brushes_moat_tooltip: 'The moat tools get brush sizes 1-7, a shape and a density above the menu. Needs brush shapes or the random chance.'
-brushes_sync: 'Sync brush settings between tools'
-brushes_sync_tooltip: 'Adds a check box to the brush settings. While it is ticked, all tools share one shape and density.'
+brushes_moat: 'تنظیمات قلم‌مو برای خندق‌ها'
+brushes_moat_tooltip: 'ابزارهای خندق اندازه‌های قلم‌موی ۱ تا ۷، شکل و تراکم بالای منو می‌گیرند. به شکل‌های قلم‌مو یا احتمال تصادفی قلم‌مو نیاز دارد.'
+brushes_sync: 'همگام‌سازی تنظیمات قلم‌مو میان ابزارها'
+brushes_sync_tooltip: 'کادر انتخابی به تنظیمات قلم‌مو می‌افزاید. وقتی تیک خورده باشد، همهٔ ابزارها یک شکل و تراکم مشترک دارند.'
 brushes_size_keys: 'کلیدهای اندازهٔ قلم‌مو'
-brushes_size_keys_tooltip: 'Two keys (chosen below) make the brush smaller and larger, wrapping around like the brush button.'
-brushes_diagonal_rulers: 'Diagonal rulers'
-brushes_diagonal_rulers_tooltip: 'The ruler button gets two more modes: tools only work along the map diagonal that runs up and down on screen, or along the one that runs left to right.'
-brushes_ruler_key: 'Ruler mode hotkey'
-brushes_ruler_key_tooltip: 'A key (chosen below) changes the ruler mode like a click on the ruler button.'
-trees_remove_lost: 'Remove lost shrubs button'
-trees_remove_lost_tooltip: 'Adds a button to the vegetation menu that removes shrubs and trees the map lists but no tile shows, like the lost rocks button.'
-eraser_walls: 'Erase walls'
-eraser_walls_tooltip: 'Adds a "Walls" eraser choice: it only removes walls of any height (crenellated ones too) and stairs, of any player.'
-eraser_entities: 'Erase entities'
-eraser_entities_tooltip: 'Adds an "Entities" eraser choice: it only removes flags, braziers, skulls and effects (fire, smoke, clouds), of any player. "All" takes them too. Birds stay with "Animals".'
-map_settings_hide_button: 'Hide Map Settings button while open'
-map_settings_hide_button_tooltip: 'The Map Settings button disappears while the Map Settings menu is open.'
-map_settings_freebuild_name: 'Freebuild name'
-map_settings_freebuild_name_tooltip: 'The Map Settings menu says "Freebuild" instead of "Just Build".'
-castle_rotation_moved: 'Rotation list on the right'
-castle_rotation_moved_tooltip: 'The Rotation list sits on the right, above the building counts, and is wide enough for "Rotation: Location based".'
-castle_rotation_no_place: 'Rotation list never places'
-castle_rotation_no_place_tooltip: 'Choosing an entry of the Rotation list never places the chosen building or unit on the map behind it.'
-castle_barrier_picture: '1x1 ruin picture'
-castle_barrier_picture_tooltip: 'The 1x1 ruin button (the Barrier, bottom right of the Ruins menu) shows the ruin itself instead of the no-entry sign.'
-castle_ruin_sizes: 'Ruin sizes in the text'
-castle_ruin_sizes_tooltip: 'The text of a ruin button gets its size, for example "Ruins (2x2)".'
-castle_variant_counts: 'Variant counts on buttons'
-castle_variant_counts_tooltip: 'Buttons that have variants show how many in a small box at their top right corner.'
-castle_keep_bases: 'Full keep choice'
-castle_keep_bases_tooltip: 'The keep panel starts with the whole keep (with campfire and stockpile), as the game places it.'
-castle_farm_tiles: 'Farm tile panel'
-castle_farm_tiles_tooltip: 'The farms menu gets a panel above it with every farm field tile (wheat, dairy fences, young apple tree, hops). Choose one and click or drag on the map to paint it, tile by tile, with a preview under the mouse. Each painted tile also gets an invisible rock, so the picture stays (also without this module).'
-castle_farm_tiles_random: 'Farm tile panel: random tiles'
-castle_farm_tiles_random_tooltip: 'Each tile in the farm tile panel gets a check box. With one or more ticked, every tile painted is one of the ticked tiles, chosen at random. Needs the farm tile panel.'
-castle_farm_tiles_delete: 'Delete tool removes farm tiles'
-castle_farm_tiles_delete_tooltip: 'The castle menu''s Delete tool also removes farm tiles painted with the farm tile panel (with their invisible rock), so you do not need the landscape eraser for them.'
-castle_stone_piles: 'Standalone quarry stone pile'
-castle_stone_piles_tooltip: 'Choosing the quarry shows a panel with the quarry and a quarry stone pile on its own. Clicking the stone pile opens a list of stone counts (1-48): new piles placed with it hold that many stones.'
-castle_quarry_rotation: 'Quarry stone pile follows the rotation'
-castle_quarry_rotation_tooltip: 'The Rotation list also chooses the side of a new quarry on which its stone pile is placed.'
-castle_random_ruins: 'Random ruin button'
-castle_random_ruins_tooltip: 'The Ruins menu gets a "Random ruin of this size" button. While it is on, every click on the map with a ruin chosen places that ruin and then chooses another ruin of the same size at random for the next click.'
-castle_unit_colour_above: 'Unit color panel above the menu'
-castle_unit_colour_above_tooltip: 'The unit display player panel sits above the menu where the other panels go, with its text above the crests.'
-castle_crenel_panels_left: 'Crenellation panel further left'
-castle_crenel_panels_left_tooltip: 'The crenellated wall panel moves further left, clear of the building counts.'
-key_left_ctrl: 'Left Ctrl'
-key_right_ctrl: 'Right Ctrl'
-key_oem_102: '"<" (the key left of Y or Z)'
-key_shift_oem_102: '">" (Shift + "<")'
-brushes_smaller_key: 'Key: smaller brush'
-brushes_smaller_key_tooltip: 'The key that makes the brush smaller. With Custom Hotkeys it can also be changed there.'
-brushes_larger_key: 'Key: larger brush'
-brushes_larger_key_tooltip: 'The key that makes the brush larger. With Custom Hotkeys it can also be changed there.'
-brushes_ruler_mode_key: 'Key: switch ruler mode'
-brushes_ruler_mode_key_tooltip: 'The key that switches the ruler mode (needs Custom Hotkeys, where it can also be changed).'
-textures_frozen_ground: 'Frozen ground textures panel'
-textures_frozen_ground_tooltip: 'Adds a panel above the Textures menu with ground pictures the game has but never paints. Top row: dark rocks, dark rocks in shade, overgrown rubble, an axe on the ground (tile_flatties 26). Second row: the eight parts of the scorched patch (tile_burnt). The three rows below hold Stronghold 1''s stony ground (tile_land_and_stones), left to right from low to high ground: plain, half shade, full shade. Each tile gets a random picture from the entry and an invisible rock, so it stays, also without this module. Heights do not change. The castle menu''s Delete tool removes these tiles again.'
-castle_frozen_gate_tiles: 'Frozen defensive tiles panel'
-castle_frozen_gate_tiles_tooltip: 'Adds a panel above the gatehouses menu while none of its buildings is chosen. It holds single-tile pictures to paint as frozen tiles: wall tops (random), wall tops in shade (random), the crenellated wall top, four stair tops, the drawbridge''s stone slab and corner boulder, open and covered killing pits (random), pitch ditch (random), moat, moat in shade, palisade spike tops (random) and five wooden stairs. Each tile gets an invisible rock so it stays, also without this module. The castle menu''s Delete tool removes them again.'
-castle_building_part_tiles: 'Barracks and mercenary post panel'
-castle_building_part_tiles_tooltip: 'While the barracks or the mercenary post is chosen, a panel above the menu offers the building itself, plus the tall wooden pole and the archery target from its parade grounds and four unused barracks tiles as single frozen tiles (with an invisible rock, so they stay, also without this module). The castle menu''s Delete tool removes these tiles again.'
-castle_effect_panel: 'Flags and effects panel'
-castle_effect_panel_tooltip: 'While a flag or the skulls are chosen, a panel above the menu offers the four flags, skulls, brazier and five effects: oil pour, burning flames, fire explosion, steam clouds and disease clouds. Effects can go on any tile, one per tile; a new one replaces the old. They play as in a match and end by themselves; oil and flames can set things on fire. The Delete tool removes effects near the mouse too.'
-water_snow: 'Frozen water textures'
-water_snow_tooltip: 'Adds a panel "Frozen water textures" above the Water menu. Its entries paint frozen tiles: each tile gets a random picture of the entry and an invisible rock, so it stays, also without this module. Rows: open sea, sea next to beach and sea next to shore, each from no shade to full shade, plus the wave by cliffs; then snow (the river foam''s 16 frames), three foam entries (low, medium, tall) and faint waves, five swamp entries (wide open, open, open shaded, edge, edge shaded) and three beach entries (wide, plain, shaded). The entry under the mouse is named in the panel''s top line. Heights and the ground type do not change; frozen sea and waves may not move like real water.'
-castle_player_transfer: 'Move a player''s things to another player'
-castle_player_transfer_tooltip: 'Adds a panel above the keeps menu: "Move all of player A to player B". Click the first two buttons to pick the players, then Move. It runs the game''s own cede step from the scenario events: the units, buildings, keep, walls, moats and other objects of player A become player B''s. The lord, lady and jester move too when player B has no lord of its own; otherwise they leave, as in the game. Gold, goods counts and popularity are not moved. One click on Undo takes it back.'
-water_any_height: 'Moat, beach and swamp on any height'
-water_any_height_tooltip: 'In the map editor, moat, beach and swamp keep the ground''s height when placed: the game no longer lowers moat to 0, beach to 0 or sets swamp to 8, and moat is no longer refused above height 12. Swamp shows as swamp at any height, not as sand, in the editor and in games, as long as this module is on (with "High swamp looks like dirt, without rocks" on: only up to height 8). Without it the game shows these tiles as it always does: swamp below height 8 as plain low ground. Filling a moat no longer raises it to 8. A Keep ground height check box above the Water menu (also for swamp and beach) switches this off and on while editing; off, the game sets the heights as it always does. Units can walk over swamp on high ground, and no rocks appear on it.'
-water_swamp_unmodded: 'High swamp looks like dirt, without rocks'
-water_swamp_unmodded_tooltip: 'Needs "Moat, beach and swamp on any height". Swamp above height 8 looks like plain sandy ground, as in the unmodded game, but is still swamp. It looks the same in the editor and in games, with and without this module. No rocks appear on it and units can cross it. The map editor also removes the rocky marks steep places left on swamp already on a map (tiles with a real rock on them stay as they are): open the map in the editor and save it again. If the map is saved again in an editor without this module, swamp at steep drops gets rocks. Off, this module shows high swamp with the swamp picture.'
+brushes_size_keys_tooltip: 'دو کلید (که در پایین انتخاب می‌شوند) قلم‌مو را کوچک‌تر و بزرگ‌تر می‌کنند و مانند دکمهٔ قلم‌مو به ابتدا و انتها برمی‌گردند.'
+brushes_diagonal_rulers: 'خط‌کش‌های مورب'
+brushes_diagonal_rulers_tooltip: 'دکمهٔ خط‌کش دو حالت دیگر می‌گیرد: ابزارها فقط در راستای قطر نقشه که روی صفحه بالا به پایین یا چپ به راست است عمل می‌کنند.'
+brushes_ruler_key: 'میانبر حالت خط‌کش'
+brushes_ruler_key_tooltip: 'یک کلید (انتخابی در پایین) حالت خط‌کش را مانند کلیک روی دکمهٔ خط‌کش تغییر می‌دهد.'
+trees_remove_lost: 'دکمهٔ پاک‌سازی بوته‌های گمشده'
+trees_remove_lost_tooltip: 'دکمه‌ای به منوی پوشش گیاهی می‌افزاید که بوته‌ها و درختانی را که در فهرست نقشه هستند اما روی هیچ کاشی دیده نمی‌شوند، مانند دکمهٔ صخره‌های گمشده پاک می‌کند.'
+eraser_walls: 'پاک کردن دیوارها'
+eraser_walls_tooltip: 'گزینهٔ «Walls» را به پاک‌کن می‌افزاید: فقط دیوارها با هر ارتفاع (حتی کنگره‌دار) و پله‌های هر بازیکنی را پاک می‌کند.'
+eraser_entities: 'پاک کردن جلوه‌ها و اشیای ویژه'
+eraser_entities_tooltip: 'گزینهٔ «Entities» را به پاک‌کن می‌افزاید: فقط پرچم‌ها، منقل‌های آتش، جمجمه‌ها و جلوه‌ها (آتش، دود، ابرها) از هر بازیکنی را پاک می‌کند. گزینهٔ «همه» نیز آن‌ها را پاک می‌کند. پرندگان در «حیوانات» می‌مانند.'
+map_settings_hide_button: 'پنهان کردن دکمهٔ تنظیمات نقشه هنگام باز بودن'
+map_settings_hide_button_tooltip: 'دکمهٔ Map Settings تا زمانی که منوی تنظیمات نقشه باز است ناپدید می‌شود.'
+map_settings_freebuild_name: 'نام Freebuild'
+map_settings_freebuild_name_tooltip: 'منوی تنظیمات نقشه به‌جای «Just Build» عبارت «Freebuild» را نشان می‌دهد.'
+castle_rotation_moved: 'فهرست چرخش در سمت راست'
+castle_rotation_moved_tooltip: 'فهرست Rotation در سمت راست بالای شمارش ساختمان‌ها قرار می‌گیرد و برای «Rotation: Location based» به اندازهٔ کافی پهن است.'
+castle_rotation_no_place: 'فهرست چرخش هرگز جاگذاری نکند'
+castle_rotation_no_place_tooltip: 'انتخاب گزینه‌ای از فهرست Rotation هرگز ساختمان یا واحد انتخابی را روی نقشهٔ پشت آن قرار نمی‌دهد.'
+castle_barrier_picture: 'تصویر ویرانهٔ ۱×۱'
+castle_barrier_picture_tooltip: 'دکمهٔ ویرانهٔ ۱×۱ (مانع، پایین راست منوی ویرانه‌ها) به‌جای علامت ورود ممنوع، خود ویرانه را نشان می‌دهد.'
+castle_ruin_sizes: 'اندازهٔ ویرانه‌ها در متن'
+castle_ruin_sizes_tooltip: 'متن دکمهٔ ویرانه اندازهٔ آن را می‌گیرد، برای نمونه «Ruins (2x2)».'
+castle_variant_counts: 'شمار گونه‌ها روی دکمه‌ها'
+castle_variant_counts_tooltip: 'دکمه‌هایی که چند گونه دارند، تعداد آن‌ها را در کادر کوچکی در گوشهٔ بالا راست نشان می‌دهند.'
+castle_keep_bases: 'گزینهٔ دژ کامل'
+castle_keep_bases_tooltip: 'پنل دژ با دژ کامل (همراه با آتش اردوگاه و انبار) آغاز می‌شود، همان‌گونه که بازی آن را می‌گذارد.'
+castle_farm_tiles: 'پنل کاشی‌های مزرعه'
+castle_farm_tiles_tooltip: 'بالای منوی مزارع پنلی با همهٔ کاشی‌های زمین مزرعه (گندم، نرده‌های دامداری، درخت سیب جوان، رازک) افزوده می‌شود. یکی را انتخاب کرده و با کلیک یا کشیدن، کاشی‌به‌کاشی با پیش‌نمایش بکشید. هر کاشی یک صخرهٔ نامرئی می‌گیرد تا تصویر بماند (حتی بدون این ماژول).'
+castle_farm_tiles_random: 'پنل کاشی‌های مزرعه: کاشی‌های تصادفی'
+castle_farm_tiles_random_tooltip: 'هر کاشی در پنل کاشی‌های مزرعه یک کادر انتخاب می‌گیرد. با تیک زدن یک یا چند مورد، هر کاشی کشیده‌شده به‌تصادف یکی از آن‌هاست. به پنل کاشی‌های مزرعه نیاز دارد.'
+castle_farm_tiles_delete: 'ابزار تخریب کاشی‌های مزرعه را پاک کند'
+castle_farm_tiles_delete_tooltip: 'ابزار تخریب منوی قلعه کاشی‌های مزرعهٔ کشیده‌شده با پنل کاشی‌های مزرعه را (همراه با صخرهٔ نامرئی‌شان) نیز حذف می‌کند تا نیازی به پاک‌کن چشم‌انداز نباشد.'
+castle_stone_piles: 'تودهٔ سنگ مستقل معدن سنگ'
+castle_stone_piles_tooltip: 'با انتخاب معدن سنگ، پنلی با خود معدن و یک تودهٔ سنگ جدا نمایش داده می‌شود. کلیک روی تودهٔ سنگ فهرست شمار سنگ‌ها (۱ تا ۴۸) را باز می‌کند: توده‌های جدید به همان اندازه سنگ دارند.'
+castle_quarry_rotation: 'تودهٔ سنگ معدن پیرو چرخش باشد'
+castle_quarry_rotation_tooltip: 'فهرست Rotation همچنین تعیین می‌کند تودهٔ سنگ معدن جدید در کدام سمت آن قرار گیرد.'
+castle_random_ruins: 'دکمهٔ ویرانهٔ تصادفی'
+castle_random_ruins_tooltip: 'منوی ویرانه‌ها دکمهٔ «Random ruin of this size» می‌گیرد. وقتی روشن است، هر کلیک با یک ویرانهٔ انتخابی آن را می‌گذارد و سپس ویرانهٔ دیگری هم‌اندازه را به‌تصادف برای کلیک بعدی انتخاب می‌کند.'
+castle_unit_colour_above: 'پنل رنگ واحد بالای منو'
+castle_unit_colour_above_tooltip: 'پنل رنگ نمایشی واحدها بالای منو در جای سایر پنل‌ها قرار می‌گیرد و متنش بالای نشان‌هاست.'
+castle_crenel_panels_left: 'پنل کنگره‌ها بیشتر به چپ'
+castle_crenel_panels_left_tooltip: 'پنل دیوارهای کنگره‌دار بیشتر به سمت چپ می‌رود تا با شمارش ساختمان‌ها تداخل نداشته باشد.'
+key_left_ctrl: 'Ctrl چپ'
+key_right_ctrl: 'Ctrl راست'
+key_oem_102: '«<» (کلید سمت چپ Y یا Z)'
+key_shift_oem_102: '«>» (Shift + «<»)'
+brushes_smaller_key: 'کلید: قلم‌موی کوچک‌تر'
+brushes_smaller_key_tooltip: 'کلیدی که قلم‌مو را کوچک‌تر می‌کند. با Custom Hotkeys در آن‌جا نیز قابل تغییر است.'
+brushes_larger_key: 'کلید: قلم‌موی بزرگ‌تر'
+brushes_larger_key_tooltip: 'کلیدی که قلم‌مو را بزرگ‌تر می‌کند. با Custom Hotkeys در آن‌جا نیز قابل تغییر است.'
+brushes_ruler_mode_key: 'کلید: تغییر حالت خط‌کش'
+brushes_ruler_mode_key_tooltip: 'کلیدی که حالت خط‌کش را عوض می‌کند (به Custom Hotkeys نیاز دارد و در آن‌جا هم قابل تغییر است).'
+textures_frozen_ground: 'پنل بافت‌های زمین ثابت'
+textures_frozen_ground_tooltip: 'بالای منوی بافت‌ها پنلی با تصاویر زمینی می‌افزاید که بازی دارد اما هرگز نمی‌کشد. ردیف بالا: صخره‌های تیره، صخره‌های تیره در سایه، آوار پوشیده از علف، تبر روی زمین (tile_flatties 26). ردیف دوم: هشت بخش لکهٔ سوخته (tile_burnt). سه ردیف پایین زمین سنگلاخی Stronghold 1 را دارند (tile_land_and_stones)، از چپ به راست از ارتفاع کم به زیاد: ساده، نیم‌سایه، سایهٔ کامل. هر کاشی تصویر تصادفی و یک صخرهٔ نامرئی می‌گیرد تا بدون این ماژول هم بماند. ارتفاع‌ها تغییر نمی‌کنند. ابزار تخریب منوی قلعه دوباره آن‌ها را پاک می‌کند.'
+castle_frozen_gate_tiles: 'پنل کاشی‌های دفاعی ثابت'
+castle_frozen_gate_tiles_tooltip: 'هنگامی که هیچ ساختمانی از منوی دروازه‌ها انتخاب نشده باشد، پنلی بالای آن می‌افزاید. شامل تصاویر تک‌کاشی برای کشیدن به‌صورت کاشی ثابت است: بالای دیوارها (تصادفی)، بالای دیوارها در سایه (تصادفی)، بالای دیوار کنگره‌دار، چهار بالای پله، تختهٔ سنگی و سنگ گوشهٔ پل متحرک، گودال‌های کشتار باز و پوشیده (تصادفی)، خندق قیر (تصادفی)، خندق، خندق در سایه، نوک نیزه‌های پرچین چوبی (تصادفی) و پنج پلهٔ چوبی. هر کاشی صخرهٔ نامرئی می‌گیرد تا بدون این ماژول هم بماند. ابزار تخریب منوی قلعه آن‌ها را پاک می‌کند.'
+castle_building_part_tiles: 'پنل سربازخانه و پایگاه مزدوران'
+castle_building_part_tiles_tooltip: 'هنگام انتخاب سربازخانه یا پایگاه مزدوران، پنلی بالای منو خود ساختمان را همراه با تیرک چوبی بلند و هدف تیراندازی میدان رژه و چهار کاشی استفاده‌نشدهٔ سربازخانه به‌صورت کاشی‌های ثابت تکی (با صخرهٔ نامرئی تا بدون این ماژول هم بمانند) ارائه می‌دهد. ابزار تخریب منوی قلعه دوباره آن‌ها را پاک می‌کند.'
+castle_effect_panel: 'پنل پرچم‌ها و جلوه‌ها'
+castle_effect_panel_tooltip: 'هنگام انتخاب پرچم یا جمجمه‌ها، پنلی بالای منو چهار پرچم، جمجمه‌ها، منقل آتش و پنج جلوه را ارائه می‌دهد: ریختن روغن، شعله‌های سوزان، انفجار آتش، ابرهای بخار و ابرهای بیماری. جلوه‌ها روی هر کاشی قرار می‌گیرند، یکی در هر کاشی؛ جلوهٔ جدید جایگزین قبلی می‌شود. مانند بازی عادی اجرا شده و خودبه‌خود پایان می‌یابند؛ روغن و شعله می‌توانند چیزها را آتش بزنند. ابزار تخریب جلوه‌های نزدیک نشانگر را نیز پاک می‌کند.'
+water_snow: 'بافت‌های آب ثابت'
+water_snow_tooltip: 'پنل «Frozen water textures» را بالای منوی آب می‌افزاید. گزینه‌های آن کاشی‌های ثابت می‌کشند: هر کاشی یک تصویر تصادفی از گزینه و یک صخرهٔ نامرئی می‌گیرد تا بدون این ماژول هم بماند. ردیف‌ها: دریای آزاد، دریای کنار ساحل و دریای کنار کرانه، هرکدام از بی‌سایه تا سایهٔ کامل، به‌علاوهٔ موج کنار صخره؛ سپس برف (۱۶ فریم کف رودخانه)، سه گزینهٔ کف (کوتاه، متوسط، بلند) و موج‌های ملایم، پنج گزینهٔ باتلاق (باز گسترده، باز، باز سایه‌دار، لبه، لبهٔ سایه‌دار) و سه گزینهٔ ساحل (پهن، ساده، سایه‌دار). نام گزینهٔ زیر نشانگر در سطر بالای پنل می‌آید. ارتفاع و نوع زمین تغییر نمی‌کند؛ دریا و موج‌های ثابت ممکن است مانند آب واقعی حرکت نکنند.'
+castle_player_transfer: 'انتقال دارایی‌های یک بازیکن به بازیکن دیگر'
+castle_player_transfer_tooltip: 'پنلی بالای منوی دژها می‌افزاید: «Move all of player A to player B». روی دو دکمهٔ اول کلیک کنید تا بازیکنان انتخاب شوند، سپس Move را بزنید. گام واگذاری خود بازی از رویدادهای سناریو را اجرا می‌کند: واحدها، ساختمان‌ها، دژ، دیوارها، خندق‌ها و سایر اشیای بازیکن A به بازیکن B منتقل می‌شوند. لرد، بانو و دلقک نیز اگر بازیکن B لرد نداشته باشد منتقل می‌شوند وگرنه مانند بازی خارج می‌شوند. طلا، موجودی کالا و محبوبیت منتقل نمی‌شوند. یک کلیک روی واگرد آن را برمی‌گرداند.'
+water_any_height: 'خندق، ساحل و باتلاق در هر ارتفاع'
+water_any_height_tooltip: 'در ویرایشگر نقشه، خندق، ساحل و باتلاق هنگام قرار گرفتن ارتفاع زمین را نگه می‌دارند: بازی دیگر خندق و ساحل را به ۰ پایین نمی‌آورد یا باتلاق را روی ۸ نمی‌گذارد و خندق بالای ارتفاع ۱۲ دیگر رد نمی‌شود. تا وقتی این ماژول روشن است، باتلاق در هر ارتفاعی در ویرایشگر و بازی به‌شکل باتلاق دیده می‌شود نه شن (با روشن بودن «باتلاق مرتفع شبیه خاک بدون صخره باشد»: فقط تا ارتفاع ۸). بدون آن، بازی این کاشی‌ها را مثل همیشه نشان می‌دهد: باتلاق زیر ارتفاع ۸ مانند زمین هموار پایین. پر کردن خندق دیگر آن را به ۸ بالا نمی‌برد. کادر «Keep ground height» بالای منوی آب (برای باتلاق و ساحل نیز) این حالت را هنگام ویرایش خاموش و روشن می‌کند؛ در حالت خاموش بازی ارتفاع‌ها را مثل همیشه تعیین می‌کند. واحدها می‌توانند از روی باتلاق در زمین بلند عبور کنند و هیچ صخره‌ای روی آن ظاهر نمی‌شود.'
+water_swamp_unmodded: 'باتلاق مرتفع شبیه خاک بدون صخره باشد'
+water_swamp_unmodded_tooltip: 'به «خندق، ساحل و باتلاق در هر ارتفاع» نیاز دارد. باتلاق بالای ارتفاع ۸ مانند زمین شنی ساده به نظر می‌رسد، همانند بازی بدون ماد، اما همچنان باتلاق است. در ویرایشگر و بازی، با این ماژول و بدون آن، یکسان دیده می‌شود. هیچ صخره‌ای رویش ظاهر نمی‌شود و واحدها می‌توانند از آن بگذرند. ویرایشگر نقشه نشانه‌های صخره‌ای را که شیب‌های تند روی باتلاق موجود نقشه گذاشته‌اند نیز پاک می‌کند (کاشی‌های دارای صخرهٔ واقعی دست‌نخورده می‌مانند): نقشه را در ویرایشگر باز و دوباره ذخیره کنید. اگر نقشه در ویرایشگر بدون این ماژول دوباره ذخیره شود، باتلاق در شیب‌های تند صخره می‌گیرد. در حالت خاموش، این ماژول باتلاق مرتفع را با تصویر باتلاق نمایش می‌دهد.'

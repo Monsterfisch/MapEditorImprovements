@@ -22,22 +22,22 @@ trees_plant_variants: "灌木颜色和仙人掌图片"
 trees_plant_variants_tooltip: "在“植被”中选择灌木或仙人掌时，会显示一行：灌木的全部 10 种颜色或仙人掌的每张图片，以及随机。"
 trees_plant_colours: "树木和仙人掌的颜色行"
 trees_plant_colours_tooltip: "在“植被”中选择树木或仙人掌时，上方会显示一行：默认（游戏的颜色）、颜色 1 到 10 或随机。"
-trees_dead_stay: "Dead trees stay"
-trees_dead_stay_tooltip: 'Adds a Not despawning entry to the panel of dead trees (the two largest growth stages, and the dead apple tree): such a tree never disappears, also in games without this module. The other entries keep the usual lifetime.'
-trees_dead_timer: 'Dead trees with a set lifetime'
-trees_dead_timer_tooltip: 'Adds a dead tree entry with a slider (1-300 game months) to the panel of a dead tree: the tree disappears after that time, also in games without this module.'
-trees_stumps: "Tree stumps"
-trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
-trees_apple_variants: "Apple tree colours and stump"
-trees_apple_variants_tooltip: "Choosing the apple tree in Vegetation shows a row with its 7 colour variants, an apple tree stump and ? (the game's own choice)."
-trees_young_apple: 'Small apple tree tile'
-trees_young_apple_tooltip: 'Adds the farm''s small apple tree to the end of the apple tree row, as a frozen tile (with an invisible rock, so it stays, also without this module). It behaves like the farm tile panel''s entry; the castle menu''s Delete tool removes it. Needs "Apple tree colours and stump".'
-trees_dead_pictures: 'Dead tree stages look different'
-trees_dead_pictures_tooltip: 'The cursor preview and the tree panel show the standing dead tree for growth stage 6 and the fallen one for stage 7, as the map does with "Show standing dead trees separately" on (Interface visual fixes). Without that fix they stay as the game draws them.'
-trees_plant_ticks: "Tick boxes for random plants"
-trees_plant_ticks_tooltip: "The shrub, cactus and apple tree rows get a tick box on each picture. With some ticked, each plant placed is one of them at random."
-trees_stage_hint: "Growth stage 5 hint"
-trees_stage_hint_tooltip: "With growth stage 5 chosen, the felled tree row says that woodcutters leave such trees and that living ones go back to stage 4."
+trees_dead_stay: "枯树不消失"
+trees_dead_stay_tooltip: '在枯树面板（最大的两个生长阶段及枯死苹果树）中添加 Not despawning 项：此类树永远不会消失，即使在未启用本模块的游戏中也是如此。其他条目保持原有存续时间。'
+trees_dead_timer: '可设存续时间的枯树'
+trees_dead_timer_tooltip: '在枯树面板中添加带滑块（1-300 个游戏月）的枯树项：到达该时间后树会消失，即使在未启用本模块的游戏中也是如此。'
+trees_stumps: "树桩"
+trees_stumps_tooltip: "四种树的倒木栏末尾新增一个树桩。树桩永不变化，伐木工不会砍伐，火焰也不会烧毁。"
+trees_apple_variants: "苹果树颜色与树桩"
+trees_apple_variants_tooltip: "在“植被”中选择苹果树时，会显示一行包含其 7 种颜色变体、1 个苹果树桩和 ?（由游戏自行决定）。"
+trees_young_apple: '小苹果树地块'
+trees_young_apple_tooltip: '在苹果树栏末尾添加农场的小苹果树，作为冻结地块（附带隐形岩石以保持画面，无本模块时同样有效）。表现与农场地块面板中的条目相同，可用城堡菜单的拆除工具移除。需要“苹果树颜色与树桩”。'
+trees_dead_pictures: '区分枯树生长阶段外观'
+trees_dead_pictures_tooltip: '光标预览和树木面板为生长阶段 6 显示直立枯树、为阶段 7 显示倒下枯树，与开启“Show standing dead trees separately”（Interface visual fixes）时的地图一致。未启用该修复时保持游戏原有显示。'
+trees_plant_ticks: "随机植物复选框"
+trees_plant_ticks_tooltip: "灌木、仙人掌和苹果树栏中的每张图片都带有复选框。勾选若干项后，每次放置都会从中随机选择一种。"
+trees_stage_hint: "生长阶段 5 提示"
+trees_stage_hint_tooltip: "选择生长阶段 5 时，倒木栏会提示伐木工不会砍伐此类树木，且活树会退回阶段 4。"
 trees_preview: 光标下预览植被
 trees_preview_tooltip: 在正常缩放下，将鼠标移到地图上即可预览所选树木或灌木。
 trees_no_stacking: 防止植被重叠堆放
@@ -50,14 +50,14 @@ textures_mask: 仅覆盖起始贴图
 textures_mask_tooltip: 点击左上角的半实心方块，再从要替换的贴图上起笔绘制。
 textures_mask_by_type: 将水域变体视为同一种贴图
 textures_mask_by_type_tooltip: 开启遮罩时，可跨起始海洋、河流或浅滩贴图的各种变体绘制。
-textures_mask_objects: 'Mask also for plants, rocks and animals'
-textures_mask_objects_tooltip: 'With the mask on, dragging also places trees, shrubs, rocks and animals only on the ground texture the stroke started on. Needs the mask.'
+textures_mask_objects: '遮罩同样适用于植物、岩石与动物'
+textures_mask_objects_tooltip: '开启遮罩时，拖动放置树木、灌木、岩石和动物也仅作用于起笔时的地面纹理。需要遮罩功能。'
 water_group: 水域
 water_group_descr: 在地形模式中绘制河流细节。
 water_decorations: 在“水域”中加入水沫与小波浪
 water_decorations_tooltip: 在“水域”中选择水沫或小波浪并绘制到河流地块上。
-water_waves_brush: 'Small waves on the whole brush'
-water_waves_brush_tooltip: 'Small waves are painted on every tile of the brush instead of only the middle one.'
+water_waves_brush: '整个笔刷范围绘制小波浪'
+water_waves_brush_tooltip: '小波浪会绘制在笔刷覆盖的每个地块上，而不只是中心地块。'
 water_foam_on_sea: 将海洋地块转为起沫河流
 water_foam_on_sea_tooltip: 用“水域”菜单中的水沫涂抹海洋地块，即可将其变为河流。
 rocks_group: 岩石
@@ -74,16 +74,16 @@ rocks_erase_invisible: 擦除隐形岩石
 rocks_erase_invisible_tooltip: 使用地形橡皮擦清除被隐形岩石阻挡的地块。
 rocks_remove_lost: 清理丢失的岩石记录
 rocks_remove_lost_tooltip: 点击“岩石”右下角的“Remove lost rocks”，在不改动地块的情况下释放岩石槽位。
-rocks_update_paths: 'Rocks block paths at once'
-rocks_update_paths_tooltip: 'A placed rock blocks walking right away and shows in the Connect and Path views at once, as trees do. Otherwise only after something nearby changes or the map is saved and loaded.'
+rocks_update_paths: '岩石立即阻挡路径'
+rocks_update_paths_tooltip: '放置的岩石会像树木一样立即阻挡通行，并立刻显示在连接和路径视图中。否则需等待附近发生变化或保存并重新加载地图后才生效。'
 heights_group: 高度
 heights_group_descr: 在地形模式中塑造高低起伏。
 heights_max_height: 在“高度”中加入最大高度
 heights_max_height_tooltip: 在“最小高度”旁选择“Max Height”，将画笔下的地面升至最高。
 heights_tool_options: 高度画笔控件
 heights_tool_options_tooltip: 选择任一“高度”工具，在菜单上方调节画笔范围、强度、地形保护与岩石处理。
-heights_pick: 'Pick heights from the map'
-heights_pick_tooltip: 'Adds Pick from tile buttons to the height tools: click one, then a tile, and its height goes to the slider. Needs the height brush controls.'
+heights_pick: '从地图吸取高度'
+heights_pick_tooltip: '为高度工具添加 Pick from tile 按钮：先点击按钮再点击地块，即可将该地块高度填入滑块。需要高度画笔控件。'
 heights_invert_key: 按住以反转“平滑”工具
 heights_invert_key_tooltip: 选中“平滑”时，按住此键可使地面变崎岖，松开即恢复平滑。启用 Custom Hotkeys 后，字母键和 F 键在“选项 > 自定义快捷键”中更改。
 heights_absolute: '设定高度与预设'
@@ -136,7 +136,7 @@ castle_moat_removal_keeps_ground_tooltip: 移除护城河后会还原其下方�
 castle_moat_any_height: "任意高度的永久护城河"
 castle_moat_any_height_tooltip: "需要“选择护城河类型”。永久护城河也可放在抬高的地面上；地面降低 8（最低为 0），而不是降到 0。"
 castle_moat_dug_keep_ground: "保留地面的已挖护城河"
-castle_moat_dug_keep_ground_tooltip: 'Needs Choose the moat type. A Dug (keep ground) entry next to Dug digs moat without clearing the ground textures underneath.'
+castle_moat_dug_keep_ground_tooltip: '需要“选择护城河类型”。在 Dug 旁新增 Dug (keep ground) 项，挖掘护城河时不会清除其下方的地面纹理。'
 herds_group: 兽群
 herds_group_descr: 在地形模式中管理兽群与鸟类。
 herds_panel: 兽群规模与行为
@@ -214,12 +214,12 @@ menu_group: 编辑器行为
 menu_group_descr: 控制编辑器的显示与重绘行为。
 menu_compass: 在编辑器中显示北方
 menu_compass_tooltip: 通过左上角的固定指南针辨认北方（若启用撤销/重做，则位于其下方）。
-menu_compass_click: 'Turn the map with the compass'
-menu_compass_click_tooltip: 'Left-click the compass at the top left to turn the map counterclockwise, right-click it to turn clockwise. Needs the compass.'
-menu_tree_growth: 'Tree growth button'
-menu_tree_growth_tooltip: 'Adds a button under the compass that lets the trees grow, spread and die in the map editor. It is switched off whenever a map is loaded.'
-menu_option_panels: 'Options in a panel of their own'
-menu_option_panels_tooltip: 'Vegetation and Rocks show their check boxes and the Remove lost button with names in a small panel between the menu and the variants.'
+menu_compass_click: '点击指南针旋转地图'
+menu_compass_click_tooltip: '左键点击左上角指南针逆时针旋转地图，右键点击顺时针旋转。需要启用指南针。'
+menu_tree_growth: '树木生长按钮'
+menu_tree_growth_tooltip: '在指南针下方添加一个按钮，让树木在地图编辑器中生长、蔓延和枯死。每次加载地图时会自动关闭。'
+menu_option_panels: '独立选项面板'
+menu_option_panels_tooltip: '“植被”和“岩石”的复选框以及清理丢失条目按钮会带名称显示在菜单与变体栏之间的小面板中。'
 menu_compass_turn: 按住 Ctrl 反向旋转地图
 menu_compass_turn_tooltip: 打开右键环形菜单，按住 Ctrl 移到指南针上即可逆时针旋转。
 menu_dust_clouds: 防止尘云导致崩溃
@@ -260,8 +260,8 @@ map_settings_menu: 扩展地图设置
 map_settings_menu_tooltip: 在编辑器中按 Alt+,。拖动“Map size”滑块并松开，即可应用新尺寸。“转到地图”上方的“Map Settings”按钮默认开启。
 map_settings_extreme_maps: "Extreme 与普通地图"
 map_settings_extreme_maps_tooltip: "在 Crusader Extreme 中，编辑器的“保存地图”对话框在“保存”（现为“保存 (Extreme)”）上方新增“保存 (非 Extreme)”：地图将以普通 Crusader 可以载入的格式保存。放不下的单位和物体会在警告后被舍弃。在普通 Crusader 中，载入 Extreme 地图前会先询问，然后在载入时转换；文件本身保持不变。"
-map_settings_export_copy: "Export copy when saving maps"
-map_settings_export_copy_tooltip: "The editor's Save dialog gets a check box 'Export to: Maps' (Extreme) or 'Export to: MapsExtreme' (Crusader). Ticked, each saved map is also copied into that folder. If a map of that name is there, you choose: replace it, skip it or append a number (_E1, _E2, ...). The box is off after loading a map."
+map_settings_export_copy: "保存地图时导出副本"
+map_settings_export_copy_tooltip: "编辑器的保存对话框新增复选框“Export to: Maps”（Extreme）或“Export to: MapsExtreme”（Crusader）。勾选后，每次保存地图都会同时复制到该文件夹。若已有同名地图，可选择替换、跳过或追加编号（_E1, _E2, ...）。加载地图后该复选框会自动取消勾选。"
 map_settings_size_refresh: 缩小地图时立即生效
 map_settings_size_refresh_tooltip: 编辑时应用更小的地图尺寸并立即看到新边界。
 map_settings_camera_edge: 显示完整地图边缘
@@ -364,20 +364,20 @@ castle_menus_in_games: '对局中的单位和废墟菜单'
 castle_menus_in_games_tooltip: '建造菜单在对局中显示编辑器的欧洲单位、阿拉伯单位和废墟标签，用于测试时放置。仅限单人游戏。'
 castle_player_select_in_games: '对局中选择玩家'
 castle_player_select_in_games_tooltip: '小地图上方顾问兜帽上的盾徽在对局中显示编辑器的玩家盾徽。点击盾徽即可扮演该玩家。仅限单人游戏。'
-castle_in_games_spectating_only: 'Only while spectating'
-castle_in_games_spectating_only_tooltip: 'The unit and ruin menus and Select Player show in games only while spectator mode (UCP2''s or Spectator Switch''s) is on. Off: in every single player game.'
+castle_in_games_spectating_only: '仅在观战时显示'
+castle_in_games_spectating_only_tooltip: '单位、废墟菜单和选择玩家仅在开启观战模式（UCP2 或 Spectator Switch）时在对局中显示。关闭则在所有单人游戏中显示。'
 menu_hide_new_ui: '随菜单隐藏新增按钮'
 menu_hide_new_ui_tooltip: '按 Tab 隐藏菜单时，同时隐藏撤销/重做按钮、指南针、建筑旋转列表和活跃城堡盾徽。'
 menu_hide_occupation_icons: '随菜单隐藏工人图标'
 menu_hide_occupation_icons_tooltip: '按 Tab 隐藏菜单时，同时隐藏停工或无工人的工作建筑上方图标。'
 textures_ruins: '废墟地面纹理'
 textures_ruins_tooltip: '在“纹理”菜单上方添加含木质废墟与石质废墟的面板，可用当前笔刷绘制建筑被毁后留下的地面。'
-textures_ruins_remove: 'Remove ruin ground'
-textures_ruins_remove_tooltip: 'Adds Remove ruins to the ruin ground entries: it takes wooden and stone ruin ground off again. Needs the ruin ground textures.'
-textures_ruins_hover: 'Choose the ruin ground''s hover text'
-textures_ruins_hover_tooltip: 'Adds a list of buildings to the ruin ground entries: which building the painted ground says stood there. None only stays without a text while this module is on. Needs the ruin ground textures.'
-textures_burnt_ground: 'Burnt ground'
-textures_burnt_ground_tooltip: 'Adds Burnt ground to the panel above the Textures menu. A click paints one patch of burnt ground (tile_burnt, 64 tiles) under the mouse, for the current view direction. Each tile gets an invisible rock so it stays, also without this module. Tiles with buildings, water or rocks are skipped.'
+textures_ruins_remove: '移除废墟地面'
+textures_ruins_remove_tooltip: '在废墟地面条目中加入 Remove ruins，用于清除木质和石质废墟地面。需要废墟地面纹理。'
+textures_ruins_hover: '选择废墟地面的悬停文字'
+textures_ruins_hover_tooltip: '在废墟地面条目中加入建筑列表，决定绘制的废墟地面悬停时显示曾是哪座建筑。选 None 仅在启用本模块时保持无文字。需要废墟地面纹理。'
+textures_burnt_ground: '焦土'
+textures_burnt_ground_tooltip: '在“纹理”菜单上方的面板中加入 Burnt ground。点击一次即可在鼠标处按当前视角方向绘制一片焦土（tile_burnt，64 格）。每格附带隐形岩石以保持画面，无本模块时同样有效。已有建筑、水域或岩石的地块会被跳过。'
 castle_destroy: '用拆除工具摧毁建筑'
 castle_destroy_tooltip: '按住下方按键时，拆除工具会像敌方一样摧毁建筑：不返还资源并留下废墟，且对所有玩家的建筑生效。'
 castle_destroy_key: '按住以摧毁的按键'
@@ -385,83 +385,83 @@ key_left_shift: '左 Shift'
 key_right_shift: '右 Shift'
 brushes_shapes: '笔刷形状'
 brushes_shapes_tooltip: '在菜单上方为高度、纹理、水域工具和吸管工具添加“笔刷形状”列表：菱形、方形、圆形、十字或 X。各工具分别记住自己的形状。'
-brushes_smooth_line: 'Smooth line across drag'
-brushes_smooth_line_tooltip: 'The Line across drag brush turns smoothly with the way you drag instead of jumping between straight and diagonal. An Angle to the drag slider above the menu sets how it lies: 90 is square to the drag, 30 is 30 degrees to it, 0 and 180 lie along it.'
-brushes_fill_gaps: 'No gaps in dragged lines'
-brushes_fill_gaps_tooltip: 'While you drag one of the line brushes (vertical, horizontal, diagonal, across drag), every tile the line passes between two mouse positions is painted too, so fast drags leave no gaps.'
+brushes_smooth_line: '平滑垂直拖动线笔刷'
+brushes_smooth_line_tooltip: '“Line across drag”笔刷会随拖动方向平滑旋转，不再只在直线与斜线间跳变。菜单上方的角度滑块决定朝向：90 为垂直于拖动方向，30 为成 30 度角，0 和 180 为沿拖动方向。'
+brushes_fill_gaps: '拖动线条笔刷不留空隙'
+brushes_fill_gaps_tooltip: '拖动任一线条笔刷（纵向、横向、斜向、垂直拖动）时，两次鼠标位置之间线条经过的所有地块都会被绘制，快速拖动也不留空隙。'
 brushes_chance: '随机笔刷概率'
 brushes_chance_tooltip: '在菜单上方为相同工具添加“随机概率”滑块（1-100%）。低于 100% 时，笔刷下的每个地块仅按该概率被绘制。'
-brushes_moat: 'Brush settings for moats'
-brushes_moat_tooltip: 'The moat tools get brush sizes 1-7, a shape and a density above the menu. Needs brush shapes or the random chance.'
-brushes_sync: 'Sync brush settings between tools'
-brushes_sync_tooltip: 'Adds a check box to the brush settings. While it is ticked, all tools share one shape and density.'
+brushes_moat: '护城河笔刷设置'
+brushes_moat_tooltip: '护城河工具在菜单上方获得 1-7 号笔刷大小、形状与密度设置。需要笔刷形状或随机笔刷概率。'
+brushes_sync: '在工具间同步笔刷设置'
+brushes_sync_tooltip: '在笔刷设置中加入复选框。勾选时，所有工具共享同一笔刷形状和密度。'
 brushes_size_keys: '笔刷大小快捷键'
-brushes_size_keys_tooltip: 'Two keys (chosen below) make the brush smaller and larger, wrapping around like the brush button.'
-brushes_diagonal_rulers: 'Diagonal rulers'
-brushes_diagonal_rulers_tooltip: 'The ruler button gets two more modes: tools only work along the map diagonal that runs up and down on screen, or along the one that runs left to right.'
-brushes_ruler_key: 'Ruler mode hotkey'
-brushes_ruler_key_tooltip: 'A key (chosen below) changes the ruler mode like a click on the ruler button.'
-trees_remove_lost: 'Remove lost shrubs button'
-trees_remove_lost_tooltip: 'Adds a button to the vegetation menu that removes shrubs and trees the map lists but no tile shows, like the lost rocks button.'
-eraser_walls: 'Erase walls'
-eraser_walls_tooltip: 'Adds a "Walls" eraser choice: it only removes walls of any height (crenellated ones too) and stairs, of any player.'
-eraser_entities: 'Erase entities'
-eraser_entities_tooltip: 'Adds an "Entities" eraser choice: it only removes flags, braziers, skulls and effects (fire, smoke, clouds), of any player. "All" takes them too. Birds stay with "Animals".'
-map_settings_hide_button: 'Hide Map Settings button while open'
-map_settings_hide_button_tooltip: 'The Map Settings button disappears while the Map Settings menu is open.'
-map_settings_freebuild_name: 'Freebuild name'
-map_settings_freebuild_name_tooltip: 'The Map Settings menu says "Freebuild" instead of "Just Build".'
-castle_rotation_moved: 'Rotation list on the right'
-castle_rotation_moved_tooltip: 'The Rotation list sits on the right, above the building counts, and is wide enough for "Rotation: Location based".'
-castle_rotation_no_place: 'Rotation list never places'
-castle_rotation_no_place_tooltip: 'Choosing an entry of the Rotation list never places the chosen building or unit on the map behind it.'
-castle_barrier_picture: '1x1 ruin picture'
-castle_barrier_picture_tooltip: 'The 1x1 ruin button (the Barrier, bottom right of the Ruins menu) shows the ruin itself instead of the no-entry sign.'
-castle_ruin_sizes: 'Ruin sizes in the text'
-castle_ruin_sizes_tooltip: 'The text of a ruin button gets its size, for example "Ruins (2x2)".'
-castle_variant_counts: 'Variant counts on buttons'
-castle_variant_counts_tooltip: 'Buttons that have variants show how many in a small box at their top right corner.'
-castle_keep_bases: 'Full keep choice'
-castle_keep_bases_tooltip: 'The keep panel starts with the whole keep (with campfire and stockpile), as the game places it.'
-castle_farm_tiles: 'Farm tile panel'
-castle_farm_tiles_tooltip: 'The farms menu gets a panel above it with every farm field tile (wheat, dairy fences, young apple tree, hops). Choose one and click or drag on the map to paint it, tile by tile, with a preview under the mouse. Each painted tile also gets an invisible rock, so the picture stays (also without this module).'
-castle_farm_tiles_random: 'Farm tile panel: random tiles'
-castle_farm_tiles_random_tooltip: 'Each tile in the farm tile panel gets a check box. With one or more ticked, every tile painted is one of the ticked tiles, chosen at random. Needs the farm tile panel.'
-castle_farm_tiles_delete: 'Delete tool removes farm tiles'
-castle_farm_tiles_delete_tooltip: 'The castle menu''s Delete tool also removes farm tiles painted with the farm tile panel (with their invisible rock), so you do not need the landscape eraser for them.'
-castle_stone_piles: 'Standalone quarry stone pile'
-castle_stone_piles_tooltip: 'Choosing the quarry shows a panel with the quarry and a quarry stone pile on its own. Clicking the stone pile opens a list of stone counts (1-48): new piles placed with it hold that many stones.'
-castle_quarry_rotation: 'Quarry stone pile follows the rotation'
-castle_quarry_rotation_tooltip: 'The Rotation list also chooses the side of a new quarry on which its stone pile is placed.'
-castle_random_ruins: 'Random ruin button'
-castle_random_ruins_tooltip: 'The Ruins menu gets a "Random ruin of this size" button. While it is on, every click on the map with a ruin chosen places that ruin and then chooses another ruin of the same size at random for the next click.'
-castle_unit_colour_above: 'Unit color panel above the menu'
-castle_unit_colour_above_tooltip: 'The unit display player panel sits above the menu where the other panels go, with its text above the crests.'
-castle_crenel_panels_left: 'Crenellation panel further left'
-castle_crenel_panels_left_tooltip: 'The crenellated wall panel moves further left, clear of the building counts.'
-key_left_ctrl: 'Left Ctrl'
-key_right_ctrl: 'Right Ctrl'
-key_oem_102: '"<" (the key left of Y or Z)'
-key_shift_oem_102: '">" (Shift + "<")'
-brushes_smaller_key: 'Key: smaller brush'
-brushes_smaller_key_tooltip: 'The key that makes the brush smaller. With Custom Hotkeys it can also be changed there.'
-brushes_larger_key: 'Key: larger brush'
-brushes_larger_key_tooltip: 'The key that makes the brush larger. With Custom Hotkeys it can also be changed there.'
-brushes_ruler_mode_key: 'Key: switch ruler mode'
-brushes_ruler_mode_key_tooltip: 'The key that switches the ruler mode (needs Custom Hotkeys, where it can also be changed).'
-textures_frozen_ground: 'Frozen ground textures panel'
-textures_frozen_ground_tooltip: 'Adds a panel above the Textures menu with ground pictures the game has but never paints. Top row: dark rocks, dark rocks in shade, overgrown rubble, an axe on the ground (tile_flatties 26). Second row: the eight parts of the scorched patch (tile_burnt). The three rows below hold Stronghold 1''s stony ground (tile_land_and_stones), left to right from low to high ground: plain, half shade, full shade. Each tile gets a random picture from the entry and an invisible rock, so it stays, also without this module. Heights do not change. The castle menu''s Delete tool removes these tiles again.'
-castle_frozen_gate_tiles: 'Frozen defensive tiles panel'
-castle_frozen_gate_tiles_tooltip: 'Adds a panel above the gatehouses menu while none of its buildings is chosen. It holds single-tile pictures to paint as frozen tiles: wall tops (random), wall tops in shade (random), the crenellated wall top, four stair tops, the drawbridge''s stone slab and corner boulder, open and covered killing pits (random), pitch ditch (random), moat, moat in shade, palisade spike tops (random) and five wooden stairs. Each tile gets an invisible rock so it stays, also without this module. The castle menu''s Delete tool removes them again.'
-castle_building_part_tiles: 'Barracks and mercenary post panel'
-castle_building_part_tiles_tooltip: 'While the barracks or the mercenary post is chosen, a panel above the menu offers the building itself, plus the tall wooden pole and the archery target from its parade grounds and four unused barracks tiles as single frozen tiles (with an invisible rock, so they stay, also without this module). The castle menu''s Delete tool removes these tiles again.'
-castle_effect_panel: 'Flags and effects panel'
-castle_effect_panel_tooltip: 'While a flag or the skulls are chosen, a panel above the menu offers the four flags, skulls, brazier and five effects: oil pour, burning flames, fire explosion, steam clouds and disease clouds. Effects can go on any tile, one per tile; a new one replaces the old. They play as in a match and end by themselves; oil and flames can set things on fire. The Delete tool removes effects near the mouse too.'
-water_snow: 'Frozen water textures'
-water_snow_tooltip: 'Adds a panel "Frozen water textures" above the Water menu. Its entries paint frozen tiles: each tile gets a random picture of the entry and an invisible rock, so it stays, also without this module. Rows: open sea, sea next to beach and sea next to shore, each from no shade to full shade, plus the wave by cliffs; then snow (the river foam''s 16 frames), three foam entries (low, medium, tall) and faint waves, five swamp entries (wide open, open, open shaded, edge, edge shaded) and three beach entries (wide, plain, shaded). The entry under the mouse is named in the panel''s top line. Heights and the ground type do not change; frozen sea and waves may not move like real water.'
-castle_player_transfer: 'Move a player''s things to another player'
-castle_player_transfer_tooltip: 'Adds a panel above the keeps menu: "Move all of player A to player B". Click the first two buttons to pick the players, then Move. It runs the game''s own cede step from the scenario events: the units, buildings, keep, walls, moats and other objects of player A become player B''s. The lord, lady and jester move too when player B has no lord of its own; otherwise they leave, as in the game. Gold, goods counts and popularity are not moved. One click on Undo takes it back.'
-water_any_height: 'Moat, beach and swamp on any height'
-water_any_height_tooltip: 'In the map editor, moat, beach and swamp keep the ground''s height when placed: the game no longer lowers moat to 0, beach to 0 or sets swamp to 8, and moat is no longer refused above height 12. Swamp shows as swamp at any height, not as sand, in the editor and in games, as long as this module is on (with "High swamp looks like dirt, without rocks" on: only up to height 8). Without it the game shows these tiles as it always does: swamp below height 8 as plain low ground. Filling a moat no longer raises it to 8. A Keep ground height check box above the Water menu (also for swamp and beach) switches this off and on while editing; off, the game sets the heights as it always does. Units can walk over swamp on high ground, and no rocks appear on it.'
-water_swamp_unmodded: 'High swamp looks like dirt, without rocks'
-water_swamp_unmodded_tooltip: 'Needs "Moat, beach and swamp on any height". Swamp above height 8 looks like plain sandy ground, as in the unmodded game, but is still swamp. It looks the same in the editor and in games, with and without this module. No rocks appear on it and units can cross it. The map editor also removes the rocky marks steep places left on swamp already on a map (tiles with a real rock on them stay as they are): open the map in the editor and save it again. If the map is saved again in an editor without this module, swamp at steep drops gets rocks. Off, this module shows high swamp with the swamp picture.'
+brushes_size_keys_tooltip: '使用下方选择的两个按键缩小或放大笔刷，像笔刷按钮一样循环切换。'
+brushes_diagonal_rulers: '斜向标尺'
+brushes_diagonal_rulers_tooltip: '标尺按钮新增两种模式：工具仅沿屏幕上竖直方向的地图对角线或水平方向的地图对角线生效。'
+brushes_ruler_key: '标尺模式快捷键'
+brushes_ruler_key_tooltip: '使用下方选择的按键切换标尺模式，效果等同于点击标尺按钮。'
+trees_remove_lost: '清理丢失灌木按钮'
+trees_remove_lost_tooltip: '在植被菜单中添加一个按钮，清除地图记录中存在但无任何地块显示的灌木和树木，类似清理丢失岩石按钮。'
+eraser_walls: '擦除城墙'
+eraser_walls_tooltip: '为橡皮擦新增“Walls”选项：仅移除任意玩家的任意高度城墙（含垛口）和阶梯。'
+eraser_entities: '擦除实体与特效'
+eraser_entities_tooltip: '为橡皮擦新增“Entities”选项：仅移除任意玩家的旗帜、火盆、骷髅头和特效（火焰、烟雾、云雾）。选“全部”也会一并移除；鸟类仍归于“动物”。'
+map_settings_hide_button: '打开时隐藏地图设置按钮'
+map_settings_hide_button_tooltip: '地图设置菜单打开期间，隐藏“Map Settings”按钮。'
+map_settings_freebuild_name: '使用 Freebuild 名称'
+map_settings_freebuild_name_tooltip: '地图设置菜单中显示“Freebuild”而非“Just Build”。'
+castle_rotation_moved: '旋转列表移至右侧'
+castle_rotation_moved_tooltip: '旋转列表移到右侧建筑数量上方，且宽度足以显示“Rotation: Location based”。'
+castle_rotation_no_place: '点击旋转列表不误放'
+castle_rotation_no_place_tooltip: '选择旋转列表中的条目时，绝不会在列表后方的地图上误放当前选中的建筑或单位。'
+castle_barrier_picture: '1x1 废墟图标'
+castle_barrier_picture_tooltip: '1x1 废墟按钮（“废墟”菜单右下角的路障）显示废墟本身，而不是禁止通行标志。'
+castle_ruin_sizes: '废墟名称显示尺寸'
+castle_ruin_sizes_tooltip: '废墟按钮的文字附带尺寸，例如“Ruins (2x2)”。'
+castle_variant_counts: '按钮上显示变体数量'
+castle_variant_counts_tooltip: '带有变体的按钮在其右上角小框中显示变体数量。'
+castle_keep_bases: '完整主堡选项'
+castle_keep_bases_tooltip: '主堡面板第一项为完整主堡（含篝火与储藏区），与游戏默认放置一致。'
+castle_farm_tiles: '农场地块面板'
+castle_farm_tiles_tooltip: '农场菜单上方新增面板，包含所有农田地块（小麦、奶牛场围栏、小苹果树、啤酒花）。选中后在地图上点击或拖动即可逐格绘制，并有鼠标预览。每个绘制的地块都附带隐形岩石以保持画面（无本模块时同样有效）。'
+castle_farm_tiles_random: '农场地块面板：随机地块'
+castle_farm_tiles_random_tooltip: '农场地块面板中的每格都带有复选框。勾选一项或多项后，每次绘制都会从中随机选取。需要农场地块面板。'
+castle_farm_tiles_delete: '拆除工具可移除农场地块'
+castle_farm_tiles_delete_tooltip: '城堡菜单的拆除工具也可移除用农场地块面板绘制的地块（连同隐形岩石），无需改用地形橡皮擦。'
+castle_stone_piles: '独立采石场石堆'
+castle_stone_piles_tooltip: '选择采石场时显示包含采石场与独立石堆的面板。点击石堆可打开石料数量列表（1-48），新放置的石堆将包含对应数量的石料。'
+castle_quarry_rotation: '采石场石堆跟随旋转方向'
+castle_quarry_rotation_tooltip: '旋转列表同样决定新建采石场的石堆放置在哪一侧。'
+castle_random_ruins: '随机废墟按钮'
+castle_random_ruins_tooltip: '“废墟”菜单新增“Random ruin of this size”按钮。开启后，选中废墟并在地图上每点击一次，放置后会随机切换为同尺寸的另一座废墟供下次点击使用。'
+castle_unit_colour_above: '单位颜色面板置于菜单上方'
+castle_unit_colour_above_tooltip: '单位外观颜色面板移至与其他面板相同的菜单上方位置，文字位于徽章上方。'
+castle_crenel_panels_left: '垛口面板左移'
+castle_crenel_panels_left_tooltip: '垛口城墙面板向左侧移动，避开建筑数量统计。'
+key_left_ctrl: '左 Ctrl'
+key_right_ctrl: '右 Ctrl'
+key_oem_102: '“<”（Y 或 Z 左侧的按键）'
+key_shift_oem_102: '“>”（Shift + “<”）'
+brushes_smaller_key: '按键：缩小笔刷'
+brushes_smaller_key_tooltip: '用于缩小笔刷的按键。启用 Custom Hotkeys 后也可在其中更改。'
+brushes_larger_key: '按键：放大笔刷'
+brushes_larger_key_tooltip: '用于放大笔刷的按键。启用 Custom Hotkeys 后也可在其中更改。'
+brushes_ruler_mode_key: '按键：切换标尺模式'
+brushes_ruler_mode_key_tooltip: '用于切换标尺模式的按键（需要 Custom Hotkeys，也可在其中更改）。'
+textures_frozen_ground: '冻结地面纹理面板'
+textures_frozen_ground_tooltip: '在“纹理”菜单上方添加面板，包含游戏自带但未使用的地面贴图。第一行：暗色岩石、阴影暗色岩石、长草碎石、地面斧头（tile_flatties 26）。第二行：焦土的八个部分（tile_burnt）。下方三行为《要塞 1》的碎石地面（tile_land_and_stones），从左到右由低到高：无阴影、半阴影、全阴影。每格从对应条目随机取图并附带隐形岩石以保持画面，无本模块时同样有效。高度不变。可用城堡菜单的拆除工具移除这些地块。'
+castle_frozen_gate_tiles: '冻结防御地块面板'
+castle_frozen_gate_tiles_tooltip: '未选中任何城门建筑时，在城门菜单上方显示面板，提供可绘制为冻结单格的贴图：城墙顶（随机）、阴影城墙顶（随机）、垛口墙顶、四种阶梯顶、吊桥石板与角石、开启和覆盖的陷阱坑（随机）、沥青沟（随机）、护城河、阴影护城河、木栅尖顶（随机）及五种木梯。每格附带隐形岩石以保持画面，无本模块时同样有效。可用城堡菜单的拆除工具移除。'
+castle_building_part_tiles: '兵营与雇佣兵营地局部面板'
+castle_building_part_tiles_tooltip: '选中兵营或雇佣兵营地时，菜单上方的面板除建筑本身外，还提供校场的高木桩、箭靶以及四个未使用的兵营地块作为冻结单格（附带隐形岩石以保持画面，无本模块时同样有效）。可用城堡菜单的拆除工具移除这些地块。'
+castle_effect_panel: '旗帜与特效面板'
+castle_effect_panel_tooltip: '选中旗帜或骷髅头时，菜单上方的面板提供四种旗帜、骷髅头、火盆及五种特效：倾倒沸油、燃烧火焰、火焰爆炸、蒸汽云和瘟疫云。特效可放在任意地块，每格限一个，新的会替换旧的。它们像实战中一样播放并自行结束；沸油和火焰可引燃周围物体。拆除工具也会移除鼠标附近的特效。'
+water_snow: '冻结水面纹理'
+water_snow_tooltip: '在“水域”菜单上方添加“Frozen water textures”面板，用于绘制冻结地块：每格从条目随机取图并附带隐形岩石以保持画面，无本模块时同样有效。各行依次为：开阔海域、邻近沙滩的海面、邻近岸边的海面（均由无阴影到全阴影）及悬崖拍浪；雪地（河水泡沫的 16 帧）、三种水沫（低、中、高）和微弱波浪；五种沼泽（开阔、普通、阴影、边缘、阴影边缘）以及三种沙滩（宽阔、普通、阴影）。面板顶行显示鼠标所指条目名称。高度与地面类型不变；冻结的海面和波浪可能不会像真实水面那样流动。'
+castle_player_transfer: '将一名玩家的物体转移给另一名玩家'
+castle_player_transfer_tooltip: '在主堡菜单上方添加面板：“Move all of player A to player B”。点击前两个按钮选择玩家，再点击 Move。它调用游戏自带的剧本事件移交步骤：玩家 A 的单位、建筑、主堡、城墙、护城河及其他物体全部归属玩家 B。若玩家 B 没有自己的领主，领主、夫人和小丑也会一同转移，否则像游戏中一样离场。金币、物资数量和声望不会转移。点击一次撤销即可还原。'
+water_any_height: '任意高度的护城河、沙滩与沼泽'
+water_any_height_tooltip: '在地图编辑器中，放置护城河、沙滩和沼泽时会保留原有地面高度：游戏不再将护城河和沙滩降到 0 或将沼泽设为 8，也不再拒绝在高度 12 以上挖护城河。只要启用本模块，沼泽在编辑器和游戏中任何高度都显示为沼泽而非沙地（开启“高处沼泽呈沙地外观且无岩石”时仅在高度 8 以下显示为沼泽）。未启用时游戏按原样显示：高度 8 以下的沼泽显示为普通低地。填平护城河不再将其抬升至 8。水域菜单上方的“Keep ground height”复选框（同样适用于沼泽和沙滩）可在编辑时开关此功能；关闭时游戏按原样设定高度。单位可以走过高处的沼泽，且上面不会生成岩石。'
+water_swamp_unmodded: '高处沼泽呈沙地外观且无岩石'
+water_swamp_unmodded_tooltip: '需要“任意高度的护城河、沙滩与沼泽”。高度 8 以上的沼泽看起来像普通沙地（与原版游戏一致），但本质仍是沼泽，在编辑器和游戏中无论是否启用本模块外观都相同。其上不会出现岩石，单位也可通行。地图编辑器还会移除陡坡在已有沼泽上留下的岩石标记（放有真实岩石的地块保持不变）：在编辑器中打开地图并重新保存即可。若在无本模块的编辑器中再次保存该地图，陡坡处的沼泽会重新生成岩石。关闭时本模块以沼泽贴图显示高处沼泽。'
