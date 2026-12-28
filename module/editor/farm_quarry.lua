@@ -345,8 +345,8 @@ local function installDelete(G, O)
     C.patchCall(C.owner, call, core.allocateAssembly(templates.luaThenAction, {
       PAD = C.luaPad(remove, "the painted tile delete"), ACTION = target,
     }))
-    frame.add("farmDelete", core.allocateAssembly(templates.farmDelete, {
-      DELETING = deleting, PAD = C.luaPad(held, "the painted tile delete"),
+    frame.add("farmDelete", core.allocateAssembly(templates.flaggedPad, {
+      FLAG = deleting, PAD = C.luaPad(held, "the painted tile delete"),
     }))
   end
 end

@@ -1023,12 +1023,13 @@ ret
 ]]
 
 -- 69.5: a lua pad (it keeps the registers and the stack), then the menu action.
--- Every frame while a Delete click on the map is held: the lua that deletes farm tiles under the mouse.
-templates.farmDelete = [[
-cmp dword [DELETING],0
-je farm_delete_out
+-- A frame routine: the lua pad while FLAG is set (a Delete click on the map held, an export
+-- question waiting).
+templates.flaggedPad = [[
+cmp dword [FLAG],0
+je flagged_pad_out
 call PAD
-farm_delete_out:
+flagged_pad_out:
 ret
 ]]
 
@@ -2745,20 +2746,14 @@ ret
 ]]
 
 -- For a filter without the mask.
--- 77.2: the Save action (param 3) while the export copy is on: run it, then lua copies the file.
+-- 77.2: the Save action (param 3) while the export copy is on asks for the copy. The action only
+-- opens the progress box (or the overwrite question first); the map writer's end then copies it.
 templates.exportSave = [[
 cmp dword [ARMED],0
 je export_go
 cmp dword [esp+4],SAVE_PARAM
 jne export_go
-mov dword [WROTE],0
-push SAVE_PARAM
-call export_go
-add esp,4
-push eax
-call AFTER
-pop eax
-ret
+mov dword [REQUESTED],1
 export_go:
 sub esp,0x3F4
 jmp BACK
@@ -2769,6 +2764,7 @@ templates.exportReset = [[
 cmp dword [esp],RETURN_SITE
 jne reset_go
 mov dword [ARMED],0
+mov dword [REQUESTED],0
 reset_go:
 jmp ORIGINAL
 ]]
@@ -3598,6 +3594,7 @@ je answer_ours
 cmp eax,0x17
 jne answer_back
 mov dword [REGULAR],0
+mov dword [REQUESTED],0
 answer_back:
 sub eax,0x16
 jmp BACK
@@ -3608,15 +3605,21 @@ ret
 
 -- The Extreme map writer, after its prologue (`mov eax, [esp+0x24] / mov ecx, 0x96`): with a
 -- regular save asked for, lua puts regular copies of the six sections into the table first, and
--- the writer returns through regular_after, where lua puts the table back. (Its end is detoured
--- by Autosave and Map PNG already.)
+-- the writer returns through regular_after, where lua puts the table back. With an export copy
+-- asked for it returns there too, and lua copies the written file. (Its end is detoured by
+-- Autosave and Map PNG already.)
 templates.regularWrite = [[
-mov dword [WROTE],1
 cmp dword [REGULAR],0
+jne regular_hook
+cmp dword [REQUESTED],0
 je regular_go
+regular_hook:
+cmp dword [REGULAR],0
+je regular_return
 mov eax,[esp+0x24]
 mov [TABLE],eax
 call PAD
+regular_return:
 mov eax,[esp+0x20]
 mov [RETURN],eax
 mov dword [esp+0x20],regular_after
@@ -3627,6 +3630,7 @@ jmp BACK
 regular_after:
 push eax
 call END_PAD
+call AFTER
 pop eax
 jmp dword [RETURN]
 ]]
