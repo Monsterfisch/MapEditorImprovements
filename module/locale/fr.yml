@@ -22,22 +22,22 @@ trees_plant_variants: "Couleurs des arbustes et images des cactus"
 trees_plant_variants_tooltip: "Choisir un arbuste ou un cactus dans Végétation affiche une rangée avec les 10 couleurs de l’arbuste ou chaque image du cactus, et Aléatoire."
 trees_plant_colours: "Rangée de couleurs pour arbres et cactus"
 trees_plant_colours_tooltip: "Choisir un arbre ou un cactus dans Végétation affiche une rangée au-dessus : Par défaut (la couleur du jeu), couleur 1 à 10 ou Aléatoire."
-trees_dead_stay: "Dead trees stay"
-trees_dead_stay_tooltip: 'Adds a Not despawning entry to the panel of dead trees (the two largest growth stages, and the dead apple tree): such a tree never disappears, also in games without this module. The other entries keep the usual lifetime.'
-trees_dead_timer: 'Dead trees with a set lifetime'
-trees_dead_timer_tooltip: 'Adds a dead tree entry with a slider (1-300 game months) to the panel of a dead tree: the tree disappears after that time, also in games without this module.'
-trees_stumps: "Tree stumps"
-trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
-trees_apple_variants: "Apple tree colours and stump"
-trees_apple_variants_tooltip: "Choosing the apple tree in Vegetation shows a row with its 7 colour variants, an apple tree stump and ? (the game's own choice)."
-trees_young_apple: 'Small apple tree tile'
-trees_young_apple_tooltip: 'Adds the farm''s small apple tree to the end of the apple tree row, as a frozen tile (with an invisible rock, so it stays, also without this module). It behaves like the farm tile panel''s entry; the castle menu''s Delete tool removes it. Needs "Apple tree colours and stump".'
-trees_dead_pictures: 'Dead tree stages look different'
-trees_dead_pictures_tooltip: 'The cursor preview and the tree panel show the standing dead tree for growth stage 6 and the fallen one for stage 7, as the map does with "Show standing dead trees separately" on (Interface visual fixes). Without that fix they stay as the game draws them.'
-trees_plant_ticks: "Tick boxes for random plants"
-trees_plant_ticks_tooltip: "The shrub, cactus and apple tree rows get a tick box on each picture. With some ticked, each plant placed is one of them at random."
-trees_stage_hint: "Growth stage 5 hint"
-trees_stage_hint_tooltip: "With growth stage 5 chosen, the felled tree row says that woodcutters leave such trees and that living ones go back to stage 4."
+trees_dead_stay: "Les arbres morts restent"
+trees_dead_stay_tooltip: 'Ajoute une entrée Not despawning au panneau des arbres morts (les deux plus grands stades de croissance et le pommier mort) : un tel arbre ne disparaît jamais, même en partie sans ce module. Les autres entrées gardent leur durée habituelle.'
+trees_dead_timer: 'Arbres morts à durée définie'
+trees_dead_timer_tooltip: 'Ajoute au panneau d’un arbre mort une entrée avec curseur (1-300 mois de jeu) : l’arbre disparaît après ce délai, même en partie sans ce module.'
+trees_stumps: "Souches d’arbres"
+trees_stumps_tooltip: "La rangée des arbres abattus des quatre arbres reçoit une souche à son extrémité. Les souches ne changent jamais, les bûcherons les ignorent et le feu ne les brûle pas."
+trees_apple_variants: "Couleurs et souche de pommier"
+trees_apple_variants_tooltip: "Choisir le pommier dans Végétation affiche une rangée avec ses 7 variantes de couleur, une souche de pommier et ? (choix du jeu)."
+trees_young_apple: 'Case de petit pommier'
+trees_young_apple_tooltip: 'Ajoute le petit pommier de la ferme au bout de la rangée du pommier en tant que case figée (avec un rocher invisible pour qu’elle reste, même sans ce module). Elle agit comme l’entrée du panneau des cases de ferme ; l’outil de démolition du menu Château la retire. Nécessite « Couleurs et souche de pommier ».'
+trees_dead_pictures: 'Distinguer les stades d’arbres morts'
+trees_dead_pictures_tooltip: 'L’aperçu sous le curseur et le panneau des arbres montrent l’arbre mort debout au stade 6 et couché au stade 7, comme sur la carte avec « Show standing dead trees separately » activé (Interface visual fixes). Sans ce correctif, ils restent tels que le jeu les dessine.'
+trees_plant_ticks: "Cases à cocher pour plantes aléatoires"
+trees_plant_ticks_tooltip: "Les rangées des buissons, cactus et pommiers reçoivent une case sur chaque image. Si plusieurs sont cochées, chaque plante posée est tirée au hasard parmi elles."
+trees_stage_hint: "Indication du stade de croissance 5"
+trees_stage_hint_tooltip: "Avec le stade de croissance 5 choisi, la rangée des arbres abattus rappelle que les bûcherons laissent ces arbres et que les arbres vivants reviennent au stade 4."
 trees_preview: Aperçu de la végétation sous le curseur
 trees_preview_tooltip: Au zoom normal, pointez la carte pour prévisualiser l’arbre ou le buisson sélectionné.
 trees_no_stacking: Empêcher l’empilement de la végétation
@@ -50,14 +50,14 @@ textures_mask: Peindre uniquement la texture de départ
 textures_mask_tooltip: Cliquez sur le carré à moitié rempli en haut à gauche, puis commencez chaque trait sur la texture à remplacer.
 textures_mask_by_type: Traiter les variantes d’eau comme une seule texture
 textures_mask_by_type_tooltip: Avec le masque actif, peignez sur toutes les variantes de la texture initiale de mer, rivière ou gué.
-textures_mask_objects: 'Mask also for plants, rocks and animals'
-textures_mask_objects_tooltip: 'With the mask on, dragging also places trees, shrubs, rocks and animals only on the ground texture the stroke started on. Needs the mask.'
+textures_mask_objects: 'Masque aussi pour plantes, rochers et animaux'
+textures_mask_objects_tooltip: 'Avec le masque actif, glisser ne place aussi les arbres, buissons, rochers et animaux que sur la texture de sol où le trait a commencé. Nécessite le masque.'
 water_group: Eau
 water_group_descr: Peindre des détails de rivière en mode Paysage.
 water_decorations: Écume et petites vagues dans Eau
 water_decorations_tooltip: Choisissez Écume ou Petites vagues dans Eau et peignez-les sur des cases de rivière.
-water_waves_brush: 'Small waves on the whole brush'
-water_waves_brush_tooltip: 'Small waves are painted on every tile of the brush instead of only the middle one.'
+water_waves_brush: 'Petites vagues sur tout le pinceau'
+water_waves_brush_tooltip: 'Les petites vagues sont peintes sur chaque case du pinceau au lieu de la seule case centrale.'
 water_foam_on_sea: Transformer la mer en rivière écumante
 water_foam_on_sea_tooltip: Peignez de l’Écume du menu Eau sur des cases de mer pour les changer en rivière.
 rocks_group: Rochers
@@ -74,16 +74,16 @@ rocks_erase_invisible: Effacer les rochers invisibles
 rocks_erase_invisible_tooltip: Utilisez la gomme de paysage pour libérer les cases bloquées par des rochers invisibles.
 rocks_remove_lost: Nettoyer les entrées de rochers perdus
 rocks_remove_lost_tooltip: Cliquez sur « Remove lost rocks » en bas à droite de Rochers pour libérer des emplacements sans toucher aux cases.
-rocks_update_paths: 'Rocks block paths at once'
-rocks_update_paths_tooltip: 'A placed rock blocks walking right away and shows in the Connect and Path views at once, as trees do. Otherwise only after something nearby changes or the map is saved and loaded.'
+rocks_update_paths: 'Les rochers bloquent aussitôt les chemins'
+rocks_update_paths_tooltip: 'Un rocher posé bloque aussitôt le passage et apparaît d’emblée dans les vues Connexion et Chemins, comme les arbres. Sinon, seulement après un changement proche ou un enregistrement et rechargement de la carte.'
 heights_group: Reliefs
 heights_group_descr: Façonner le relief en mode Paysage.
 heights_max_height: Hauteur max dans Reliefs
 heights_max_height_tooltip: Choisissez « Max Height » à côté de Hauteur min pour élever le sol sous le pinceau au maximum.
 heights_tool_options: Réglages du pinceau de relief
 heights_tool_options_tooltip: Choisissez un outil de Reliefs pour régler portée, force, protection du terrain et gestion des rochers au-dessus du menu.
-heights_pick: 'Pick heights from the map'
-heights_pick_tooltip: 'Adds Pick from tile buttons to the height tools: click one, then a tile, and its height goes to the slider. Needs the height brush controls.'
+heights_pick: 'Prélever les hauteurs sur la carte'
+heights_pick_tooltip: 'Ajoute des boutons Pick from tile aux outils de relief : cliquez dessus puis sur une case pour envoyer sa hauteur au curseur. Nécessite les réglages du pinceau de relief.'
 heights_invert_key: Maintenir pour inverser Égaliser
 heights_invert_key_tooltip: Avec Égaliser actif, maintenez cette touche pour rendre le sol irrégulier et relâchez pour lisser. Avec Custom Hotkeys, une lettre ou une touche F se change dans Options > Raccourcis personnalisés.
 heights_absolute: 'Hauteurs fixes et préréglages'
@@ -136,7 +136,7 @@ castle_moat_removal_keeps_ground_tooltip: Retirer des douves rétablit le terrai
 castle_moat_any_height: "Douve permanente à toute hauteur"
 castle_moat_any_height_tooltip: "Nécessite « Choisir le type de douves ». La douve permanente se place aussi sur un terrain surélevé ; le sol descend de 8 (au moins jusqu'à 0) au lieu de 0."
 castle_moat_dug_keep_ground: "Douve creusée qui garde le sol"
-castle_moat_dug_keep_ground_tooltip: 'Needs Choose the moat type. A Dug (keep ground) entry next to Dug digs moat without clearing the ground textures underneath.'
+castle_moat_dug_keep_ground_tooltip: 'Nécessite « Choisir le type de douves ». Une entrée Dug (keep ground) à côté de Dug creuse les douves sans effacer les textures du sol dessous.'
 herds_group: Troupeaux
 herds_group_descr: Gérer les troupeaux et les oiseaux en mode Paysage.
 herds_panel: Taille et comportement des troupeaux
@@ -214,12 +214,12 @@ menu_group: Comportement de l’éditeur
 menu_group_descr: Contrôle l’affichage et le rafraîchissement de l’éditeur.
 menu_compass: Afficher le nord dans l’éditeur
 menu_compass_tooltip: Lisez le nord sur la boussole fixe en haut à gauche, sous Annuler et Rétablir s’ils sont activés.
-menu_compass_click: 'Turn the map with the compass'
-menu_compass_click_tooltip: 'Left-click the compass at the top left to turn the map counterclockwise, right-click it to turn clockwise. Needs the compass.'
-menu_tree_growth: 'Tree growth button'
-menu_tree_growth_tooltip: 'Adds a button under the compass that lets the trees grow, spread and die in the map editor. It is switched off whenever a map is loaded.'
-menu_option_panels: 'Options in a panel of their own'
-menu_option_panels_tooltip: 'Vegetation and Rocks show their check boxes and the Remove lost button with names in a small panel between the menu and the variants.'
+menu_compass_click: 'Tourner la carte avec la boussole'
+menu_compass_click_tooltip: 'Un clic gauche sur la boussole en haut à gauche tourne la carte dans le sens antihoraire, un clic droit dans le sens horaire. Nécessite la boussole.'
+menu_tree_growth: 'Bouton de croissance des arbres'
+menu_tree_growth_tooltip: 'Ajoute sous la boussole un bouton permettant aux arbres de pousser, se propager et mourir dans l’éditeur. Il se désactive à chaque chargement de carte.'
+menu_option_panels: 'Options dans un panneau dédié'
+menu_option_panels_tooltip: 'Végétation et Rochers affichent leurs cases à cocher et le bouton de nettoyage des éléments perdus avec leur nom dans un petit panneau entre le menu et les variantes.'
 menu_compass_turn: Ctrl inverse la rotation de la carte
 menu_compass_turn_tooltip: Ouvrez l’anneau par clic droit et maintenez Ctrl en allant sur sa boussole pour tourner dans le sens antihoraire.
 menu_dust_clouds: Éviter les plantages liés aux nuages de poussière
@@ -260,8 +260,8 @@ map_settings_menu: Paramètres de carte étendus
 map_settings_menu_tooltip: Appuyez sur Alt+, dans l’éditeur. Faites glisser le curseur « Map size », puis relâchez pour appliquer la taille. Le bouton « Map Settings » au-dessus de « Vers la carte » est actif par défaut.
 map_settings_extreme_maps: "Cartes Extreme et normales"
 map_settings_extreme_maps_tooltip: "Dans Crusader Extreme, la fenêtre Sauvegarder la carte de l'éditeur reçoit « Sauvegarder (non Extreme) » au-dessus de Sauvegarder (désormais « Sauvegarder (Extreme) ») : la carte est enregistrée pour que Crusader normal puisse la charger. Les unités et objets en trop sont retirés après un avertissement. Dans Crusader normal, charger une carte Extreme demande d'abord puis la convertit au chargement ; le fichier reste inchangé."
-map_settings_export_copy: "Export copy when saving maps"
-map_settings_export_copy_tooltip: "The editor's Save dialog gets a check box 'Export to: Maps' (Extreme) or 'Export to: MapsExtreme' (Crusader). Ticked, each saved map is also copied into that folder. If a map of that name is there, you choose: replace it, skip it or append a number (_E1, _E2, ...). The box is off after loading a map."
+map_settings_export_copy: "Exporter une copie à la sauvegarde"
+map_settings_export_copy_tooltip: "La fenêtre Sauvegarder de l’éditeur reçoit une case « Export to: Maps » (Extreme) ou « Export to: MapsExtreme » (Crusader). Cochée, chaque carte enregistrée est aussi copiée dans ce dossier. Si une carte du même nom y figure, vous choisissez : remplacer, ignorer ou ajouter un numéro (_E1, _E2, ...). La case se décoche après le chargement d’une carte."
 map_settings_size_refresh: Appliquer immédiatement les cartes réduites
 map_settings_size_refresh_tooltip: Applique une taille réduite en cours d’édition et affiche aussitôt les nouveaux bords.
 map_settings_camera_edge: Afficher tout le bord de la carte
@@ -364,20 +364,20 @@ castle_menus_in_games: 'Menus d''unités et de ruines en partie'
 castle_menus_in_games_tooltip: 'Le menu de construction affiche en partie les onglets de l''éditeur pour les unités européennes, arabes et les ruines, pour les placer en test. Solo uniquement.'
 castle_player_select_in_games: 'Choisir le joueur en partie'
 castle_player_select_in_games_tooltip: 'Un blason sur la capuche du conseiller, au-dessus de la minicarte, affiche en partie les blasons de joueur de l''éditeur. Cliquez sur un blason pour jouer ce joueur. Solo uniquement.'
-castle_in_games_spectating_only: 'Only while spectating'
-castle_in_games_spectating_only_tooltip: 'The unit and ruin menus and Select Player show in games only while spectator mode (UCP2''s or Spectator Switch''s) is on. Off: in every single player game.'
+castle_in_games_spectating_only: 'Uniquement en mode spectateur'
+castle_in_games_spectating_only_tooltip: 'Les menus d’unités et de ruines ainsi que Choisir le joueur n’apparaissent en partie que lorsque le mode spectateur (celui d’UCP2 ou de Spectator Switch) est actif. Désactivé : dans toute partie solo.'
 menu_hide_new_ui: 'Masquer les nouveaux boutons avec le menu'
 menu_hide_new_ui_tooltip: 'Quand Tab masque le menu, masque aussi les boutons Annuler et Rétablir, la boussole, la liste de rotation des bâtiments et les écussons des donjons actifs.'
 menu_hide_occupation_icons: 'Masquer les icônes d’ouvriers avec le menu'
 menu_hide_occupation_icons_tooltip: 'Quand Tab masque le menu, masque aussi les icônes au-dessus des ateliers en pause ou sans ouvrier.'
 textures_ruins: 'Textures de sol de ruines'
 textures_ruins_tooltip: 'Ajoute un panneau au-dessus du menu Textures avec Ruines en bois et Ruines en pierre. Elles peignent avec le pinceau actuel le sol laissé par un bâtiment détruit.'
-textures_ruins_remove: 'Remove ruin ground'
-textures_ruins_remove_tooltip: 'Adds Remove ruins to the ruin ground entries: it takes wooden and stone ruin ground off again. Needs the ruin ground textures.'
-textures_ruins_hover: 'Choose the ruin ground''s hover text'
-textures_ruins_hover_tooltip: 'Adds a list of buildings to the ruin ground entries: which building the painted ground says stood there. None only stays without a text while this module is on. Needs the ruin ground textures.'
-textures_burnt_ground: 'Burnt ground'
-textures_burnt_ground_tooltip: 'Adds Burnt ground to the panel above the Textures menu. A click paints one patch of burnt ground (tile_burnt, 64 tiles) under the mouse, for the current view direction. Each tile gets an invisible rock so it stays, also without this module. Tiles with buildings, water or rocks are skipped.'
+textures_ruins_remove: 'Retirer le sol de ruines'
+textures_ruins_remove_tooltip: 'Ajoute Remove ruins aux entrées de sol de ruines pour effacer à nouveau les sols de ruines en bois et en pierre. Nécessite les textures de sol de ruines.'
+textures_ruins_hover: 'Choisir le texte au survol du sol de ruines'
+textures_ruins_hover_tooltip: 'Ajoute une liste de bâtiments aux entrées de sol de ruines pour choisir quel bâtiment le sol indique. None ne reste sans texte que lorsque ce module est actif. Nécessite les textures de sol de ruines.'
+textures_burnt_ground: 'Sol brûlé'
+textures_burnt_ground_tooltip: 'Ajoute Burnt ground au panneau au-dessus du menu Textures. Un clic peint une zone de sol brûlé (tile_burnt, 64 cases) sous le curseur, selon l’orientation actuelle. Chaque case reçoit un rocher invisible pour rester, même sans ce module. Les cases avec bâtiments, eau ou rochers sont ignorées.'
 castle_destroy: 'Détruire les bâtiments avec l’outil de démolition'
 castle_destroy_tooltip: 'Tant que la touche ci-dessous est maintenue, l''outil de démolition détruit les bâtiments comme un ennemi : rien n''est remboursé et des ruines restent. Il agit alors sur les bâtiments de tous les joueurs.'
 castle_destroy_key: 'Touche à maintenir pour détruire'
@@ -385,83 +385,83 @@ key_left_shift: 'Maj gauche'
 key_right_shift: 'Maj droite'
 brushes_shapes: 'Formes de pinceau'
 brushes_shapes_tooltip: 'Ajoute une liste Forme du pinceau au-dessus du menu pour les outils de hauteur, texture, eau et la pipette : losange, carré, cercle, plus ou X. Chaque outil garde sa forme.'
-brushes_smooth_line: 'Smooth line across drag'
-brushes_smooth_line_tooltip: 'The Line across drag brush turns smoothly with the way you drag instead of jumping between straight and diagonal. An Angle to the drag slider above the menu sets how it lies: 90 is square to the drag, 30 is 30 degrees to it, 0 and 180 lie along it.'
-brushes_fill_gaps: 'No gaps in dragged lines'
-brushes_fill_gaps_tooltip: 'While you drag one of the line brushes (vertical, horizontal, diagonal, across drag), every tile the line passes between two mouse positions is painted too, so fast drags leave no gaps.'
+brushes_smooth_line: 'Ligne fluide en travers du glissement'
+brushes_smooth_line_tooltip: 'Le pinceau « Line across drag » pivote en douceur selon le sens du glissement au lieu de sauter entre droit et diagonal. Un curseur d’angle au-dessus du menu règle son inclinaison : 90 est perpendiculaire, 30 à 30 degrés, 0 et 180 dans le sens du glissement.'
+brushes_fill_gaps: 'Sans trous sur les lignes glissées'
+brushes_fill_gaps_tooltip: 'En glissant un pinceau de ligne (verticale, horizontale, diagonale, en travers), chaque case traversée entre deux positions de souris est aussi peinte afin d’éviter tout trou lors d’un geste rapide.'
 brushes_chance: 'Probabilité aléatoire du pinceau'
 brushes_chance_tooltip: 'Ajoute un curseur Probabilité aléatoire (1-100 %) au-dessus du menu pour les mêmes outils. Sous 100 %, chaque case sous le pinceau n''est peinte qu''avec cette probabilité.'
-brushes_moat: 'Brush settings for moats'
-brushes_moat_tooltip: 'The moat tools get brush sizes 1-7, a shape and a density above the menu. Needs brush shapes or the random chance.'
-brushes_sync: 'Sync brush settings between tools'
-brushes_sync_tooltip: 'Adds a check box to the brush settings. While it is ticked, all tools share one shape and density.'
+brushes_moat: 'Réglages de pinceau pour douves'
+brushes_moat_tooltip: 'Les outils de douves reçoivent des tailles de pinceau 1-7, une forme et une densité au-dessus du menu. Nécessite les formes de pinceau ou la probabilité aléatoire.'
+brushes_sync: 'Synchroniser les réglages de pinceau entre outils'
+brushes_sync_tooltip: 'Ajoute une case aux réglages du pinceau. Lorsqu’elle est cochée, tous les outils partagent la même forme et la même densité.'
 brushes_size_keys: 'Touches de taille du pinceau'
-brushes_size_keys_tooltip: 'Two keys (chosen below) make the brush smaller and larger, wrapping around like the brush button.'
-brushes_diagonal_rulers: 'Diagonal rulers'
-brushes_diagonal_rulers_tooltip: 'The ruler button gets two more modes: tools only work along the map diagonal that runs up and down on screen, or along the one that runs left to right.'
-brushes_ruler_key: 'Ruler mode hotkey'
-brushes_ruler_key_tooltip: 'A key (chosen below) changes the ruler mode like a click on the ruler button.'
-trees_remove_lost: 'Remove lost shrubs button'
-trees_remove_lost_tooltip: 'Adds a button to the vegetation menu that removes shrubs and trees the map lists but no tile shows, like the lost rocks button.'
-eraser_walls: 'Erase walls'
-eraser_walls_tooltip: 'Adds a "Walls" eraser choice: it only removes walls of any height (crenellated ones too) and stairs, of any player.'
-eraser_entities: 'Erase entities'
-eraser_entities_tooltip: 'Adds an "Entities" eraser choice: it only removes flags, braziers, skulls and effects (fire, smoke, clouds), of any player. "All" takes them too. Birds stay with "Animals".'
-map_settings_hide_button: 'Hide Map Settings button while open'
-map_settings_hide_button_tooltip: 'The Map Settings button disappears while the Map Settings menu is open.'
-map_settings_freebuild_name: 'Freebuild name'
-map_settings_freebuild_name_tooltip: 'The Map Settings menu says "Freebuild" instead of "Just Build".'
-castle_rotation_moved: 'Rotation list on the right'
-castle_rotation_moved_tooltip: 'The Rotation list sits on the right, above the building counts, and is wide enough for "Rotation: Location based".'
-castle_rotation_no_place: 'Rotation list never places'
-castle_rotation_no_place_tooltip: 'Choosing an entry of the Rotation list never places the chosen building or unit on the map behind it.'
-castle_barrier_picture: '1x1 ruin picture'
-castle_barrier_picture_tooltip: 'The 1x1 ruin button (the Barrier, bottom right of the Ruins menu) shows the ruin itself instead of the no-entry sign.'
-castle_ruin_sizes: 'Ruin sizes in the text'
-castle_ruin_sizes_tooltip: 'The text of a ruin button gets its size, for example "Ruins (2x2)".'
-castle_variant_counts: 'Variant counts on buttons'
-castle_variant_counts_tooltip: 'Buttons that have variants show how many in a small box at their top right corner.'
-castle_keep_bases: 'Full keep choice'
-castle_keep_bases_tooltip: 'The keep panel starts with the whole keep (with campfire and stockpile), as the game places it.'
-castle_farm_tiles: 'Farm tile panel'
-castle_farm_tiles_tooltip: 'The farms menu gets a panel above it with every farm field tile (wheat, dairy fences, young apple tree, hops). Choose one and click or drag on the map to paint it, tile by tile, with a preview under the mouse. Each painted tile also gets an invisible rock, so the picture stays (also without this module).'
-castle_farm_tiles_random: 'Farm tile panel: random tiles'
-castle_farm_tiles_random_tooltip: 'Each tile in the farm tile panel gets a check box. With one or more ticked, every tile painted is one of the ticked tiles, chosen at random. Needs the farm tile panel.'
-castle_farm_tiles_delete: 'Delete tool removes farm tiles'
-castle_farm_tiles_delete_tooltip: 'The castle menu''s Delete tool also removes farm tiles painted with the farm tile panel (with their invisible rock), so you do not need the landscape eraser for them.'
-castle_stone_piles: 'Standalone quarry stone pile'
-castle_stone_piles_tooltip: 'Choosing the quarry shows a panel with the quarry and a quarry stone pile on its own. Clicking the stone pile opens a list of stone counts (1-48): new piles placed with it hold that many stones.'
-castle_quarry_rotation: 'Quarry stone pile follows the rotation'
-castle_quarry_rotation_tooltip: 'The Rotation list also chooses the side of a new quarry on which its stone pile is placed.'
-castle_random_ruins: 'Random ruin button'
-castle_random_ruins_tooltip: 'The Ruins menu gets a "Random ruin of this size" button. While it is on, every click on the map with a ruin chosen places that ruin and then chooses another ruin of the same size at random for the next click.'
-castle_unit_colour_above: 'Unit color panel above the menu'
-castle_unit_colour_above_tooltip: 'The unit display player panel sits above the menu where the other panels go, with its text above the crests.'
-castle_crenel_panels_left: 'Crenellation panel further left'
-castle_crenel_panels_left_tooltip: 'The crenellated wall panel moves further left, clear of the building counts.'
-key_left_ctrl: 'Left Ctrl'
-key_right_ctrl: 'Right Ctrl'
-key_oem_102: '"<" (the key left of Y or Z)'
-key_shift_oem_102: '">" (Shift + "<")'
-brushes_smaller_key: 'Key: smaller brush'
-brushes_smaller_key_tooltip: 'The key that makes the brush smaller. With Custom Hotkeys it can also be changed there.'
-brushes_larger_key: 'Key: larger brush'
-brushes_larger_key_tooltip: 'The key that makes the brush larger. With Custom Hotkeys it can also be changed there.'
-brushes_ruler_mode_key: 'Key: switch ruler mode'
-brushes_ruler_mode_key_tooltip: 'The key that switches the ruler mode (needs Custom Hotkeys, where it can also be changed).'
-textures_frozen_ground: 'Frozen ground textures panel'
-textures_frozen_ground_tooltip: 'Adds a panel above the Textures menu with ground pictures the game has but never paints. Top row: dark rocks, dark rocks in shade, overgrown rubble, an axe on the ground (tile_flatties 26). Second row: the eight parts of the scorched patch (tile_burnt). The three rows below hold Stronghold 1''s stony ground (tile_land_and_stones), left to right from low to high ground: plain, half shade, full shade. Each tile gets a random picture from the entry and an invisible rock, so it stays, also without this module. Heights do not change. The castle menu''s Delete tool removes these tiles again.'
-castle_frozen_gate_tiles: 'Frozen defensive tiles panel'
-castle_frozen_gate_tiles_tooltip: 'Adds a panel above the gatehouses menu while none of its buildings is chosen. It holds single-tile pictures to paint as frozen tiles: wall tops (random), wall tops in shade (random), the crenellated wall top, four stair tops, the drawbridge''s stone slab and corner boulder, open and covered killing pits (random), pitch ditch (random), moat, moat in shade, palisade spike tops (random) and five wooden stairs. Each tile gets an invisible rock so it stays, also without this module. The castle menu''s Delete tool removes them again.'
-castle_building_part_tiles: 'Barracks and mercenary post panel'
-castle_building_part_tiles_tooltip: 'While the barracks or the mercenary post is chosen, a panel above the menu offers the building itself, plus the tall wooden pole and the archery target from its parade grounds and four unused barracks tiles as single frozen tiles (with an invisible rock, so they stay, also without this module). The castle menu''s Delete tool removes these tiles again.'
-castle_effect_panel: 'Flags and effects panel'
-castle_effect_panel_tooltip: 'While a flag or the skulls are chosen, a panel above the menu offers the four flags, skulls, brazier and five effects: oil pour, burning flames, fire explosion, steam clouds and disease clouds. Effects can go on any tile, one per tile; a new one replaces the old. They play as in a match and end by themselves; oil and flames can set things on fire. The Delete tool removes effects near the mouse too.'
-water_snow: 'Frozen water textures'
-water_snow_tooltip: 'Adds a panel "Frozen water textures" above the Water menu. Its entries paint frozen tiles: each tile gets a random picture of the entry and an invisible rock, so it stays, also without this module. Rows: open sea, sea next to beach and sea next to shore, each from no shade to full shade, plus the wave by cliffs; then snow (the river foam''s 16 frames), three foam entries (low, medium, tall) and faint waves, five swamp entries (wide open, open, open shaded, edge, edge shaded) and three beach entries (wide, plain, shaded). The entry under the mouse is named in the panel''s top line. Heights and the ground type do not change; frozen sea and waves may not move like real water.'
-castle_player_transfer: 'Move a player''s things to another player'
-castle_player_transfer_tooltip: 'Adds a panel above the keeps menu: "Move all of player A to player B". Click the first two buttons to pick the players, then Move. It runs the game''s own cede step from the scenario events: the units, buildings, keep, walls, moats and other objects of player A become player B''s. The lord, lady and jester move too when player B has no lord of its own; otherwise they leave, as in the game. Gold, goods counts and popularity are not moved. One click on Undo takes it back.'
-water_any_height: 'Moat, beach and swamp on any height'
-water_any_height_tooltip: 'In the map editor, moat, beach and swamp keep the ground''s height when placed: the game no longer lowers moat to 0, beach to 0 or sets swamp to 8, and moat is no longer refused above height 12. Swamp shows as swamp at any height, not as sand, in the editor and in games, as long as this module is on (with "High swamp looks like dirt, without rocks" on: only up to height 8). Without it the game shows these tiles as it always does: swamp below height 8 as plain low ground. Filling a moat no longer raises it to 8. A Keep ground height check box above the Water menu (also for swamp and beach) switches this off and on while editing; off, the game sets the heights as it always does. Units can walk over swamp on high ground, and no rocks appear on it.'
-water_swamp_unmodded: 'High swamp looks like dirt, without rocks'
-water_swamp_unmodded_tooltip: 'Needs "Moat, beach and swamp on any height". Swamp above height 8 looks like plain sandy ground, as in the unmodded game, but is still swamp. It looks the same in the editor and in games, with and without this module. No rocks appear on it and units can cross it. The map editor also removes the rocky marks steep places left on swamp already on a map (tiles with a real rock on them stay as they are): open the map in the editor and save it again. If the map is saved again in an editor without this module, swamp at steep drops gets rocks. Off, this module shows high swamp with the swamp picture.'
+brushes_size_keys_tooltip: 'Deux touches (choisies ci-dessous) réduisent et agrandissent le pinceau, en bouclant comme le bouton de taille.'
+brushes_diagonal_rulers: 'Règles diagonales'
+brushes_diagonal_rulers_tooltip: 'Le bouton de règle gagne deux modes : les outils n’agissent que le long de la diagonale verticale à l’écran ou de la diagonale horizontale.'
+brushes_ruler_key: 'Raccourci du mode de règle'
+brushes_ruler_key_tooltip: 'Une touche (choisie ci-dessous) change le mode de règle comme un clic sur le bouton de règle.'
+trees_remove_lost: 'Bouton pour nettoyer les buissons perdus'
+trees_remove_lost_tooltip: 'Ajoute au menu Végétation un bouton qui supprime les buissons et arbres listés par la carte mais invisibles sur les cases, comme le bouton des rochers perdus.'
+eraser_walls: 'Effacer les murs'
+eraser_walls_tooltip: 'Ajoute le choix « Walls » à la gomme : il retire uniquement les murs de toute hauteur (y compris crénelés) et les escaliers, de tous les joueurs.'
+eraser_entities: 'Effacer les entités'
+eraser_entities_tooltip: 'Ajoute le choix « Entities » à la gomme : il retire uniquement les drapeaux, braseros, crânes et effets (feu, fumée, nuages), de tous les joueurs. « Tout » les retire aussi. Les oiseaux restent avec « Animaux ».'
+map_settings_hide_button: 'Masquer le bouton Map Settings lorsqu’il est ouvert'
+map_settings_hide_button_tooltip: 'Le bouton Map Settings disparaît tant que le menu des paramètres de carte est ouvert.'
+map_settings_freebuild_name: 'Nom Freebuild'
+map_settings_freebuild_name_tooltip: 'Le menu des paramètres de carte affiche « Freebuild » au lieu de « Just Build ».'
+castle_rotation_moved: 'Liste de rotation à droite'
+castle_rotation_moved_tooltip: 'La liste Rotation se place à droite, au-dessus des compteurs de bâtiments, avec une largeur suffisante pour « Rotation: Location based ».'
+castle_rotation_no_place: 'La liste de rotation ne place jamais'
+castle_rotation_no_place_tooltip: 'Choisir une entrée de la liste Rotation ne place jamais le bâtiment ou l’unité sélectionnés sur la carte derrière elle.'
+castle_barrier_picture: 'Icône de la ruine 1x1'
+castle_barrier_picture_tooltip: 'Le bouton de la ruine 1x1 (la Barrière, en bas à droite de Ruines) affiche la ruine elle-même au lieu du panneau sens interdit.'
+castle_ruin_sizes: 'Taille des ruines dans le texte'
+castle_ruin_sizes_tooltip: 'Le texte d’un bouton de ruine indique sa taille, par exemple « Ruins (2x2) ».'
+castle_variant_counts: 'Nombre de variantes sur les boutons'
+castle_variant_counts_tooltip: 'Les boutons possédant des variantes affichent leur nombre dans un petit cadre en haut à droite.'
+castle_keep_bases: 'Choix du donjon complet'
+castle_keep_bases_tooltip: 'Le panneau des donjons commence par le donjon complet (avec feu de camp et réserve), tel que le jeu le place.'
+castle_farm_tiles: 'Panneau des cases de ferme'
+castle_farm_tiles_tooltip: 'Le menu des fermes reçoit au-dessus un panneau avec chaque case de champ (blé, clôtures de laiterie, jeune pommier, houblon). Choisissez-en une et cliquez ou glissez pour la peindre case par case avec aperçu. Chaque case peinte reçoit un rocher invisible afin que l’image reste (même sans ce module).'
+castle_farm_tiles_random: 'Panneau des cases de ferme : aléatoire'
+castle_farm_tiles_random_tooltip: 'Chaque case du panneau de ferme reçoit une case à cocher. Si une ou plusieurs sont cochées, chaque case peinte est choisie au hasard parmi elles. Nécessite le panneau des cases de ferme.'
+castle_farm_tiles_delete: 'L’outil de démolition retire les cases de ferme'
+castle_farm_tiles_delete_tooltip: 'L’outil de démolition du menu Château retire aussi les cases de ferme peintes avec ce panneau (ainsi que leur rocher invisible), sans avoir besoin de la gomme de paysage.'
+castle_stone_piles: 'Tas de pierres isolé de carrière'
+castle_stone_piles_tooltip: 'Choisir la carrière affiche un panneau avec la carrière et un tas de pierres seul. Cliquer sur le tas ouvre une liste de quantités (1-48) : les tas posés contiennent ce nombre de pierres.'
+castle_quarry_rotation: 'Le tas de pierres suit la rotation de la carrière'
+castle_quarry_rotation_tooltip: 'La liste Rotation choisit aussi de quel côté d’une nouvelle carrière est placé son tas de pierres.'
+castle_random_ruins: 'Bouton de ruine aléatoire'
+castle_random_ruins_tooltip: 'Le menu Ruines reçoit un bouton « Random ruin of this size ». Tant qu’il est actif, chaque clic avec une ruine la place puis choisit au hasard une autre ruine de même taille pour le clic suivant.'
+castle_unit_colour_above: 'Panneau de couleur d’unité au-dessus du menu'
+castle_unit_colour_above_tooltip: 'Le panneau de couleur affichée des unités se place au-dessus du menu comme les autres panneaux, avec son texte au-dessus des blasons.'
+castle_crenel_panels_left: 'Panneau des créneaux plus à gauche'
+castle_crenel_panels_left_tooltip: 'Le panneau des murs crénelés se décale plus à gauche, à l’écart des compteurs de bâtiments.'
+key_left_ctrl: 'Ctrl gauche'
+key_right_ctrl: 'Ctrl droit'
+key_oem_102: '« < » (la touche à gauche de Y ou Z)'
+key_shift_oem_102: '« > » (Maj + « < »)'
+brushes_smaller_key: 'Touche : pinceau plus petit'
+brushes_smaller_key_tooltip: 'La touche qui réduit la taille du pinceau. Avec Custom Hotkeys, elle peut aussi y être modifiée.'
+brushes_larger_key: 'Touche : pinceau plus grand'
+brushes_larger_key_tooltip: 'La touche qui agrandit la taille du pinceau. Avec Custom Hotkeys, elle peut aussi y être modifiée.'
+brushes_ruler_mode_key: 'Touche : changer le mode de règle'
+brushes_ruler_mode_key_tooltip: 'La touche qui change le mode de règle (nécessite Custom Hotkeys, où elle peut aussi être modifiée).'
+textures_frozen_ground: 'Panneau des textures de sol figées'
+textures_frozen_ground_tooltip: 'Ajoute au-dessus du menu Textures un panneau d’images de sol présentes dans le jeu mais jamais peintes. Première ligne : rochers sombres, rochers sombres à l’ombre, décombres envahis, hache au sol (tile_flatties 26). Deuxième ligne : les huit parties de la zone brûlée (tile_burnt). Les trois lignes du dessous contiennent le sol pierreux de Stronghold 1 (tile_land_and_stones), de gauche à droite du terrain bas au terrain élevé : normal, mi-ombre, ombre complète. Chaque case reçoit une image aléatoire et un rocher invisible pour rester, même sans ce module. Les hauteurs ne changent pas. L’outil de démolition du menu Château retire ces cases.'
+castle_frozen_gate_tiles: 'Panneau des cases défensives figées'
+castle_frozen_gate_tiles_tooltip: 'Ajoute un panneau au-dessus du menu Portes lorsqu’aucun de ses bâtiments n’est choisi. Il rassemble des images d’une case à peindre en cases figées : sommets de mur (aléatoire), sommets de mur à l’ombre (aléatoire), sommet de mur crénelé, quatre hauts d’escalier, dalle et pierre d’angle du pont-levis, fosses à pieux ouvertes et couvertes (aléatoire), fossé de poix (aléatoire), douves, douves à l’ombre, pointes de palissade (aléatoire) et cinq escaliers en bois. Chaque case reçoit un rocher invisible pour rester, même sans ce module. L’outil de démolition du menu Château les retire.'
+castle_building_part_tiles: 'Panneau de caserne et camp de mercenaires'
+castle_building_part_tiles_tooltip: 'Lorsque la caserne ou le camp de mercenaires est sélectionné, un panneau au-dessus du menu propose le bâtiment lui-même, plus le haut mât en bois et la cible de tir de sa cour ainsi que quatre cases inutilisées de la caserne en cases figées (avec rocher invisible pour qu’elles restent, même sans ce module). L’outil de démolition du menu Château les retire.'
+castle_effect_panel: 'Panneau des drapeaux et effets'
+castle_effect_panel_tooltip: 'Lorsqu’un drapeau ou les crânes sont sélectionnés, un panneau au-dessus du menu propose les quatre drapeaux, crânes, brasero et cinq effets : coulée d’huile, flammes, explosion de feu, nuages de vapeur et nuages de maladie. Les effets se posent sur toute case, un par case ; un nouvel effet remplace l’ancien. Ils se jouent comme en partie et s’arrêtent d’eux-mêmes ; l’huile et les flammes peuvent mettre le feu. L’outil de démolition retire aussi les effets près du curseur.'
+water_snow: 'Textures d’eau figées'
+water_snow_tooltip: 'Ajoute un panneau « Frozen water textures » au-dessus du menu Eau. Ses entrées peignent des cases figées : chacune reçoit une image aléatoire de l’entrée et un rocher invisible pour rester, même sans ce module. Lignes : pleine mer, mer près d’une plage et mer près d’un rivage, chacune sans ombre à ombre complète, plus la vague près des falaises ; puis neige (les 16 images de l’écume de rivière), trois entrées d’écume (basse, moyenne, haute) et faibles vagues, cinq entrées de marais (très ouvert, ouvert, ouvert ombré, bord, bord ombré) et trois de plage (large, simple, ombrée). La ligne du haut nomme l’entrée sous le curseur. Hauteurs et type de sol ne changent pas ; mer et vagues figées peuvent ne pas s’animer comme de l’eau réelle.'
+castle_player_transfer: 'Transférer les biens d’un joueur à un autre'
+castle_player_transfer_tooltip: 'Ajoute au-dessus du menu Donjons un panneau : « Move all of player A to player B ». Cliquez sur les deux premiers boutons pour choisir les joueurs, puis sur Move. Cela exécute l’étape de cession des événements de scénario du jeu : unités, bâtiments, donjon, murs, douves et autres objets du joueur A passent au joueur B. Le seigneur, la dame et le bouffon suivent si le joueur B n’a pas de seigneur ; sinon ils partent comme en jeu. L’or, les stocks et la popularité ne sont pas transférés. Un clic sur Annuler annule l’opération.'
+water_any_height: 'Douves, plage et marais à toute hauteur'
+water_any_height_tooltip: 'Dans l’éditeur de cartes, douves, plage et marais conservent la hauteur du sol lors de la pose : le jeu ne baisse plus douves et plage à 0 ni ne fixe le marais à 8, et les douves ne sont plus refusées au-dessus de la hauteur 12. Le marais s’affiche comme marais à toute hauteur, non comme sable, dans l’éditeur et en partie tant que ce module est actif (avec « Le marais élevé ressemble à de la terre, sans rochers » activé : seulement jusqu’à la hauteur 8). Sans le module, le jeu affiche ces cases comme d’habitude : le marais sous la hauteur 8 comme terrain bas simple. Combler des douves ne les relève plus à 8. Une case « Keep ground height » au-dessus du menu Eau (aussi pour marais et plage) active ou coupe cet effet pendant l’édition ; décochée, le jeu règle les hauteurs comme toujours. Les unités peuvent traverser le marais en hauteur et aucun rocher n’y apparaît.'
+water_swamp_unmodded: 'Le marais élevé ressemble à de la terre, sans rochers'
+water_swamp_unmodded_tooltip: 'Nécessite « Douves, plage et marais à toute hauteur ». Le marais au-dessus de la hauteur 8 ressemble à un sol sableux simple, comme dans le jeu sans mod, tout en restant du marais. Il a le même aspect dans l’éditeur et en partie, avec ou sans ce module. Aucun rocher n’y apparaît et les unités peuvent le traverser. L’éditeur supprime aussi les marques rocheuses laissées par les pentes raides sur un marais déjà présent (les cases avec un vrai rocher restent inchangées) : ouvrez la carte dans l’éditeur et réenregistrez-la. Si elle est réenregistrée dans un éditeur sans ce module, le marais sur forte pente retrouve des rochers. Désactivé, ce module affiche le marais élevé avec son image de marais.'

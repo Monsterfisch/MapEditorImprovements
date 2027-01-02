@@ -157,6 +157,17 @@ local function dwordList(values)
   return list
 end
 
+-- The first and the last address of the game executable's image (framework 3.0.8).
+local imageFirst, imageLast
+local function mainImage()
+  if imageFirst == nil then
+    local range = ucp ~= nil and ucp.internal ~= nil and ucp.internal.getMainImageRange or nil
+    if range == nil then error(MODULE_NAME .. ": the game executable's image range is not available") end
+    imageFirst, imageLast = range()
+  end
+  return imageFirst, imageLast
+end
+
 local function jumpTo(site, target, size)
   local bytes = { 0xE9, core.itob(core.getRelativeAddress(site, target, -5)) }
   for _ = 6, size do bytes[#bytes + 1] = 0x90 end
@@ -179,6 +190,7 @@ return {
   writeCString = writeCString,
   dwordList = dwordList,
   jumpTo = jumpTo,
+  mainImage = mainImage,
   rd32 = rd32,
   rd16 = rd16,
   rd8 = rd8,

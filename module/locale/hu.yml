@@ -22,22 +22,22 @@ trees_plant_variants: "Cserjeszínek és kaktuszképek"
 trees_plant_variants_tooltip: "Cserje vagy kaktusz kiválasztásakor a Növényzetben megjelenik egy sor a cserje mind a 10 színével vagy a kaktusz minden képével, és Véletlen."
 trees_plant_colours: "Színsor fákhoz és kaktuszokhoz"
 trees_plant_colours_tooltip: "Fa vagy kaktusz kiválasztásakor a Növényzetben fölötte megjelenik egy sor: Alapértelmezett (a játék színe), 1–10. szín vagy Véletlen."
-trees_dead_stay: "Dead trees stay"
-trees_dead_stay_tooltip: 'Adds a Not despawning entry to the panel of dead trees (the two largest growth stages, and the dead apple tree): such a tree never disappears, also in games without this module. The other entries keep the usual lifetime.'
-trees_dead_timer: 'Dead trees with a set lifetime'
-trees_dead_timer_tooltip: 'Adds a dead tree entry with a slider (1-300 game months) to the panel of a dead tree: the tree disappears after that time, also in games without this module.'
-trees_stumps: "Tree stumps"
-trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
-trees_apple_variants: "Apple tree colours and stump"
-trees_apple_variants_tooltip: "Choosing the apple tree in Vegetation shows a row with its 7 colour variants, an apple tree stump and ? (the game's own choice)."
-trees_young_apple: 'Small apple tree tile'
-trees_young_apple_tooltip: 'Adds the farm''s small apple tree to the end of the apple tree row, as a frozen tile (with an invisible rock, so it stays, also without this module). It behaves like the farm tile panel''s entry; the castle menu''s Delete tool removes it. Needs "Apple tree colours and stump".'
-trees_dead_pictures: 'Dead tree stages look different'
-trees_dead_pictures_tooltip: 'The cursor preview and the tree panel show the standing dead tree for growth stage 6 and the fallen one for stage 7, as the map does with "Show standing dead trees separately" on (Interface visual fixes). Without that fix they stay as the game draws them.'
-trees_plant_ticks: "Tick boxes for random plants"
-trees_plant_ticks_tooltip: "The shrub, cactus and apple tree rows get a tick box on each picture. With some ticked, each plant placed is one of them at random."
-trees_stage_hint: "Growth stage 5 hint"
-trees_stage_hint_tooltip: "With growth stage 5 chosen, the felled tree row says that woodcutters leave such trees and that living ones go back to stage 4."
+trees_dead_stay: "A száraz fák megmaradnak"
+trees_dead_stay_tooltip: 'Not despawning bejegyzést ad a száraz fák paneljéhez (a két legnagyobb növekedési fokozat és a száraz almafa): az ilyen fa sosem tűnik el, e modul nélkül játszott meccseken sem. A többi bejegyzés megtartja a szokásos élettartamot.'
+trees_dead_timer: 'Száraz fák beállított élettartammal'
+trees_dead_timer_tooltip: 'Csúszkával (1-300 játékhónap) ellátott szárazfa-bejegyzést ad a száraz fák paneljéhez: a fa ennyi idő után eltűnik, e modul nélkül játszott meccseken sem marad tovább.'
+trees_stumps: "Fatönkök"
+trees_stumps_tooltip: "A négy fa kivágott sorának végére egy fatönk kerül. A tönkök sosem változnak, a favágók békén hagyják őket, és a tűz sem égeti el őket."
+trees_apple_variants: "Almafaszínek és tönk"
+trees_apple_variants_tooltip: "Az almafa kiválasztásakor a Növényzetben megjelenik egy sor a 7 színváltozattal, egy almafatönkkel és a ? gombbal (a játék saját választása)."
+trees_young_apple: 'Kis almafa mező'
+trees_young_apple_tooltip: 'A farm kis almafáját az almafasor végére teszi rögzített mezőként (láthatatlan sziklával, hogy e modul nélkül is megmaradjon). Úgy működik, mint a farmmező-panel eleme; a Vár menü bontóeszköze törli. Az „Almafaszínek és tönk” kell hozzá.'
+trees_dead_pictures: 'A száraz fák fokozatai eltérően néznek ki'
+trees_dead_pictures_tooltip: 'A kurzor előnézete és a fapanel a 6. növekedési fokozatnál az álló, a 7.-nél a kidőlt száraz fát mutatja, ahogy a térkép is a „Show standing dead trees separately” (Interface visual fixes) bekapcsolásával. E javítás nélkül maradnak, ahogy a játék rajzolja őket.'
+trees_plant_ticks: "Jelölőnégyzetek véletlen növényekhez"
+trees_plant_ticks_tooltip: "A bokor-, kaktusz- és almafasor minden képére jelölőnégyzet kerül. Ha több be van pipálva, minden lerakott növény véletlenszerűen azok közül kerül ki."
+trees_stage_hint: "5. növekedési fokozat megjegyzés"
+trees_stage_hint_tooltip: "Az 5. növekedési fokozatnál a kivágott fák sora jelzi, hogy a favágók békén hagyják az ilyen fákat, az élők pedig visszatérnek a 4. fokozatra."
 trees_preview: Növényzet előnézete a kurzor alatt
 trees_preview_tooltip: Normál nagyításnál mutass a térképre a választott fa vagy bokor előnézetéhez.
 trees_no_stacking: Egymásra rakott növényzet megakadályozása
@@ -50,14 +50,14 @@ textures_mask: Csak a kezdőtextúra átfestése
 textures_mask_tooltip: Kattints a bal felső félig kitöltött négyzetre, majd minden húzást a lecserélendő textúrán kezdj.
 textures_mask_by_type: Vízváltozatok kezelése egy textúraként
 textures_mask_by_type_tooltip: Bekapcsolt maszknál átfest a kezdő tenger-, folyó- vagy gázlótextúra változatai között.
-textures_mask_objects: 'Mask also for plants, rocks and animals'
-textures_mask_objects_tooltip: 'With the mask on, dragging also places trees, shrubs, rocks and animals only on the ground texture the stroke started on. Needs the mask.'
+textures_mask_objects: 'Maszk növényekhez, sziklákhoz és állatokhoz is'
+textures_mask_objects_tooltip: 'Bekapcsolt maszknál húzáskor a fák, bokrok, sziklák és állatok is csak arra a talajtextúrára kerülnek, amelyen a húzás indult. A maszk kell hozzá.'
 water_group: Víz
 water_group_descr: Folyórészletek festése Táj módban.
 water_decorations: Hab és kis hullámok a Víznél
 water_decorations_tooltip: Válassz Habot vagy Kis hullámokat a Víznél, és fesd őket folyómezőkre.
-water_waves_brush: 'Small waves on the whole brush'
-water_waves_brush_tooltip: 'Small waves are painted on every tile of the brush instead of only the middle one.'
+water_waves_brush: 'Kis hullámok a teljes ecseten'
+water_waves_brush_tooltip: 'A kis hullámok az ecset minden mezőjére rákerülnek, nem csak a középsőre.'
 water_foam_on_sea: Tengermezők átalakítása habzó folyóvá
 water_foam_on_sea_tooltip: Fess Habot a Víz menüből tengermezőkre, hogy folyóvá váljanak.
 rocks_group: Sziklák
@@ -74,16 +74,16 @@ rocks_erase_invisible: Láthatatlan sziklák törlése
 rocks_erase_invisible_tooltip: A tájradírral megtisztíthatod a láthatatlan sziklák által blokkolt mezőket.
 rocks_remove_lost: Elveszett sziklabejegyzések törlése
 rocks_remove_lost_tooltip: Kattints a Sziklák jobb alsó részén a „Remove lost rocks” gombra, hogy mezők módosítása nélkül szabadíts fel helyet.
-rocks_update_paths: 'Rocks block paths at once'
-rocks_update_paths_tooltip: 'A placed rock blocks walking right away and shows in the Connect and Path views at once, as trees do. Otherwise only after something nearby changes or the map is saved and loaded.'
+rocks_update_paths: 'A sziklák azonnal elzárják az utat'
+rocks_update_paths_tooltip: 'A lerakott szikla a fákhoz hasonlóan azonnal elzárja a járást, és rögtön látszik a Kapcsolat és Útvonal nézetekben. Enélkül csak közeli változás vagy mentés és betöltés után.'
 heights_group: Magasságok
 heights_group_descr: Terep formálása Táj módban.
 heights_max_height: Max. magasság a Magasságoknál
 heights_max_height_tooltip: Válaszd a „Max Height” gombot a Min. magasság mellett, hogy az ecset alatt maximálisra emeld a talajt.
 heights_tool_options: Magasságecset vezérlői
 heights_tool_options_tooltip: Válassz egy Magasságok eszközt a tartomány, erősség, terepvédelem és sziklakezelés beállításához a menü felett.
-heights_pick: 'Pick heights from the map'
-heights_pick_tooltip: 'Adds Pick from tile buttons to the height tools: click one, then a tile, and its height goes to the slider. Needs the height brush controls.'
+heights_pick: 'Magasságok átvétele a térképről'
+heights_pick_tooltip: 'Pick from tile gombokat ad a magasságeszközökhöz: kattints egy gombra, majd egy mezőre, és annak magassága a csúszkára kerül. A magasságecset vezérlői kellenek hozzá.'
 heights_invert_key: Lenyomva tartva megfordítja a Kiegyenlítést
 heights_invert_key_tooltip: A Kiegyenlítés eszköznél tartsd lenyomva ezt a billentyűt a terep érdesítéséhez, majd engedd fel, ha ismét simítani szeretnél. A Custom Hotkeys modullal a betű- és F-billentyűt a Beállítások > Egyéni gyorsbillentyűk alatt módosíthatod.
 heights_absolute: 'Beállított magasságok és előbeállítások'
@@ -136,7 +136,7 @@ castle_moat_removal_keeps_ground_tooltip: A várárok eltávolítása visszaadja
 castle_moat_any_height: "Állandó várárok bármilyen magasságon"
 castle_moat_any_height_tooltip: "A „Várárok típusának választása” kell hozzá. Az állandó várárok emelt talajra is tehető; a talaj 8-cal lejjebb kerül (legalább 0-ig) 0 helyett."
 castle_moat_dug_keep_ground: "Ásott várárok a talaj megtartásával"
-castle_moat_dug_keep_ground_tooltip: 'Needs Choose the moat type. A Dug (keep ground) entry next to Dug digs moat without clearing the ground textures underneath.'
+castle_moat_dug_keep_ground_tooltip: 'A „Várárok típusának választása” kell hozzá. A Dug melletti Dug (keep ground) elem úgy ás várárkot, hogy nem törli alatta a talajtextúrákat.'
 herds_group: Csordák
 herds_group_descr: Csordák és madarak kezelése Táj módban.
 herds_panel: Csordaméret és viselkedés
@@ -214,12 +214,12 @@ menu_group: Szerkesztő viselkedése
 menu_group_descr: A szerkesztő megjelenítési és újrarajzolási viselkedését szabályozza.
 menu_compass: Észak megjelenítése a szerkesztőben
 menu_compass_tooltip: Olvasd le északot a bal felső rögzített iránytűről (bekapcsolt Visszavonás/Újra alatt).
-menu_compass_click: 'Turn the map with the compass'
-menu_compass_click_tooltip: 'Left-click the compass at the top left to turn the map counterclockwise, right-click it to turn clockwise. Needs the compass.'
-menu_tree_growth: 'Tree growth button'
-menu_tree_growth_tooltip: 'Adds a button under the compass that lets the trees grow, spread and die in the map editor. It is switched off whenever a map is loaded.'
-menu_option_panels: 'Options in a panel of their own'
-menu_option_panels_tooltip: 'Vegetation and Rocks show their check boxes and the Remove lost button with names in a small panel between the menu and the variants.'
+menu_compass_click: 'Térkép forgatása az iránytűvel'
+menu_compass_click_tooltip: 'Bal kattintás a bal felső iránytűre az óramutatóval ellentétesen, jobb kattintás az óramutató irányába forgatja a térképet. Az iránytű kell hozzá.'
+menu_tree_growth: 'Fanövekedés gomb'
+menu_tree_growth_tooltip: 'Az iránytű alá egy gombot tesz, amellyel a fák nőhetnek, terjedhetnek és elszáradhatnak a térképszerkesztőben. Térkép betöltésekor mindig kikapcsol.'
+menu_option_panels: 'Beállítások külön panelen'
+menu_option_panels_tooltip: 'A Növényzet és a Sziklák jelölőnégyzetei és az elveszett bejegyzéseket törlő gomb névvel együtt egy kis panelen jelennek meg a menü és a változatok között.'
 menu_compass_turn: Ctrl megfordítja a térkép forgatását
 menu_compass_turn_tooltip: Nyisd meg a jobb kattintásos gyűrűt, és tartsd lenyomva a Ctrl-t az iránytűre húzva az óramutatóval ellentétes forgatáshoz.
 menu_dust_clouds: Porfelhő-összeomlások megelőzése
@@ -260,8 +260,8 @@ map_settings_menu: Bővített térképbeállítások
 map_settings_menu_tooltip: Nyomd meg az „Alt+,” billentyűkombinációt. Húzd a „Map size” csúszkát, majd engedd el a méret alkalmazásához. A „Map Settings” gomb a „Térképre” fölött alapértelmezés szerint látható.
 map_settings_extreme_maps: "Extreme és normál térképek"
 map_settings_extreme_maps_tooltip: "A Crusader Extreme-ben a szerkesztő Térkép mentése ablaka „Mentés (nem Extreme)” gombot kap a Mentés (mostantól „Mentés (Extreme)”) fölé: a térképet úgy menti, hogy a normál Crusader betölthesse. A nem férő egységek és tárgyak figyelmeztetés után kimaradnak. A normál Crusaderben egy Extreme térkép betöltése előbb rákérdez, majd betöltéskor átalakítja; a fájl változatlan marad."
-map_settings_export_copy: "Export copy when saving maps"
-map_settings_export_copy_tooltip: "The editor's Save dialog gets a check box 'Export to: Maps' (Extreme) or 'Export to: MapsExtreme' (Crusader). Ticked, each saved map is also copied into that folder. If a map of that name is there, you choose: replace it, skip it or append a number (_E1, _E2, ...). The box is off after loading a map."
+map_settings_export_copy: "Exportmásolat készítése térkép mentésekor"
+map_settings_export_copy_tooltip: "A szerkesztő Mentés ablaka „Export to: Maps” (Extreme) vagy „Export to: MapsExtreme” (Crusader) négyzetet kap. Bepipálva minden mentett térkép abba a mappába is átmásolódik. Ha már van ott ilyen nevű térkép, választhatsz: felülírás, kihagyás vagy számozás (_E1, _E2, ...). Térkép betöltése után a pipa eltűnik."
 map_settings_size_refresh: Kisebb térképek azonnali alkalmazása
 map_settings_size_refresh_tooltip: Szerkesztés közben azonnal alkalmazza a kisebb térképméretet, és rögtön látszanak az új szélek.
 map_settings_camera_edge: Teljes térképszél megjelenítése
@@ -364,20 +364,20 @@ castle_menus_in_games: 'Egység- és rommenük játékban'
 castle_menus_in_games_tooltip: 'Az építési menü játék közben is mutatja a szerkesztő európai egység, arab egység és rom füleit, teszteléshez. Csak egyjátékos módban.'
 castle_player_select_in_games: 'Játékos választása játékban'
 castle_player_select_in_games_tooltip: 'Egy címer a tanácsadó csuklyáján a minitérkép felett játék közben megmutatja a szerkesztő játékoscímereit. Egy címerre kattintva azzal a játékossal játszol. Csak egyjátékos módban.'
-castle_in_games_spectating_only: 'Only while spectating'
-castle_in_games_spectating_only_tooltip: 'The unit and ruin menus and Select Player show in games only while spectator mode (UCP2''s or Spectator Switch''s) is on. Off: in every single player game.'
+castle_in_games_spectating_only: 'Csak nézői módban'
+castle_in_games_spectating_only_tooltip: 'Az egység- és rommenük, valamint a Játékos választása játék közben csak akkor látszanak, ha a nézői mód (UCP2 vagy Spectator Switch) be van kapcsolva. Kikapcsolva: minden egyjátékos meccsben.'
 menu_hide_new_ui: 'Új gombok elrejtése a menüvel'
 menu_hide_new_ui_tooltip: 'Amikor a Tab elrejti a menüt, elrejti a Visszavonás/Újra gombokat, az iránytűt, az épületforgatási listát és az aktív várpajzsokat is.'
 menu_hide_occupation_icons: 'Munkásikonok elrejtése a menüvel'
 menu_hide_occupation_icons_tooltip: 'Amikor a Tab elrejti a menüt, elrejti az alvó vagy munkás nélküli munkahelyek feletti ikonokat is.'
 textures_ruins: 'Rom-talajtextúrák'
 textures_ruins_tooltip: 'A Textúrák menü fölé Fa romok és Kő romok panelt ad. Az aktuális ecsettel festik fel a lerombolt épületek után maradó talajt.'
-textures_ruins_remove: 'Remove ruin ground'
-textures_ruins_remove_tooltip: 'Adds Remove ruins to the ruin ground entries: it takes wooden and stone ruin ground off again. Needs the ruin ground textures.'
-textures_ruins_hover: 'Choose the ruin ground''s hover text'
-textures_ruins_hover_tooltip: 'Adds a list of buildings to the ruin ground entries: which building the painted ground says stood there. None only stays without a text while this module is on. Needs the ruin ground textures.'
-textures_burnt_ground: 'Burnt ground'
-textures_burnt_ground_tooltip: 'Adds Burnt ground to the panel above the Textures menu. A click paints one patch of burnt ground (tile_burnt, 64 tiles) under the mouse, for the current view direction. Each tile gets an invisible rock so it stays, also without this module. Tiles with buildings, water or rocks are skipped.'
+textures_ruins_remove: 'Romtalaj eltávolítása'
+textures_ruins_remove_tooltip: 'Remove ruins elemet ad a romtalajhoz, amely újra eltávolítja a fa- és kőromtalajt. A rom-talajtextúrák kellenek hozzá.'
+textures_ruins_hover: 'Romtalaj lebegő szövegének választása'
+textures_ruins_hover_tooltip: 'Épületlistát ad a romtalajhoz: milyen épület állt ott a lebegő szöveg szerint. A None csak e modul bekapcsolásakor marad szöveg nélkül. A rom-talajtextúrák kellenek hozzá.'
+textures_burnt_ground: 'Megperzselt talaj'
+textures_burnt_ground_tooltip: 'Burnt ground elemet ad a Textúrák menü feletti panelhez. Egy kattintás egy folt megperzselt talajt (tile_burnt, 64 mező) fest az egér alá, az aktuális nézetirányhoz igazodva. Minden mező láthatatlan sziklát kap, hogy e modul nélkül is megmaradjon. Az épülettel, vízzel vagy sziklával foglalt mezők kimaradnak.'
 castle_destroy: 'Épületek lerombolása a bontóeszközzel'
 castle_destroy_tooltip: 'Az alábbi billentyű lenyomva tartása közben a bontóeszköz ellenségként rombolja le az épületeket: nincs visszatérítés és romok maradnak. Ilyenkor minden játékos épületén működik.'
 castle_destroy_key: 'Leromboláshoz nyomva tartandó billentyű'
@@ -385,83 +385,83 @@ key_left_shift: 'Bal Shift'
 key_right_shift: 'Jobb Shift'
 brushes_shapes: 'Ecsetformák'
 brushes_shapes_tooltip: 'A menü fölé Ecsetforma listát ad a magasság-, textúra- és vízeszközökhöz meg a pipettához: rombusz, négyzet, kör, plusz vagy X. Minden eszköz megőrzi a saját formáját.'
-brushes_smooth_line: 'Smooth line across drag'
-brushes_smooth_line_tooltip: 'The Line across drag brush turns smoothly with the way you drag instead of jumping between straight and diagonal. An Angle to the drag slider above the menu sets how it lies: 90 is square to the drag, 30 is 30 degrees to it, 0 and 180 lie along it.'
-brushes_fill_gaps: 'No gaps in dragged lines'
-brushes_fill_gaps_tooltip: 'While you drag one of the line brushes (vertical, horizontal, diagonal, across drag), every tile the line passes between two mouse positions is painted too, so fast drags leave no gaps.'
+brushes_smooth_line: 'Sima vonal a húzásra merőlegesen'
+brushes_smooth_line_tooltip: 'A „Line across drag” ecset finoman fordul a húzás irányával, nem ugrik egyenes és átlós között. A menü feletti szögcsúszka állítja a dőlését: 90 merőleges a húzásra, 30 ahhoz 30 fokos, 0 és 180 a húzás mentén fekszik.'
+brushes_fill_gaps: 'Hézagok nélküli húzott vonalak'
+brushes_fill_gaps_tooltip: 'Bármelyik vonalecset (függőleges, vízszintes, átlós, húzásra merőleges) húzásakor a két egérpozíció között érintett minden mező befestődik, így gyors húzásnál sem marad hézag.'
 brushes_chance: 'Véletlen ecsetesély'
 brushes_chance_tooltip: 'A menü fölé Véletlen esély csúszkát (1-100%) ad ugyanezekhez az eszközökhöz. 100% alatt az ecset alatti minden mezőt csak ilyen eséllyel fest be.'
-brushes_moat: 'Brush settings for moats'
-brushes_moat_tooltip: 'The moat tools get brush sizes 1-7, a shape and a density above the menu. Needs brush shapes or the random chance.'
-brushes_sync: 'Sync brush settings between tools'
-brushes_sync_tooltip: 'Adds a check box to the brush settings. While it is ticked, all tools share one shape and density.'
+brushes_moat: 'Ecsetbeállítások várárkokhoz'
+brushes_moat_tooltip: 'A várárokeszközök 1–7-es ecsetméretet, formát és sűrűséget kapnak a menü felett. Ecsetformák vagy véletlen ecsetesély kell hozzá.'
+brushes_sync: 'Ecsetbeállítások szinkronizálása az eszközök között'
+brushes_sync_tooltip: 'Jelölőnégyzetet ad az ecsetbeállításokhoz. Bepipálva minden eszköz ugyanazt a formát és sűrűséget használja.'
 brushes_size_keys: 'Ecsetméret-billentyűk'
-brushes_size_keys_tooltip: 'Two keys (chosen below) make the brush smaller and larger, wrapping around like the brush button.'
-brushes_diagonal_rulers: 'Diagonal rulers'
-brushes_diagonal_rulers_tooltip: 'The ruler button gets two more modes: tools only work along the map diagonal that runs up and down on screen, or along the one that runs left to right.'
-brushes_ruler_key: 'Ruler mode hotkey'
-brushes_ruler_key_tooltip: 'A key (chosen below) changes the ruler mode like a click on the ruler button.'
-trees_remove_lost: 'Remove lost shrubs button'
-trees_remove_lost_tooltip: 'Adds a button to the vegetation menu that removes shrubs and trees the map lists but no tile shows, like the lost rocks button.'
-eraser_walls: 'Erase walls'
-eraser_walls_tooltip: 'Adds a "Walls" eraser choice: it only removes walls of any height (crenellated ones too) and stairs, of any player.'
-eraser_entities: 'Erase entities'
-eraser_entities_tooltip: 'Adds an "Entities" eraser choice: it only removes flags, braziers, skulls and effects (fire, smoke, clouds), of any player. "All" takes them too. Birds stay with "Animals".'
-map_settings_hide_button: 'Hide Map Settings button while open'
-map_settings_hide_button_tooltip: 'The Map Settings button disappears while the Map Settings menu is open.'
-map_settings_freebuild_name: 'Freebuild name'
-map_settings_freebuild_name_tooltip: 'The Map Settings menu says "Freebuild" instead of "Just Build".'
-castle_rotation_moved: 'Rotation list on the right'
-castle_rotation_moved_tooltip: 'The Rotation list sits on the right, above the building counts, and is wide enough for "Rotation: Location based".'
-castle_rotation_no_place: 'Rotation list never places'
-castle_rotation_no_place_tooltip: 'Choosing an entry of the Rotation list never places the chosen building or unit on the map behind it.'
-castle_barrier_picture: '1x1 ruin picture'
-castle_barrier_picture_tooltip: 'The 1x1 ruin button (the Barrier, bottom right of the Ruins menu) shows the ruin itself instead of the no-entry sign.'
-castle_ruin_sizes: 'Ruin sizes in the text'
-castle_ruin_sizes_tooltip: 'The text of a ruin button gets its size, for example "Ruins (2x2)".'
-castle_variant_counts: 'Variant counts on buttons'
-castle_variant_counts_tooltip: 'Buttons that have variants show how many in a small box at their top right corner.'
-castle_keep_bases: 'Full keep choice'
-castle_keep_bases_tooltip: 'The keep panel starts with the whole keep (with campfire and stockpile), as the game places it.'
-castle_farm_tiles: 'Farm tile panel'
-castle_farm_tiles_tooltip: 'The farms menu gets a panel above it with every farm field tile (wheat, dairy fences, young apple tree, hops). Choose one and click or drag on the map to paint it, tile by tile, with a preview under the mouse. Each painted tile also gets an invisible rock, so the picture stays (also without this module).'
-castle_farm_tiles_random: 'Farm tile panel: random tiles'
-castle_farm_tiles_random_tooltip: 'Each tile in the farm tile panel gets a check box. With one or more ticked, every tile painted is one of the ticked tiles, chosen at random. Needs the farm tile panel.'
-castle_farm_tiles_delete: 'Delete tool removes farm tiles'
-castle_farm_tiles_delete_tooltip: 'The castle menu''s Delete tool also removes farm tiles painted with the farm tile panel (with their invisible rock), so you do not need the landscape eraser for them.'
-castle_stone_piles: 'Standalone quarry stone pile'
-castle_stone_piles_tooltip: 'Choosing the quarry shows a panel with the quarry and a quarry stone pile on its own. Clicking the stone pile opens a list of stone counts (1-48): new piles placed with it hold that many stones.'
-castle_quarry_rotation: 'Quarry stone pile follows the rotation'
-castle_quarry_rotation_tooltip: 'The Rotation list also chooses the side of a new quarry on which its stone pile is placed.'
-castle_random_ruins: 'Random ruin button'
-castle_random_ruins_tooltip: 'The Ruins menu gets a "Random ruin of this size" button. While it is on, every click on the map with a ruin chosen places that ruin and then chooses another ruin of the same size at random for the next click.'
-castle_unit_colour_above: 'Unit color panel above the menu'
-castle_unit_colour_above_tooltip: 'The unit display player panel sits above the menu where the other panels go, with its text above the crests.'
-castle_crenel_panels_left: 'Crenellation panel further left'
-castle_crenel_panels_left_tooltip: 'The crenellated wall panel moves further left, clear of the building counts.'
-key_left_ctrl: 'Left Ctrl'
-key_right_ctrl: 'Right Ctrl'
-key_oem_102: '"<" (the key left of Y or Z)'
-key_shift_oem_102: '">" (Shift + "<")'
-brushes_smaller_key: 'Key: smaller brush'
-brushes_smaller_key_tooltip: 'The key that makes the brush smaller. With Custom Hotkeys it can also be changed there.'
-brushes_larger_key: 'Key: larger brush'
-brushes_larger_key_tooltip: 'The key that makes the brush larger. With Custom Hotkeys it can also be changed there.'
-brushes_ruler_mode_key: 'Key: switch ruler mode'
-brushes_ruler_mode_key_tooltip: 'The key that switches the ruler mode (needs Custom Hotkeys, where it can also be changed).'
-textures_frozen_ground: 'Frozen ground textures panel'
-textures_frozen_ground_tooltip: 'Adds a panel above the Textures menu with ground pictures the game has but never paints. Top row: dark rocks, dark rocks in shade, overgrown rubble, an axe on the ground (tile_flatties 26). Second row: the eight parts of the scorched patch (tile_burnt). The three rows below hold Stronghold 1''s stony ground (tile_land_and_stones), left to right from low to high ground: plain, half shade, full shade. Each tile gets a random picture from the entry and an invisible rock, so it stays, also without this module. Heights do not change. The castle menu''s Delete tool removes these tiles again.'
-castle_frozen_gate_tiles: 'Frozen defensive tiles panel'
-castle_frozen_gate_tiles_tooltip: 'Adds a panel above the gatehouses menu while none of its buildings is chosen. It holds single-tile pictures to paint as frozen tiles: wall tops (random), wall tops in shade (random), the crenellated wall top, four stair tops, the drawbridge''s stone slab and corner boulder, open and covered killing pits (random), pitch ditch (random), moat, moat in shade, palisade spike tops (random) and five wooden stairs. Each tile gets an invisible rock so it stays, also without this module. The castle menu''s Delete tool removes them again.'
-castle_building_part_tiles: 'Barracks and mercenary post panel'
-castle_building_part_tiles_tooltip: 'While the barracks or the mercenary post is chosen, a panel above the menu offers the building itself, plus the tall wooden pole and the archery target from its parade grounds and four unused barracks tiles as single frozen tiles (with an invisible rock, so they stay, also without this module). The castle menu''s Delete tool removes these tiles again.'
-castle_effect_panel: 'Flags and effects panel'
-castle_effect_panel_tooltip: 'While a flag or the skulls are chosen, a panel above the menu offers the four flags, skulls, brazier and five effects: oil pour, burning flames, fire explosion, steam clouds and disease clouds. Effects can go on any tile, one per tile; a new one replaces the old. They play as in a match and end by themselves; oil and flames can set things on fire. The Delete tool removes effects near the mouse too.'
-water_snow: 'Frozen water textures'
-water_snow_tooltip: 'Adds a panel "Frozen water textures" above the Water menu. Its entries paint frozen tiles: each tile gets a random picture of the entry and an invisible rock, so it stays, also without this module. Rows: open sea, sea next to beach and sea next to shore, each from no shade to full shade, plus the wave by cliffs; then snow (the river foam''s 16 frames), three foam entries (low, medium, tall) and faint waves, five swamp entries (wide open, open, open shaded, edge, edge shaded) and three beach entries (wide, plain, shaded). The entry under the mouse is named in the panel''s top line. Heights and the ground type do not change; frozen sea and waves may not move like real water.'
-castle_player_transfer: 'Move a player''s things to another player'
-castle_player_transfer_tooltip: 'Adds a panel above the keeps menu: "Move all of player A to player B". Click the first two buttons to pick the players, then Move. It runs the game''s own cede step from the scenario events: the units, buildings, keep, walls, moats and other objects of player A become player B''s. The lord, lady and jester move too when player B has no lord of its own; otherwise they leave, as in the game. Gold, goods counts and popularity are not moved. One click on Undo takes it back.'
-water_any_height: 'Moat, beach and swamp on any height'
-water_any_height_tooltip: 'In the map editor, moat, beach and swamp keep the ground''s height when placed: the game no longer lowers moat to 0, beach to 0 or sets swamp to 8, and moat is no longer refused above height 12. Swamp shows as swamp at any height, not as sand, in the editor and in games, as long as this module is on (with "High swamp looks like dirt, without rocks" on: only up to height 8). Without it the game shows these tiles as it always does: swamp below height 8 as plain low ground. Filling a moat no longer raises it to 8. A Keep ground height check box above the Water menu (also for swamp and beach) switches this off and on while editing; off, the game sets the heights as it always does. Units can walk over swamp on high ground, and no rocks appear on it.'
-water_swamp_unmodded: 'High swamp looks like dirt, without rocks'
-water_swamp_unmodded_tooltip: 'Needs "Moat, beach and swamp on any height". Swamp above height 8 looks like plain sandy ground, as in the unmodded game, but is still swamp. It looks the same in the editor and in games, with and without this module. No rocks appear on it and units can cross it. The map editor also removes the rocky marks steep places left on swamp already on a map (tiles with a real rock on them stay as they are): open the map in the editor and save it again. If the map is saved again in an editor without this module, swamp at steep drops gets rocks. Off, this module shows high swamp with the swamp picture.'
+brushes_size_keys_tooltip: 'Két (alább megadott) billentyű kicsinyíti és nagyítja az ecsetet, az ecsetgombhoz hasonlóan körbeérve.'
+brushes_diagonal_rulers: 'Átlós vonalzók'
+brushes_diagonal_rulers_tooltip: 'A vonalzógomb két új módot kap: az eszközök csak a képernyőn függőleges vagy a vízszintes térképátló mentén működnek.'
+brushes_ruler_key: 'Vonalzómód gyorsbillentyűje'
+brushes_ruler_key_tooltip: 'Egy (alább megadott) billentyű úgy váltja a vonalzómódot, mint a vonalzógombra kattintás.'
+trees_remove_lost: 'Elveszett bokrok törlése gomb'
+trees_remove_lost_tooltip: 'A Növényzet menühöz ad egy gombot, amely eltávolítja a térképen nyilvántartott, de mezőn nem látható bokrokat és fákat, az elveszett sziklák gombjához hasonlóan.'
+eraser_walls: 'Falak törlése'
+eraser_walls_tooltip: '„Walls” opciót ad a radírhoz: csak bármilyen magasságú falakat (pártázatosokat is) és lépcsőket töröl, bármely játékosét.'
+eraser_entities: 'Entitások törlése'
+eraser_entities_tooltip: '„Entities” opciót ad a radírhoz: csak zászlókat, tűzkosarakat, koponyákat és effekteket (tűz, füst, felhők) töröl, bármely játékosét. A „Mind” ezeket is törli. A madarak az „Állatok” között maradnak.'
+map_settings_hide_button: 'Map Settings gomb elrejtése nyitott menünél'
+map_settings_hide_button_tooltip: 'A Map Settings gomb eltűnik, amíg a Térképbeállítások menü nyitva van.'
+map_settings_freebuild_name: 'Freebuild név'
+map_settings_freebuild_name_tooltip: 'A Térképbeállítások menüben „Just Build” helyett „Freebuild” szerepel.'
+castle_rotation_moved: 'Forgatási lista a jobb oldalon'
+castle_rotation_moved_tooltip: 'A Rotation lista a jobb oldalon, az épületszámlálók felett áll, és elég széles a „Rotation: Location based” felirathoz.'
+castle_rotation_no_place: 'A forgatási lista sosem rak le'
+castle_rotation_no_place_tooltip: 'A Rotation lista egy elemére kattintva sosem kerül le a kiválasztott épület vagy egység a mögötte lévő térképre.'
+castle_barrier_picture: '1x1-es rom képe'
+castle_barrier_picture_tooltip: 'Az 1x1-es rom gombja (az Akadály, a Romok menü jobb alsó sarkában) a behajtani tilos tábla helyett magát a romot mutatja.'
+castle_ruin_sizes: 'Romméretek a szövegben'
+castle_ruin_sizes_tooltip: 'A romgombok szövegébe bekerül a méretük, például „Ruins (2x2)”.'
+castle_variant_counts: 'Változatszám a gombokon'
+castle_variant_counts_tooltip: 'A több változattal rendelkező gombok jobb felső sarkában egy kis mező mutatja a változatok számát.'
+castle_keep_bases: 'Teljes vártorony opció'
+castle_keep_bases_tooltip: 'A vártorony-panel a teljes vártoronnyal (tábortűzzel és raktárral) kezdődik, ahogy a játék lerakja.'
+castle_farm_tiles: 'Farmmező-panel'
+castle_farm_tiles_tooltip: 'A farmok menüje fölé panel kerül minden szántómezővel (búza, tejgazdaság kerítései, fiatal almafa, komló). Válassz egyet, és kattintással vagy húzással fesd mezőnként, kurzor alatti előnézettel. Minden befestett mező láthatatlan sziklát is kap, hogy a kép megmaradjon (e modul nélkül is).'
+castle_farm_tiles_random: 'Farmmező-panel: véletlen mezők'
+castle_farm_tiles_random_tooltip: 'A farmmező-panel minden mezője jelölőnégyzetet kap. Egy vagy több bepipálása esetén minden befestett mező véletlenszerűen közülük kerül ki. A farmmező-panel kell hozzá.'
+castle_farm_tiles_delete: 'A bontóeszköz törli a farmmezőket'
+castle_farm_tiles_delete_tooltip: 'A Vár menü bontóeszköze a farmmező-panellel festett mezőket is eltávolítja (láthatatlan sziklájukkal együtt), így nincs szükség a tájradírra.'
+castle_stone_piles: 'Önálló kőbánya-kőhalom'
+castle_stone_piles_tooltip: 'A kőbánya kiválasztásakor egy panelen megjelenik a kőbánya és egy önálló kőhalom. A kőhalomra kattintva megnyílik a kődarabszám-lista (1–48): az új halmok ennyi követ tartalmaznak.'
+castle_quarry_rotation: 'A kőhalom követi a kőbánya forgatását'
+castle_quarry_rotation_tooltip: 'A Rotation lista azt is meghatározza, hogy egy új kőbánya melyik oldalára kerüljön a kőhalma.'
+castle_random_ruins: 'Véletlen rom gomb'
+castle_random_ruins_tooltip: 'A Romok menü kap egy „Random ruin of this size” gombot. Bekapcsolva minden térképre kattintás lerakja a választott romot, majd véletlenszerűen másik azonos méretű romot választ a következő kattintáshoz.'
+castle_unit_colour_above: 'Egységszín-panel a menü felett'
+castle_unit_colour_above_tooltip: 'Az egységek megjelenített játékosszínének panelje a többi panel helyére, a menü fölé kerül, a szövegével a címerek felett.'
+castle_crenel_panels_left: 'Pártázatpanel balrább'
+castle_crenel_panels_left_tooltip: 'A pártázatos falak panelje balrább tolódik, el az épületszámlálóktól.'
+key_left_ctrl: 'Bal Ctrl'
+key_right_ctrl: 'Jobb Ctrl'
+key_oem_102: '„<” (az Y vagy Z melletti bal oldali billentyű)'
+key_shift_oem_102: '„>” (Shift + „<”)'
+brushes_smaller_key: 'Billentyű: kisebb ecset'
+brushes_smaller_key_tooltip: 'Az ecsetet kicsinyítő billentyű. A Custom Hotkeys modullal ott is módosítható.'
+brushes_larger_key: 'Billentyű: nagyobb ecset'
+brushes_larger_key_tooltip: 'Az ecsetet nagyító billentyű. A Custom Hotkeys modullal ott is módosítható.'
+brushes_ruler_mode_key: 'Billentyű: vonalzómód váltása'
+brushes_ruler_mode_key_tooltip: 'A vonalzómódot váltó billentyű (Custom Hotkeys szükséges, ott is módosítható).'
+textures_frozen_ground: 'Rögzített talajtextúrák panelje'
+textures_frozen_ground_tooltip: 'A Textúrák menü fölé egy panelt ad olyan talajképekkel, amelyek benne vannak a játékban, de sosem festi őket. Felső sor: sötét sziklák, árnyékos sötét sziklák, benőtt törmelék, fejsze a földön (tile_flatties 26). Második sor: a megperzselt folt nyolc része (tile_burnt). Az alsó három sorban a Stronghold 1 köves talaja (tile_land_and_stones) látható, balról jobbra az alacsonytól a magas talajig: sima, félárnyékos, teljes árnyékos. Minden mező véletlen képet és láthatatlan sziklát kap, hogy e modul nélkül is megmaradjon. A magasságok nem változnak. A Vár menü bontóeszköze törli ezeket a mezőket.'
+castle_frozen_gate_tiles: 'Rögzített védelmi mezők panelje'
+castle_frozen_gate_tiles_tooltip: 'A Kapuházak menü fölé tesz panelt, amíg egyik épülete sincs kiválasztva. Egymezős képeket kínál rögzített mezőként festéshez: faltetők (véletlen), árnyékos faltetők (véletlen), pártázatos faltető, négy lépcsőtető, a felvonóhíd kőlapja és sarokköve, nyitott és fedett csapdaveremek (véletlen), szurokárok (véletlen), várárok, árnyékos várárok, cölöpfal hegyei (véletlen) és öt falépcső. Minden mező láthatatlan sziklát kap, hogy e modul nélkül is megmaradjon. A Vár menü bontóeszköze törli őket.'
+castle_building_part_tiles: 'Barakk és zsoldostábor panel'
+castle_building_part_tiles_tooltip: 'Amíg a barakk vagy a zsoldostábor van kiválasztva, a menü feletti panel felkínálja magát az épületet, az udvar magas faoszlopát és céltábláját, valamint négy nem használt barakkmezőt külön rögzített mezőként (láthatatlan sziklával, hogy e modul nélkül is megmaradjanak). A Vár menü bontóeszköze törli ezeket.'
+castle_effect_panel: 'Zászlók és effektek panel'
+castle_effect_panel_tooltip: 'Amíg zászló vagy koponyák vannak kiválasztva, a menü feletti panel felkínálja a négy zászlót, koponyákat, tűzkosarat és öt effektet: forró olaj, égő lángok, tűzrobbanás, gőzfelhők és pestisfelhők. Az effektek bármely mezőre tehetők, mezőnként egy; az új felülírja a régit. Úgy futnak le, mint meccs közben, és maguktól véget érnek; az olaj és a lángok meggyújthatnak dolgokat. A bontóeszköz a kurzor közeli effekteket is törli.'
+water_snow: 'Rögzített víztextúrák'
+water_snow_tooltip: '„Frozen water textures” panelt ad a Víz menü fölé. Elemei rögzített mezőket festenek: mindegyik véletlen képet és láthatatlan sziklát kap, hogy e modul nélkül is megmaradjon. Sorok: nyílt tenger, tenger part mellett és tenger partfal mellett, árnyék nélkülitől teljes árnyékig, plusz sziklai hullám; aztán hó (a folyóhab 16 képkockája), három hab (alacsony, közepes, magas) és halvány hullámok, öt mocsár (tágas nyílt, nyílt, árnyékos nyílt, szél, árnyékos szél) és három part (széles, sima, árnyékos). A kurzor alatti elem neve a panel felső sorában látható. A magasságok és talajtípus nem változnak; a rögzített tenger és hullámok esetleg nem mozognak valódi vízként.'
+castle_player_transfer: 'Egy játékos dolgainak átadása másik játékosnak'
+castle_player_transfer_tooltip: 'A Vártornyok menü fölé egy panelt ad: „Move all of player A to player B”. Az első két gombbal válaszd ki a játékosokat, majd kattints a Move gombra. A játék saját forgatókönyv-átadási lépését futtatja: A játékos egységei, épületei, vártornya, falai, várárkai és egyéb objektumai B játékoséi lesznek. Az úr, az úrnő és az udvari bolond is átkerül, ha B játékosnak nincs saját ura; különben távoznak, mint a játékban. Az arany, a készletek és a népszerűség nem kerülnek át. Egy kattintás a Visszavonásra visszaállítja.'
+water_any_height: 'Várárok, tengerpart és mocsár bármilyen magasságon'
+water_any_height_tooltip: 'A térképszerkesztőben a várárok, a part és a mocsár megtartja a talaj magasságát lerakáskor: a játék már nem süllyeszti 0-ra a várárkot és a partot, nem állítja 8-ra a mocsarat, és nem utasítja el a várárkot 12-es magasság felett. A mocsár bármilyen magasságon mocsárként látszik, nem homokként, a szerkesztőben és játékban, amíg ez a modul aktív (a „Magas mocsár földnek látszik, sziklák nélkül” opcióval csak 8-as magasságig). Enélkül a játék a szokásos módon rajzolja: a 8 alatti mocsarat sima alacsony talajként. A várárok feltöltése már nem emeli 8-ra. A Víz menü feletti „Keep ground height” négyzet (mocsárhoz és parthoz is) szerkesztés közben ki-be kapcsolja ezt; kikapcsolva a játék a megszokott magasságokat állítja be. Az egységek átkelhetnek a magas talajon lévő mocsáron, és nem jelennek meg rajta sziklák.'
+water_swamp_unmodded: 'Magas mocsár földnek látszik, sziklák nélkül'
+water_swamp_unmodded_tooltip: 'A „Várárok, tengerpart és mocsár bármilyen magasságon” kell hozzá. A 8-as magasság feletti mocsár sima homokos talajnak látszik, mint a módosítatlan játékban, de továbbra is mocsár. Ugyanúgy néz ki a szerkesztőben és játékban, e modullal és nélküle is. Nem jelennek meg rajta sziklák, és az egységek átkelhetnek rajta. A szerkesztő eltávolítja a meredek helyek által a meglévő mocsáron hagyott sziklajelöléseket is (a valódi sziklás mezők változatlanok maradnak): nyisd meg a térképet a szerkesztőben és mentsd el újra. Ha a térképet e modul nélküli szerkesztőben mentik újra, a meredek lejtőkön lévő mocsár ismét sziklákat kap. Kikapcsolva ez a modul mocsárképpel mutatja a magas mocsarat.'

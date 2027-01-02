@@ -412,11 +412,14 @@ function C.eraserMenu(M)
     entries[i] = { item = into, number = mode.number or i - 1, label = mode.label, image = eraserImage, image2 = imageOf(mode) }
   end
   local paint = makePanel(G, { counts = false }, data, panel, function(subtype)
-    if subtype ~= K.ERASER_TOOL then return {} end
+    -- the choices show once their removal patches are in (data.eraserReady, data.eraserEntities)
+    if subtype ~= K.ERASER_TOOL or not data.eraserReady then return {} end
     local list = {}
-    for i, entry in ipairs(entries) do
-      list[i] = { item = entry.item, image = entry.image, image2 = entry.image2, label = entry.label,
-        chosen = rd32(E.mode) == entry.number, minWidth = K.ERASER_ENTRY_WIDTH }
+    for _, entry in ipairs(entries) do
+      if entry.number ~= K.ERASE_ENTITIES or data.eraserEntities then
+        list[#list + 1] = { item = entry.item, image = entry.image, image2 = entry.image2, label = entry.label,
+          chosen = rd32(E.mode) == entry.number, minWidth = K.ERASER_ENTRY_WIDTH }
+      end
     end
     list.labelRoom = K.PIPETTE_LABEL_ROOM
     return list
@@ -428,12 +431,20 @@ function C.eraserMenu(M)
 end
 
 -- The eraser follows the choice: all three of its loops, in both of its functions (the brush
--- and the area version), and with All or Animals it takes seagulls too.
+-- and the area version), and with All or Animals it takes seagulls too. Returns the reason the
+-- Entities choice is off, nil when it works.
 function C.patchEraserChoice(self, G, choice, gulls, entities)
   pcall(C.eraseTables)                     -- before this patch hides them from the search
   local E = C.eraserWords()
-  local D = (gulls or entities) and C.resolveBirds(G)
-  local decorated = entities and rd32(scan(K.AOB_DESTROY_ENTITIES, "the entity removal") + K.DESTROY_ENTITIES_LAYER) or 0
+  local D, decorated, entityProblem = nil, 0, nil
+  if entities then
+    local ok, problem = pcall(function()
+      D = C.resolveBirds(G)
+      decorated = rd32(scan(K.AOB_DESTROY_ENTITIES, "the entity removal") + K.DESTROY_ENTITIES_LAYER)
+    end)
+    if not ok then entities, entityProblem = false, problem end
+  end
+  if gulls and D == nil then D = C.resolveBirds(G) end
   local sites = C.eraseSites()
   local buildings = memory.scanAll(K.AOB_ERASE_BUILDING, K.ERASE_SITES + 1)
   local units = memory.scanAll(K.AOB_ERASE_UNIT, K.ERASE_SITES + 1)
@@ -511,6 +522,7 @@ function C.patchEraserChoice(self, G, choice, gulls, entities)
   for _, patch in ipairs(patches) do
     if patch.call then C.patchCall(self, patch.site, patch.stub) else patchJump(self, patch.site, patch.size, patch.stub) end
   end
+  return entityProblem
 end
 
 -- Thin outlines around the Vegetation menu's trees (39.2): green round the ones that spread on

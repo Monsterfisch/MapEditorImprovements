@@ -172,7 +172,14 @@ local function enableMenu(self, O)
   end
   if data.eraserChoice or O.eraseGulls then
     local ok, problem = pcall(C.patchEraserChoice, self, G, data.eraserChoice, O.eraseGulls, data.eraserChoice and O.eraseEntities)
-    if not ok then
+    if ok then
+      data.eraserReady = data.eraserChoice
+      data.eraserEntities = problem == nil
+      if problem ~= nil and data.eraserChoice and O.eraseEntities then
+        log(ERROR, "The eraser's Entities choice is off.")
+        log(WARNING, tostring(problem))
+      end
+    else
       if data.eraserChoice then log(ERROR, "The eraser mode choices are off.") end
       if O.eraseGulls then log(ERROR, "Erasing flying seagulls is off.") end
       log(WARNING, tostring(problem))

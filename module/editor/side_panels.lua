@@ -17,7 +17,6 @@
   is drawn from whatever the last menu left in slot 1. That instruction is taken out.
 ]]
 local memory = require("editor.memory")
-local layout = require("editor.layout")
 
 local PATTERN = "68 ? ? ? ? B9 ? ? ? ? 89 35 ? ? ? ? E8 ? ? ? ? 68 ? ? ? ? B9 ? ? ? ? E8 ? ? ? ?"
 local FIRST, SECOND, LOADS = 1, 22, 64
@@ -26,7 +25,6 @@ local CHOICES = {
   { "74 ? 83 F8 06 74 ? 68 ? ? ? ? EB ? 68 ? ? ? ?", 8, 15 },
   { "74 ? 83 F8 06 74 ? 68 ? ? ? ? EB ? 89 35 ? ? ? ? 68 ? ? ? ?", 8, 21, 14 },   -- 14: the counter's reset
 }
-local IMAGE_FIRST, IMAGE_LAST = 0x400000, 0x800000
 
 local PLACES, SHIFT = 0xB0, 16      -- bytes after a choice that hold its two `push x`, and their difference
 
@@ -46,12 +44,18 @@ end
 
 local function nameAt(address)
   local name = core.readInteger(address)
-  return name > IMAGE_FIRST and name < IMAGE_LAST and core.readString(name) or ""
+  local first, last = memory.mainImage()
+  return name >= first and name <= last and core.readString(name) or ""
 end
 
 -- widths, military: the screen widths the plugin has a picture for. Returns the number of loads changed.
 local function enable(self, widths, military)
   if self.sidePanels then return 0 end
+  local known, problem = pcall(memory.mainImage)
+  if not known then
+    log(ERROR, "The editor's own side pictures are off: " .. tostring(problem))
+    return 0
+  end
   local names, files, changed = {}, {}, 0
   for prefix, list in pairs({ edge = widths or {}, edge_military_ = military or {} }) do
     for _, width in pairs(list) do
@@ -95,7 +99,7 @@ local function enable(self, widths, military)
     end
   end
   self.sidePanels = changed > 0
-  if changed == 0 then log(WARNING, layout.MODULE_NAME .. ": the editor's side pictures were not found") end
+  if changed == 0 then log(ERROR, "The editor's own side pictures are off: their loads were not found.") end
   return changed
 end
 

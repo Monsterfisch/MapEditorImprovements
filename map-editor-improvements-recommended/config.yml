@@ -369,7 +369,7 @@ config-sparse:
               suggested-value: true
           ruler_mode_key:
             contents:
-              suggested-value: false
+              suggested-value: 'off'
           smooth_line:
             contents:
               suggested-value: true
@@ -427,7 +427,7 @@ config-sparse:
               suggested-value: true
           export_copy:
             contents:
-              suggested-value: true
+              suggested-value: false
           size_refresh:
             contents:
               suggested-value: true

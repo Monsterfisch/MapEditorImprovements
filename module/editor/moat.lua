@@ -46,12 +46,16 @@ function C.patchMoatBrush(self)
   local count = scan(K.AOB_MOAT_BRUSH_COUNT, "the moat's tile count") + M.count
   local walk = scan(K.AOB_MOAT_BRUSH_WALK, "the moat's tiles")
   local patches = {}
-  for _, site in ipairs({ click, cursor }) do
+  local function sizeStub(site, back)
     expectBytes(site, { 0xC7, 0x05 }, "the moat's brush size")
-    patches[#patches + 1] = { site, M.sizeBytes, core.allocateAssembly(templates.moatBrushSize, {
-      GAME_MODE = gameMode, MAP_EDITOR = editor, MOAT_SIZE = C.moatSizeWord(), TARGET = rd32(site + 2),
-      BACK = site + M.sizeBytes }) }
+    return core.allocateAssembly(templates.moatBrushSize, {
+      GAME_MODE = gameMode, MAP_EDITOR = editor, MOAT_SIZE = C.moatSizeWord(), TARGET = rd32(site + 2), BACK = back })
   end
+  patches[#patches + 1] = { click, M.sizeBytes, sizeStub(click, click + M.sizeBytes) }
+  -- At the cursor the call after the size goes through the stub: UCP2-Legacy's o_engineertent
+  -- finds its place by the bytes up to that call's opcode.
+  local cursorCall = cursor + M.sizeBytes
+  local cursorStub = sizeStub(cursor, readCallTarget(cursorCall, 0, "the moat cursor"))
   patches[#patches + 1] = { preview, M.previewBytes, core.allocateAssembly(templates.moatBrushPreview, {
     GAME_MODE = gameMode, MAP_EDITOR = editor, MOAT_TOOL = K.MOAT_TOOL, REMOVE_TOOL = K.MOAT_REMOVE_TOOL,
     BACK = preview + M.previewBytes, BRUSH = preview + M.previewBrush }) }
@@ -60,6 +64,7 @@ function C.patchMoatBrush(self)
   patches[#patches + 1] = { walk, M.walkBytes, core.allocateAssembly(templates.moatBrushWalk, {
     GAME_MODE = gameMode, MAP_EDITOR = editor, MOAT = walk + M.walkBytes, BRUSH = walk + M.walkBrush }) }
   for _, P in ipairs(patches) do patchJump(self, P[1], P[2], P[3]) end
+  C.patchCall(self, cursorCall, cursorStub)
   C.moatBrushOn = true
 end
 

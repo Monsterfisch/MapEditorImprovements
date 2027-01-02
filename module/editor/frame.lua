@@ -26,7 +26,7 @@ local LOAD_ECX, LOAD_ECX_SIZE = 21, 6   -- mov ecx,[B]
 local AFTER_LOADS = 27                  -- push eax / push ecx
 local VIEWPORT = 30                     -- operand of mov ecx,viewport
 local OPCODE_LOAD_EAX = 0xA1
-local ORDER = { "grid", "editor", "brushes", "keepFire", "farmDelete" }
+local ORDER = { "grid", "editor", "brushes", "keepFire", "farmDelete", "exportAsk" }
 
 local M = {}
 local site = nil
@@ -102,6 +102,7 @@ function M.install(self)
     LOAD_B = readAddress(S.base + LOAD_ECX + 2),
     BACK = S.base + AFTER_LOADS,
     GRID = routines.grid, EDITOR = routines.editor, BRUSHES = routines.brushes, KEEPFIRE = routines.keepFire, FARMDELETE = routines.farmDelete,
+    EXPORTASK = routines.exportAsk,
   }))
   if grid then gridActivate() end
   for name in pairs(routines) do running[name] = true end

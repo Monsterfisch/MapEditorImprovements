@@ -22,22 +22,22 @@ trees_plant_variants: "Çalı renkleri ve kaktüs resimleri"
 trees_plant_variants_tooltip: "Bitki Örtüsü’nde bir çalı veya kaktüs seçildiğinde çalının 10 rengini ya da kaktüsün her resmini ve Rastgele’yi gösteren bir sıra çıkar."
 trees_plant_colours: "Ağaçlar ve kaktüsler için renk sırası"
 trees_plant_colours_tooltip: "Bitki Örtüsü’nde bir ağaç veya kaktüs seçildiğinde üstünde bir sıra çıkar: Varsayılan (oyunun rengi), 1–10 arası renk veya Rastgele."
-trees_dead_stay: "Dead trees stay"
-trees_dead_stay_tooltip: 'Adds a Not despawning entry to the panel of dead trees (the two largest growth stages, and the dead apple tree): such a tree never disappears, also in games without this module. The other entries keep the usual lifetime.'
-trees_dead_timer: 'Dead trees with a set lifetime'
-trees_dead_timer_tooltip: 'Adds a dead tree entry with a slider (1-300 game months) to the panel of a dead tree: the tree disappears after that time, also in games without this module.'
-trees_stumps: "Tree stumps"
-trees_stumps_tooltip: "The felled tree row of the four trees gets a stump at its end. Stumps never change, woodcutters leave them and fire does not burn them."
-trees_apple_variants: "Apple tree colours and stump"
-trees_apple_variants_tooltip: "Choosing the apple tree in Vegetation shows a row with its 7 colour variants, an apple tree stump and ? (the game's own choice)."
-trees_young_apple: 'Small apple tree tile'
-trees_young_apple_tooltip: 'Adds the farm''s small apple tree to the end of the apple tree row, as a frozen tile (with an invisible rock, so it stays, also without this module). It behaves like the farm tile panel''s entry; the castle menu''s Delete tool removes it. Needs "Apple tree colours and stump".'
-trees_dead_pictures: 'Dead tree stages look different'
-trees_dead_pictures_tooltip: 'The cursor preview and the tree panel show the standing dead tree for growth stage 6 and the fallen one for stage 7, as the map does with "Show standing dead trees separately" on (Interface visual fixes). Without that fix they stay as the game draws them.'
-trees_plant_ticks: "Tick boxes for random plants"
-trees_plant_ticks_tooltip: "The shrub, cactus and apple tree rows get a tick box on each picture. With some ticked, each plant placed is one of them at random."
-trees_stage_hint: "Growth stage 5 hint"
-trees_stage_hint_tooltip: "With growth stage 5 chosen, the felled tree row says that woodcutters leave such trees and that living ones go back to stage 4."
+trees_dead_stay: "Kuru ağaçlar kalır"
+trees_dead_stay_tooltip: 'Kuru ağaçlar paneline (en büyük iki büyüme aşaması ve kuru elma ağacı) Not despawning öğesini ekler: böyle bir ağaç bu modül olmadan oynanan oyunlarda bile asla kaybolmaz. Diğer öğeler normal sürelerini korur.'
+trees_dead_timer: 'Belirli ömürlü kuru ağaçlar'
+trees_dead_timer_tooltip: 'Kuru ağaç paneline kaydırıcılı (1-300 oyun ayı) bir kuru ağaç öğesi ekler: ağaç bu süre sonunda bu modül olmayan oyunlarda bile kaybolur.'
+trees_stumps: "Ağaç kütükleri"
+trees_stumps_tooltip: "Dört ağacın kesilmiş ağaç sırasının sonuna bir kütük eklenir. Kütükler hiç değişmez, oduncular onlara dokunmaz ve ateş onları yakmaz."
+trees_apple_variants: "Elma ağacı renkleri ve kütük"
+trees_apple_variants_tooltip: "Bitki Örtüsü’nde elma ağacını seçince 7 renk çeşidi, bir elma ağacı kütüğü ve ? (oyunun kendi seçimi) içeren bir sıra görünür."
+trees_young_apple: 'Küçük elma ağacı karesi'
+trees_young_apple_tooltip: 'Çiftliğin küçük elma ağacını elma ağacı sırasının sonuna dondurulmuş kare olarak ekler (bu modül olmadan da kalması için görünmez kayayla). Çiftlik kareleri panelindeki öğe gibi çalışır; kale menüsündeki yıkım aracı onu kaldırır. "Elma ağacı renkleri ve kütük" gerekir.'
+trees_dead_pictures: 'Kuru ağaç aşamaları farklı görünür'
+trees_dead_pictures_tooltip: 'İmleç önizlemesi ve ağaç paneli, 6. büyüme aşamasında ayaktaki kuru ağacı, 7. aşamada ise devrilmiş olanı gösterir; tıpkı "Show standing dead trees separately" (Interface visual fixes) açıkken haritada olduğu gibi. O düzeltme yoksa oyunun çizdiği gibi kalırlar.'
+trees_plant_ticks: "Rastgele bitkiler için onay kutuları"
+trees_plant_ticks_tooltip: "Çalı, kaktüs ve elma ağacı sıralarındaki her resme bir onay kutusu eklenir. Bazıları işaretliyken yerleştirilen her bitki aralarından rastgele seçilir."
+trees_stage_hint: "5. büyüme aşaması ipucu"
+trees_stage_hint_tooltip: "5. büyüme aşaması seçiliyken kesilmiş ağaç sırası, oduncuların bu ağaçları kesmediğini ve canlı olanların 4. aşamaya döndüğünü belirtir."
 trees_preview: İmleç altında bitki örtüsü önizlemesi
 trees_preview_tooltip: Normal yakınlaştırmada haritaya işaret ederek seçili ağaç veya çalıyı önizleyin.
 trees_no_stacking: Üst üste binen bitki örtüsünü önle
@@ -50,14 +50,14 @@ textures_mask: Yalnızca başlangıç dokusunu boya
 textures_mask_tooltip: Sol üstteki yarım dolu kareye tıklayın, sonra her darbeye değiştirmek istediğiniz dokudan başlayın.
 textures_mask_by_type: Su çeşitlerini tek doku say
 textures_mask_by_type_tooltip: Maske açıkken başlangıçtaki deniz, nehir veya sığlık dokusunun tüm çeşitleri üzerinde boyar.
-textures_mask_objects: 'Mask also for plants, rocks and animals'
-textures_mask_objects_tooltip: 'With the mask on, dragging also places trees, shrubs, rocks and animals only on the ground texture the stroke started on. Needs the mask.'
+textures_mask_objects: 'Maske bitkiler, kayalar ve hayvanlar için de geçerli'
+textures_mask_objects_tooltip: 'Maske açıkken sürüklemek ağaçları, çalıları, kayaları ve hayvanları da yalnızca darbenin başladığı zemin dokusuna yerleştirir. Maske gerekir.'
 water_group: Su
 water_group_descr: Arazi modunda nehir ayrıntıları boyayın.
 water_decorations: Su’da köpük ve küçük dalgalar
 water_decorations_tooltip: Su menüsünden Köpük veya Küçük dalgalar seçip nehir karelerine boyayın.
-water_waves_brush: 'Small waves on the whole brush'
-water_waves_brush_tooltip: 'Small waves are painted on every tile of the brush instead of only the middle one.'
+water_waves_brush: 'Tüm fırça boyunca küçük dalgalar'
+water_waves_brush_tooltip: 'Küçük dalgalar yalnızca ortadaki kare yerine fırçanın tüm karelerine boyanır.'
 water_foam_on_sea: Deniz karelerini köpüklü nehre çevir
 water_foam_on_sea_tooltip: Deniz karelerini nehre çevirmek için Su menüsünden Köpük boyayın.
 rocks_group: Kayalar
@@ -74,16 +74,16 @@ rocks_erase_invisible: Görünmez kayaları sil
 rocks_erase_invisible_tooltip: Görünmez kayalarla tıkalı kareleri temizlemek için arazi silgisini kullanın.
 rocks_remove_lost: Kayıp kaya kayıtlarını temizle
 rocks_remove_lost_tooltip: Kareleri değiştirmeden kaya yuvalarını boşaltmak için Kayalar’ın sağ altındaki “Remove lost rocks” düğmesine tıklayın.
-rocks_update_paths: 'Rocks block paths at once'
-rocks_update_paths_tooltip: 'A placed rock blocks walking right away and shows in the Connect and Path views at once, as trees do. Otherwise only after something nearby changes or the map is saved and loaded.'
+rocks_update_paths: 'Kayalar yolları hemen kapatır'
+rocks_update_paths_tooltip: 'Yerleştirilen bir kaya ağaçlar gibi yürümeyi hemen engeller ve Bağlantı ile Yol görünümlerinde anında görünür. Aksi hâlde yalnızca yakında bir değişiklik olunca veya harita kaydedilip yüklenince güncellenir.'
 heights_group: Yükseklikler
 heights_group_descr: Arazi modunda araziyi şekillendirin.
 heights_max_height: Yükseklikler’de Azami Yükseklik
 heights_max_height_tooltip: Fırça altındaki zemini en yüksek seviyeye çıkarmak için Asgari Yükseklik yanındaki “Max Height” düğmesini seçin.
 heights_tool_options: Yükseklik fırçası kontrolleri
 heights_tool_options_tooltip: Menü üstünde fırça aralığı, gücü, arazi koruması ve kaya işlemesini ayarlamak için bir Yükseklikler aracı seçin.
-heights_pick: 'Pick heights from the map'
-heights_pick_tooltip: 'Adds Pick from tile buttons to the height tools: click one, then a tile, and its height goes to the slider. Needs the height brush controls.'
+heights_pick: 'Haritadan yükseklik al'
+heights_pick_tooltip: 'Yükseklik araçlarına Pick from tile düğmeleri ekler: birine, ardından bir kareye tıklayın; o karenin yüksekliği kaydırıcıya geçer. Yükseklik fırçası kontrolleri gerekir.'
 heights_invert_key: Düzleştirmeyi ters çevirmek için basılı tut
 heights_invert_key_tooltip: Düzleştir seçiliyken zemini pürüzlü yapmak için bu tuşu basılı tutun; tekrar düzleştirmek için bırakın. Custom Hotkeys ile harf ve F tuşları Seçenekler > Özel Kısayollar altından değiştirilir.
 heights_absolute: 'Belirli yükseklikler ve ön ayarlar'
@@ -136,7 +136,7 @@ castle_moat_removal_keeps_ground_tooltip: Bir hendeği kaldırmak altındaki esk
 castle_moat_any_height: "Her yükseklikte kalıcı hendek"
 castle_moat_any_height_tooltip: "\"Hendek türünü seç\" gerekir. Kalıcı hendek yükseltilmiş zemine de konabilir; zemin 0'a değil 8 aşağıya (en az 0) iner."
 castle_moat_dug_keep_ground: "Zemini koruyan kazılmış hendek"
-castle_moat_dug_keep_ground_tooltip: 'Needs Choose the moat type. A Dug (keep ground) entry next to Dug digs moat without clearing the ground textures underneath.'
+castle_moat_dug_keep_ground_tooltip: '"Hendek türünü seç" gerekir. Dug yanındaki Dug (keep ground) öğesi altındaki zemin dokularını silmeden hendek kazar.'
 herds_group: Sürüler
 herds_group_descr: Arazi modunda sürüleri ve kuşları yönetin.
 herds_panel: Sürü boyutu ve davranışı
@@ -214,12 +214,12 @@ menu_group: Düzenleyici davranışı
 menu_group_descr: Düzenleyicinin görüntüleme ve yeniden çizme davranışını kontrol eder.
 menu_compass: Düzenleyicide kuzeyi göster
 menu_compass_tooltip: Sol üstteki sabit pusuladan kuzeyi görün (açıksa Geri al ve Yinele’nin altında).
-menu_compass_click: 'Turn the map with the compass'
-menu_compass_click_tooltip: 'Left-click the compass at the top left to turn the map counterclockwise, right-click it to turn clockwise. Needs the compass.'
-menu_tree_growth: 'Tree growth button'
-menu_tree_growth_tooltip: 'Adds a button under the compass that lets the trees grow, spread and die in the map editor. It is switched off whenever a map is loaded.'
-menu_option_panels: 'Options in a panel of their own'
-menu_option_panels_tooltip: 'Vegetation and Rocks show their check boxes and the Remove lost button with names in a small panel between the menu and the variants.'
+menu_compass_click: 'Pusulayla haritayı döndür'
+menu_compass_click_tooltip: 'Sol üstteki pusulaya sol tıklamak haritayı saat yönünün tersine, sağ tıklamak saat yönünde döndürür. Pusula gerekir.'
+menu_tree_growth: 'Ağaç büyümesi düğmesi'
+menu_tree_growth_tooltip: 'Pusulanın altına harita düzenleyicide ağaçların büyümesine, yayılmasına ve kurumasına izin veren bir düğme ekler. Bir harita yüklendiğinde her zaman kapanır.'
+menu_option_panels: 'Seçenekler kendi panelinde'
+menu_option_panels_tooltip: 'Bitki Örtüsü ve Kayalar onay kutularını ve kayıp öğeleri kaldırma düğmesini menü ile çeşitler arasında adlarıyla küçük bir panelde gösterir.'
 menu_compass_turn: Ctrl harita dönüşünü ters çevirir
 menu_compass_turn_tooltip: Sağ tık halkasını açın ve saat yönünün tersine dönmek için pusulasına giderken Ctrl’yi basılı tutun.
 menu_dust_clouds: Toz bulutu çökmelerini önle
@@ -260,8 +260,8 @@ map_settings_menu: Genişletilmiş Harita Ayarları
 map_settings_menu_tooltip: Düzenleyicide Alt+, tuşlarına basın. Boyutu uygulamak için “Map size” kaydırıcısını sürükleyip bırakın. “Haritaya Git” üzerindeki “Map Settings” düğmesi varsayılan olarak açıktır.
 map_settings_extreme_maps: "Extreme ve normal haritalar"
 map_settings_extreme_maps_tooltip: "Crusader Extreme'de editörün Harita Kaydet penceresi, Kaydet'in (artık \"Kaydet (Extreme)\") üstüne \"Kaydet (Extreme olmayan)\" düğmesi alır: harita, normal Crusader'ın yükleyebileceği şekilde kaydedilir. Sığmayan birimler ve nesneler bir uyarıdan sonra çıkarılır. Normal Crusader'da bir Extreme haritası yüklenirken önce sorulur, sonra yükleme sırasında dönüştürülür; dosya değişmez."
-map_settings_export_copy: "Export copy when saving maps"
-map_settings_export_copy_tooltip: "The editor's Save dialog gets a check box 'Export to: Maps' (Extreme) or 'Export to: MapsExtreme' (Crusader). Ticked, each saved map is also copied into that folder. If a map of that name is there, you choose: replace it, skip it or append a number (_E1, _E2, ...). The box is off after loading a map."
+map_settings_export_copy: "Harita kaydederken kopya dışa aktar"
+map_settings_export_copy_tooltip: "Düzenleyicinin Kaydet penceresi \"Export to: Maps\" (Extreme) veya \"Export to: MapsExtreme\" (Crusader) onay kutusu alır. İşaretliyken kaydedilen her harita o klasöre de kopyalanır. Orada aynı adda harita varsa seçersiniz: üzerine yaz, atla veya numara ekle (_E1, _E2, ...). Harita yüklendikten sonra kutu kapanır."
 map_settings_size_refresh: Daha küçük haritaları hemen uygula
 map_settings_size_refresh_tooltip: Düzenlerken daha küçük harita boyutunu hemen uygular ve yeni kenarları anında gösterir.
 map_settings_camera_edge: Harita kenarının tamamını göster
@@ -364,20 +364,20 @@ castle_menus_in_games: 'Oyunda birim ve harabe menüleri'
 castle_menus_in_games_tooltip: 'İnşa menüsü maç sırasında düzenleyicinin Avrupa birimleri, Arap birimleri ve harabeler sekmelerini gösterir; test için yerleştirilebilir. Yalnızca tek oyunculu.'
 castle_player_select_in_games: 'Oyunda oyuncu seçimi'
 castle_player_select_in_games_tooltip: 'Mini haritanın üstünde danışmanın başlığındaki arma, maç sırasında düzenleyicinin oyuncu armalarını gösterir. Bir armaya tıklayınca o oyuncu olarak oynarsın. Yalnızca tek oyunculu.'
-castle_in_games_spectating_only: 'Only while spectating'
-castle_in_games_spectating_only_tooltip: 'The unit and ruin menus and Select Player show in games only while spectator mode (UCP2''s or Spectator Switch''s) is on. Off: in every single player game.'
+castle_in_games_spectating_only: 'Yalnızca izleyici modundayken'
+castle_in_games_spectating_only_tooltip: 'Birim ve harabe menüleri ile Oyuncu Seçimi, oyunlarda yalnızca izleyici modu (UCP2 veya Spectator Switch) açıkken görünür. Kapalıysa her tek oyunculu oyunda görünür.'
 menu_hide_new_ui: 'Yeni düğmeleri menüyle birlikte gizle'
 menu_hide_new_ui_tooltip: 'Tab menüyü gizlediğinde geri al/yinele düğmelerini, pusulayı, bina döndürme listesini ve etkin kale kalkanlarını da gizler.'
 menu_hide_occupation_icons: 'İşçi simgelerini menüyle birlikte gizle'
 menu_hide_occupation_icons_tooltip: 'Tab menüyü gizlediğinde durdurulmuş veya işçisi olmayan iş yerlerinin üstündeki simgeleri de gizler.'
 textures_ruins: 'Yıkıntı zemin dokuları'
 textures_ruins_tooltip: 'Dokular menüsünün üstüne Ahşap yıkıntılar ve Taş yıkıntılar paneli ekler. Yıkılmış bir binanın bıraktığı zemini geçerli fırçayla boyarlar.'
-textures_ruins_remove: 'Remove ruin ground'
-textures_ruins_remove_tooltip: 'Adds Remove ruins to the ruin ground entries: it takes wooden and stone ruin ground off again. Needs the ruin ground textures.'
-textures_ruins_hover: 'Choose the ruin ground''s hover text'
-textures_ruins_hover_tooltip: 'Adds a list of buildings to the ruin ground entries: which building the painted ground says stood there. None only stays without a text while this module is on. Needs the ruin ground textures.'
-textures_burnt_ground: 'Burnt ground'
-textures_burnt_ground_tooltip: 'Adds Burnt ground to the panel above the Textures menu. A click paints one patch of burnt ground (tile_burnt, 64 tiles) under the mouse, for the current view direction. Each tile gets an invisible rock so it stays, also without this module. Tiles with buildings, water or rocks are skipped.'
+textures_ruins_remove: 'Yıkıntı zeminini kaldır'
+textures_ruins_remove_tooltip: 'Yıkıntı zemini öğelerine Remove ruins ekler: ahşap ve taş yıkıntı zeminini tekrar temizler. Yıkıntı zemin dokuları gerekir.'
+textures_ruins_hover: 'Yıkıntı zemini üzerine gelme metnini seç'
+textures_ruins_hover_tooltip: 'Yıkıntı zemini öğelerine boyanan zeminde hangi binanın durduğunu gösteren bir bina listesi ekler. None yalnızca bu modül açıkken metinsiz kalır. Yıkıntı zemin dokuları gerekir.'
+textures_burnt_ground: 'Yanmış zemin'
+textures_burnt_ground_tooltip: 'Dokular menüsünün üstündeki panele Burnt ground ekler. Bir tıklama mevcut bakış yönüne göre imleç altına bir yanmış zemin yaması (tile_burnt, 64 kare) boyar. Her kare bu modül olmadan da kalması için görünmez kaya alır. Bina, su veya kaya bulunan kareler atlanır.'
 castle_destroy: 'Yıkım aracıyla binaları yok et'
 castle_destroy_tooltip: 'Aşağıdaki tuş basılı tutulurken yıkım aracı binaları düşman gibi yok eder: iade yapılmaz ve geride yıkıntı kalır. Bu sırada tüm oyuncuların binalarında çalışır.'
 castle_destroy_key: 'Yok etmek için basılı tutulacak tuş'
@@ -385,83 +385,83 @@ key_left_shift: 'Sol Shift'
 key_right_shift: 'Sağ Shift'
 brushes_shapes: 'Fırça şekilleri'
 brushes_shapes_tooltip: 'Menünün üstüne yükseklik, doku ve su araçları ile damlalık için Fırça şekli listesi ekler: baklava, kare, daire, artı veya X. Her araç kendi şeklini hatırlar.'
-brushes_smooth_line: 'Smooth line across drag'
-brushes_smooth_line_tooltip: 'The Line across drag brush turns smoothly with the way you drag instead of jumping between straight and diagonal. An Angle to the drag slider above the menu sets how it lies: 90 is square to the drag, 30 is 30 degrees to it, 0 and 180 lie along it.'
-brushes_fill_gaps: 'No gaps in dragged lines'
-brushes_fill_gaps_tooltip: 'While you drag one of the line brushes (vertical, horizontal, diagonal, across drag), every tile the line passes between two mouse positions is painted too, so fast drags leave no gaps.'
+brushes_smooth_line: 'Sürüklemeye dik yumuşak çizgi'
+brushes_smooth_line_tooltip: '"Line across drag" fırçası düz ve çapraz arasında atlamak yerine sürükleme yönüyle yumuşakça döner. Menü üstündeki açı kaydırıcısı duruşunu belirler: 90 sürüklemeye diktir, 30 sürüklemeyle 30 derece yapar, 0 ve 180 sürükleme doğrultusundadır.'
+brushes_fill_gaps: 'Sürüklenen çizgilerde boşluk bırakma'
+brushes_fill_gaps_tooltip: 'Çizgi fırçalarından birini (dikey, yatay, çapraz, sürüklemeye dik) sürüklerken iki fare konumu arasında çizginin geçtiği her kare boyanır; hızlı sürüklemede boşluk kalmaz.'
 brushes_chance: 'Rastgele fırça olasılığı'
 brushes_chance_tooltip: 'Aynı araçlar için menünün üstüne Rastgele olasılık kaydırıcısı (%1-100) ekler. %100 altında fırçanın altındaki her kare yalnızca bu olasılıkla boyanır.'
-brushes_moat: 'Brush settings for moats'
-brushes_moat_tooltip: 'The moat tools get brush sizes 1-7, a shape and a density above the menu. Needs brush shapes or the random chance.'
-brushes_sync: 'Sync brush settings between tools'
-brushes_sync_tooltip: 'Adds a check box to the brush settings. While it is ticked, all tools share one shape and density.'
+brushes_moat: 'Hendekler için fırça ayarları'
+brushes_moat_tooltip: 'Hendek araçları menü üstünde 1-7 fırça boyutu, şekil ve yoğunluk kazanır. Fırça şekilleri veya rastgele fırça olasılığı gerekir.'
+brushes_sync: 'Fırça ayarlarını araçlar arasında eşitle'
+brushes_sync_tooltip: 'Fırça ayarlarına bir onay kutusu ekler. İşaretliyken tüm araçlar aynı şekil ve yoğunluğu paylaşır.'
 brushes_size_keys: 'Fırça boyutu tuşları'
-brushes_size_keys_tooltip: 'Two keys (chosen below) make the brush smaller and larger, wrapping around like the brush button.'
-brushes_diagonal_rulers: 'Diagonal rulers'
-brushes_diagonal_rulers_tooltip: 'The ruler button gets two more modes: tools only work along the map diagonal that runs up and down on screen, or along the one that runs left to right.'
-brushes_ruler_key: 'Ruler mode hotkey'
-brushes_ruler_key_tooltip: 'A key (chosen below) changes the ruler mode like a click on the ruler button.'
-trees_remove_lost: 'Remove lost shrubs button'
-trees_remove_lost_tooltip: 'Adds a button to the vegetation menu that removes shrubs and trees the map lists but no tile shows, like the lost rocks button.'
-eraser_walls: 'Erase walls'
-eraser_walls_tooltip: 'Adds a "Walls" eraser choice: it only removes walls of any height (crenellated ones too) and stairs, of any player.'
-eraser_entities: 'Erase entities'
-eraser_entities_tooltip: 'Adds an "Entities" eraser choice: it only removes flags, braziers, skulls and effects (fire, smoke, clouds), of any player. "All" takes them too. Birds stay with "Animals".'
-map_settings_hide_button: 'Hide Map Settings button while open'
-map_settings_hide_button_tooltip: 'The Map Settings button disappears while the Map Settings menu is open.'
-map_settings_freebuild_name: 'Freebuild name'
-map_settings_freebuild_name_tooltip: 'The Map Settings menu says "Freebuild" instead of "Just Build".'
-castle_rotation_moved: 'Rotation list on the right'
-castle_rotation_moved_tooltip: 'The Rotation list sits on the right, above the building counts, and is wide enough for "Rotation: Location based".'
-castle_rotation_no_place: 'Rotation list never places'
-castle_rotation_no_place_tooltip: 'Choosing an entry of the Rotation list never places the chosen building or unit on the map behind it.'
-castle_barrier_picture: '1x1 ruin picture'
-castle_barrier_picture_tooltip: 'The 1x1 ruin button (the Barrier, bottom right of the Ruins menu) shows the ruin itself instead of the no-entry sign.'
-castle_ruin_sizes: 'Ruin sizes in the text'
-castle_ruin_sizes_tooltip: 'The text of a ruin button gets its size, for example "Ruins (2x2)".'
-castle_variant_counts: 'Variant counts on buttons'
-castle_variant_counts_tooltip: 'Buttons that have variants show how many in a small box at their top right corner.'
-castle_keep_bases: 'Full keep choice'
-castle_keep_bases_tooltip: 'The keep panel starts with the whole keep (with campfire and stockpile), as the game places it.'
-castle_farm_tiles: 'Farm tile panel'
-castle_farm_tiles_tooltip: 'The farms menu gets a panel above it with every farm field tile (wheat, dairy fences, young apple tree, hops). Choose one and click or drag on the map to paint it, tile by tile, with a preview under the mouse. Each painted tile also gets an invisible rock, so the picture stays (also without this module).'
-castle_farm_tiles_random: 'Farm tile panel: random tiles'
-castle_farm_tiles_random_tooltip: 'Each tile in the farm tile panel gets a check box. With one or more ticked, every tile painted is one of the ticked tiles, chosen at random. Needs the farm tile panel.'
-castle_farm_tiles_delete: 'Delete tool removes farm tiles'
-castle_farm_tiles_delete_tooltip: 'The castle menu''s Delete tool also removes farm tiles painted with the farm tile panel (with their invisible rock), so you do not need the landscape eraser for them.'
-castle_stone_piles: 'Standalone quarry stone pile'
-castle_stone_piles_tooltip: 'Choosing the quarry shows a panel with the quarry and a quarry stone pile on its own. Clicking the stone pile opens a list of stone counts (1-48): new piles placed with it hold that many stones.'
-castle_quarry_rotation: 'Quarry stone pile follows the rotation'
-castle_quarry_rotation_tooltip: 'The Rotation list also chooses the side of a new quarry on which its stone pile is placed.'
-castle_random_ruins: 'Random ruin button'
-castle_random_ruins_tooltip: 'The Ruins menu gets a "Random ruin of this size" button. While it is on, every click on the map with a ruin chosen places that ruin and then chooses another ruin of the same size at random for the next click.'
-castle_unit_colour_above: 'Unit color panel above the menu'
-castle_unit_colour_above_tooltip: 'The unit display player panel sits above the menu where the other panels go, with its text above the crests.'
-castle_crenel_panels_left: 'Crenellation panel further left'
-castle_crenel_panels_left_tooltip: 'The crenellated wall panel moves further left, clear of the building counts.'
-key_left_ctrl: 'Left Ctrl'
-key_right_ctrl: 'Right Ctrl'
-key_oem_102: '"<" (the key left of Y or Z)'
+brushes_size_keys_tooltip: 'İki tuş (aşağıda seçilir) fırçayı küçültüp büyütür ve fırça düğmesi gibi başa döner.'
+brushes_diagonal_rulers: 'Çapraz cetveller'
+brushes_diagonal_rulers_tooltip: 'Cetvel düğmesi iki mod daha alır: araçlar yalnızca ekranda dikey uzanan ya da yatay uzanan harita köşegeni boyunca çalışır.'
+brushes_ruler_key: 'Cetvel modu kısayolu'
+brushes_ruler_key_tooltip: 'Bir tuş (aşağıda seçilir) cetvel düğmesine tıklamak gibi cetvel modunu değiştirir.'
+trees_remove_lost: 'Kayıp çalıları temizle düğmesi'
+trees_remove_lost_tooltip: 'Bitki Örtüsü menüsüne, haritanın listelediği ancak hiçbir karede görünmeyen çalı ve ağaçları temizleyen bir düğme ekler; kayıp kayalar düğmesi gibi.'
+eraser_walls: 'Surları sil'
+eraser_walls_tooltip: 'Silgiye "Walls" seçeneği ekler: yalnızca herhangi bir oyuncunun her yükseklikteki surlarını (mazgallılar dâhil) ve merdivenlerini siler.'
+eraser_entities: 'Varlıkları sil'
+eraser_entities_tooltip: 'Silgiye "Entities" seçeneği ekler: yalnızca herhangi bir oyuncunun bayraklarını, mangallarını, kafataslarını ve efektlerini (ateş, duman, bulutlar) siler. "Tümü" de onları siler. Kuşlar "Hayvanlar"da kalır.'
+map_settings_hide_button: 'Açıkken Harita Ayarları düğmesini gizle'
+map_settings_hide_button_tooltip: 'Harita Ayarları menüsü açıkken Map Settings düğmesi gizlenir.'
+map_settings_freebuild_name: 'Freebuild adı'
+map_settings_freebuild_name_tooltip: 'Harita Ayarları menüsünde "Just Build" yerine "Freebuild" yazar.'
+castle_rotation_moved: 'Döndürme listesi sağda'
+castle_rotation_moved_tooltip: 'Rotation listesi sağda, bina sayaçlarının üstünde durur ve "Rotation: Location based" için yeterince geniştir.'
+castle_rotation_no_place: 'Döndürme listesi asla yerleştirmez'
+castle_rotation_no_place_tooltip: 'Rotation listesinden bir öğe seçmek asla seçili bina veya birimi arkasındaki haritaya yerleştirmez.'
+castle_barrier_picture: '1x1 harabe resmi'
+castle_barrier_picture_tooltip: '1x1 harabe düğmesi (Bariyer, Harabeler menüsünün sağ altındaki) girilmez işareti yerine harabenin kendisini gösterir.'
+castle_ruin_sizes: 'Metinde harabe boyutları'
+castle_ruin_sizes_tooltip: 'Harabe düğmesinin metnine boyutu eklenir, örneğin "Ruins (2x2)".'
+castle_variant_counts: 'Düğmelerde çeşit sayıları'
+castle_variant_counts_tooltip: 'Çeşitleri olan düğmeler, sağ üst köşelerindeki küçük bir kutuda kaç çeşit bulunduğunu gösterir.'
+castle_keep_bases: 'Tam iç kale seçeneği'
+castle_keep_bases_tooltip: 'İç kale paneli, oyunun yerleştirdiği gibi tam iç kale (kamp ateşi ve depoyla) ile başlar.'
+castle_farm_tiles: 'Çiftlik kareleri paneli'
+castle_farm_tiles_tooltip: 'Çiftlikler menüsünün üstüne tüm tarla karelerini (buğday, mandıra çitleri, genç elma ağacı, şerbetçiotu) içeren bir panel eklenir. Birini seçip haritada tıklayarak veya sürükleyerek fare altı önizlemeyle kare kare boyayın. Her boyanan kare, resmin kalması için görünmez bir kaya da alır (bu modül olmadan da).'
+castle_farm_tiles_random: 'Çiftlik kareleri paneli: rastgele kareler'
+castle_farm_tiles_random_tooltip: 'Çiftlik kareleri panelindeki her kareye bir onay kutusu eklenir. Bir veya daha fazlası işaretliyken boyanan her kare işaretliler arasından rastgele seçilir. Çiftlik kareleri paneli gerekir.'
+castle_farm_tiles_delete: 'Yıkım aracı çiftlik karelerini kaldırır'
+castle_farm_tiles_delete_tooltip: 'Kale menüsündeki yıkım aracı çiftlik kareleri paneliyle boyanmış kareleri (görünmez kayalarıyla birlikte) de kaldırır; bunun için arazi silgisi gerekmez.'
+castle_stone_piles: 'Bağımsız taş ocağı taş yığını'
+castle_stone_piles_tooltip: 'Taş ocağı seçildiğinde taş ocağı ve tek başına bir taş yığını içeren bir panel görünür. Taş yığınına tıklamak taş sayısı listesini (1-48) açar: onunla yerleştirilen yeni yığınlar o kadar taş içerir.'
+castle_quarry_rotation: 'Taş ocağı yığını döndürmeyi izler'
+castle_quarry_rotation_tooltip: 'Rotation listesi yeni bir taş ocağının taş yığınının hangi tarafa konacağını da seçer.'
+castle_random_ruins: 'Rastgele harabe düğmesi'
+castle_random_ruins_tooltip: 'Harabeler menüsü "Random ruin of this size" düğmesi alır. Açıkken bir harabe seçili olarak haritaya her tıklama onu yerleştirir ve sonraki tıklama için aynı boyutta başka bir harabeyi rastgele seçer.'
+castle_unit_colour_above: 'Menü üstünde birim renk paneli'
+castle_unit_colour_above_tooltip: 'Birim görünüm rengi paneli diğer paneller gibi menünün üstüne yerleşir, metni de armaların üstünde durur.'
+castle_crenel_panels_left: 'Mazgal paneli daha solda'
+castle_crenel_panels_left_tooltip: 'Mazgallı sur paneli bina sayaçlarından uzaklaşarak daha sola kayar.'
+key_left_ctrl: 'Sol Ctrl'
+key_right_ctrl: 'Sağ Ctrl'
+key_oem_102: '"<" (Y veya Z solundaki tuş)'
 key_shift_oem_102: '">" (Shift + "<")'
-brushes_smaller_key: 'Key: smaller brush'
-brushes_smaller_key_tooltip: 'The key that makes the brush smaller. With Custom Hotkeys it can also be changed there.'
-brushes_larger_key: 'Key: larger brush'
-brushes_larger_key_tooltip: 'The key that makes the brush larger. With Custom Hotkeys it can also be changed there.'
-brushes_ruler_mode_key: 'Key: switch ruler mode'
-brushes_ruler_mode_key_tooltip: 'The key that switches the ruler mode (needs Custom Hotkeys, where it can also be changed).'
-textures_frozen_ground: 'Frozen ground textures panel'
-textures_frozen_ground_tooltip: 'Adds a panel above the Textures menu with ground pictures the game has but never paints. Top row: dark rocks, dark rocks in shade, overgrown rubble, an axe on the ground (tile_flatties 26). Second row: the eight parts of the scorched patch (tile_burnt). The three rows below hold Stronghold 1''s stony ground (tile_land_and_stones), left to right from low to high ground: plain, half shade, full shade. Each tile gets a random picture from the entry and an invisible rock, so it stays, also without this module. Heights do not change. The castle menu''s Delete tool removes these tiles again.'
-castle_frozen_gate_tiles: 'Frozen defensive tiles panel'
-castle_frozen_gate_tiles_tooltip: 'Adds a panel above the gatehouses menu while none of its buildings is chosen. It holds single-tile pictures to paint as frozen tiles: wall tops (random), wall tops in shade (random), the crenellated wall top, four stair tops, the drawbridge''s stone slab and corner boulder, open and covered killing pits (random), pitch ditch (random), moat, moat in shade, palisade spike tops (random) and five wooden stairs. Each tile gets an invisible rock so it stays, also without this module. The castle menu''s Delete tool removes them again.'
-castle_building_part_tiles: 'Barracks and mercenary post panel'
-castle_building_part_tiles_tooltip: 'While the barracks or the mercenary post is chosen, a panel above the menu offers the building itself, plus the tall wooden pole and the archery target from its parade grounds and four unused barracks tiles as single frozen tiles (with an invisible rock, so they stay, also without this module). The castle menu''s Delete tool removes these tiles again.'
-castle_effect_panel: 'Flags and effects panel'
-castle_effect_panel_tooltip: 'While a flag or the skulls are chosen, a panel above the menu offers the four flags, skulls, brazier and five effects: oil pour, burning flames, fire explosion, steam clouds and disease clouds. Effects can go on any tile, one per tile; a new one replaces the old. They play as in a match and end by themselves; oil and flames can set things on fire. The Delete tool removes effects near the mouse too.'
-water_snow: 'Frozen water textures'
-water_snow_tooltip: 'Adds a panel "Frozen water textures" above the Water menu. Its entries paint frozen tiles: each tile gets a random picture of the entry and an invisible rock, so it stays, also without this module. Rows: open sea, sea next to beach and sea next to shore, each from no shade to full shade, plus the wave by cliffs; then snow (the river foam''s 16 frames), three foam entries (low, medium, tall) and faint waves, five swamp entries (wide open, open, open shaded, edge, edge shaded) and three beach entries (wide, plain, shaded). The entry under the mouse is named in the panel''s top line. Heights and the ground type do not change; frozen sea and waves may not move like real water.'
-castle_player_transfer: 'Move a player''s things to another player'
-castle_player_transfer_tooltip: 'Adds a panel above the keeps menu: "Move all of player A to player B". Click the first two buttons to pick the players, then Move. It runs the game''s own cede step from the scenario events: the units, buildings, keep, walls, moats and other objects of player A become player B''s. The lord, lady and jester move too when player B has no lord of its own; otherwise they leave, as in the game. Gold, goods counts and popularity are not moved. One click on Undo takes it back.'
-water_any_height: 'Moat, beach and swamp on any height'
-water_any_height_tooltip: 'In the map editor, moat, beach and swamp keep the ground''s height when placed: the game no longer lowers moat to 0, beach to 0 or sets swamp to 8, and moat is no longer refused above height 12. Swamp shows as swamp at any height, not as sand, in the editor and in games, as long as this module is on (with "High swamp looks like dirt, without rocks" on: only up to height 8). Without it the game shows these tiles as it always does: swamp below height 8 as plain low ground. Filling a moat no longer raises it to 8. A Keep ground height check box above the Water menu (also for swamp and beach) switches this off and on while editing; off, the game sets the heights as it always does. Units can walk over swamp on high ground, and no rocks appear on it.'
-water_swamp_unmodded: 'High swamp looks like dirt, without rocks'
-water_swamp_unmodded_tooltip: 'Needs "Moat, beach and swamp on any height". Swamp above height 8 looks like plain sandy ground, as in the unmodded game, but is still swamp. It looks the same in the editor and in games, with and without this module. No rocks appear on it and units can cross it. The map editor also removes the rocky marks steep places left on swamp already on a map (tiles with a real rock on them stay as they are): open the map in the editor and save it again. If the map is saved again in an editor without this module, swamp at steep drops gets rocks. Off, this module shows high swamp with the swamp picture.'
+brushes_smaller_key: 'Tuş: daha küçük fırça'
+brushes_smaller_key_tooltip: 'Fırçayı küçülten tuş. Custom Hotkeys ile oradan da değiştirilebilir.'
+brushes_larger_key: 'Tuş: daha büyük fırça'
+brushes_larger_key_tooltip: 'Fırçayı büyüten tuş. Custom Hotkeys ile oradan da değiştirilebilir.'
+brushes_ruler_mode_key: 'Tuş: cetvel modunu değiştir'
+brushes_ruler_mode_key_tooltip: 'Cetvel modunu değiştiren tuş (Custom Hotkeys gerekir, oradan da değiştirilebilir).'
+textures_frozen_ground: 'Dondurulmuş zemin dokuları paneli'
+textures_frozen_ground_tooltip: 'Dokular menüsünün üstüne oyunda bulunan ama hiç boyanmayan zemin resimlerini içeren bir panel ekler. Üst sıra: koyu kayalar, gölgeli koyu kayalar, ot bürümüş moloz, yerde balta (tile_flatties 26). İkinci sıra: yanık yamasının sekiz parçası (tile_burnt). Alttaki üç sıra Stronghold 1’in taşlı zeminini (tile_land_and_stones) soldan sağa alçaktan yükseğe sunar: düz, yarı gölge, tam gölge. Her kare öğeden rastgele bir resim ve bu modül olmadan da kalması için görünmez bir kaya alır. Yükseklikler değişmez. Kale menüsündeki yıkım aracı bu kareleri kaldırır.'
+castle_frozen_gate_tiles: 'Dondurulmuş savunma kareleri paneli'
+castle_frozen_gate_tiles_tooltip: 'Kapı Binaları menüsünden hiçbir bina seçili değilken menünün üstüne bir panel ekler. Dondurulmuş kare olarak boyanacak tek karelik resimler içerir: sur üstleri (rastgele), gölgeli sur üstleri (rastgele), mazgallı sur üstü, dört merdiven üstü, açılır köprünün taş levhası ve köşe kayası, açık ve örtülü tuzak çukurları (rastgele), zift hendeği (rastgele), hendek, gölgeli hendek, kazıklı çit uçları (rastgele) ve beş ahşap merdiven. Her kare bu modül olmadan da kalması için görünmez kaya alır. Kale menüsündeki yıkım aracı bunları kaldırır.'
+castle_building_part_tiles: 'Kışla ve paralı asker karakolu paneli'
+castle_building_part_tiles_tooltip: 'Kışla veya paralı asker karakolu seçiliyken menü üstündeki panel binanın kendisiyle birlikte talim alanındaki uzun ahşap direği, okçuluk hedefini ve kullanılmayan dört kışla karesini tekil dondurulmuş kareler olarak (bu modül olmadan da kalmaları için görünmez kayayla) sunar. Kale menüsündeki yıkım aracı bu kareleri kaldırır.'
+castle_effect_panel: 'Bayraklar ve efektler paneli'
+castle_effect_panel_tooltip: 'Bir bayrak veya kafatasları seçiliyken menü üstündeki panel dört bayrağı, kafataslarını, mangalı ve beş efekti sunar: kızgın yağ, alevler, ateş patlaması, buhar bulutları ve salgın bulutları. Efektler herhangi bir kareye konabilir, kare başına bir tane; yenisi eskisinin yerini alır. Maçtaki gibi oynayıp kendiliğinden biterler; yağ ve alevler nesneleri tutuşturabilir. Yıkım aracı imleç yakınındaki efektleri de kaldırır.'
+water_snow: 'Dondurulmuş su dokuları'
+water_snow_tooltip: 'Su menüsünün üstüne "Frozen water textures" paneli ekler. Öğeleri dondurulmuş kareler boyar: her kare öğeden rastgele bir resim ve bu modül olmadan da kalması için görünmez bir kaya alır. Sıralar: açık deniz, kumsal yanı deniz ve kıyı yanı deniz (gölgesizden tam gölgeye) ile kayalık dalgası; ardından kar (nehir köpüğünün 16 karesi), üç köpük öğesi (alçak, orta, yüksek) ve hafif dalgalar, beş bataklık öğesi (geniş açık, açık, gölgeli açık, kenar, gölgeli kenar) ve üç kumsal öğesi (geniş, düz, gölgeli). İmleç altındaki öğenin adı panelin üst satırında görünür. Yükseklik ve zemin türü değişmez; dondurulmuş deniz ve dalgalar gerçek su gibi hareket etmeyebilir.'
+castle_player_transfer: 'Bir oyuncunun varlıklarını başka oyuncuya aktar'
+castle_player_transfer_tooltip: 'İç Kaleler menüsünün üstüne bir panel ekler: "Move all of player A to player B". Oyuncuları seçmek için ilk iki düğmeye, sonra Move’a tıklayın. Oyunun senaryo olaylarındaki kendi devir adımını çalıştırır: A oyuncusunun birimleri, binaları, iç kalesi, surları, hendekleri ve diğer nesneleri B oyuncusunun olur. B oyuncusunun kendi lordu yoksa lord, leydi ve soytarı da geçer; aksi hâlde oyundaki gibi ayrılırlar. Altın, mal stokları ve popülerlik aktarılmaz. Geri al’a bir tıklama işlemi geri alır.'
+water_any_height: 'Her yükseklikte hendek, kumsal ve bataklık'
+water_any_height_tooltip: 'Harita düzenleyicide hendek, kumsal ve bataklık yerleştirildiğinde zeminin yüksekliğini korur: oyun artık hendeği ve kumsalı 0’a indirmez, bataklığı 8’e ayarlamaz ve 12 yüksekliğinin üzerinde hendek reddedilmez. Bu modül açık olduğu sürece bataklık hem düzenleyicide hem oyunlarda her yükseklikte kum değil bataklık olarak görünür ("Yüksek bataklık kayasız toprak gibi görünür" açıkken yalnızca yükseklik 8’e kadar). Modül olmadan oyun bu kareleri her zamanki gibi gösterir: 8’in altındaki bataklık düz alçak zemin olarak. Hendeği doldurmak artık onu 8’e yükseltmez. Su menüsünün üstündeki "Keep ground height" onay kutusu (bataklık ve kumsal için de) bunu düzenlerken açıp kapatır; kapalıyken oyun yükseklikleri her zamanki gibi ayarlar. Birimler yüksek zemindeki bataklıktan yürüyebilir ve üzerinde kaya oluşmaz.'
+water_swamp_unmodded: 'Yüksek bataklık kayasız toprak gibi görünür'
+water_swamp_unmodded_tooltip: '"Her yükseklikte hendek, kumsal ve bataklık" gerekir. Yükseklik 8’in üzerindeki bataklık modsuz oyundaki gibi düz kumlu zemin görünür ama hâlâ bataklıktır. Düzenleyicide ve oyunlarda, bu modülle ve modülsüz aynı görünür. Üzerinde kaya oluşmaz ve birimler geçebilir. Harita düzenleyici dik yerlerin haritada zaten bulunan bataklıkta bıraktığı kayalık izlerini de temizler (üzerinde gerçek kaya bulunan kareler olduğu gibi kalır): haritayı düzenleyicide açıp yeniden kaydedin. Harita bu modül olmayan bir düzenleyicide tekrar kaydedilirse dik düşüşlerdeki bataklıkta kayalar oluşur. Kapalıyken bu modül yüksek bataklığı bataklık resmiyle gösterir.'

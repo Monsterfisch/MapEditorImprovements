@@ -335,7 +335,7 @@ function C.buildingRotation(self, G, B, data, head, options)
       RIGHT = SF.right & 0xFFFFFFFF, WRONG = SF.wrong & 0xFFFFFFFF,
     }))
   else
-    log(WARNING, MODULE_NAME .. ": the stronghold's campfire rows are not the game's; left as they are")
+    log(ERROR, "The stronghold's campfire correction is off: its campfire rows are not the game's.")
   end
   -- Allowed origins for the rejected renderer's three doors, campfire and stockpile.
   keepLayout.KEEP_BOUNDS = core.allocate(KT.rows * 4 * 16, true)

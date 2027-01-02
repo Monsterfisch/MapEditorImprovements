@@ -232,12 +232,12 @@ function C.enableInGame(self, wanted)
 end
 
 -- 56: the Select Player toggle, on the advisor's hood right above the minimap's top right
--- corner, in single player games only, and only while spectating. It shows the local player's shield (the chosen look
+-- corner, in single player games only, while spectating with castle.in_games_spectating_only. It shows the local player's shield (the chosen look
 -- while on). M: { G, B, data, added, guarded }.
 function C.playerSelect(M)
   local G, B, data, added = M.G, M.B, M.data, M.added
   local flag = data.playerSelect
-  C.spectatorSite()
+  if M.spectatingOnly then C.spectatorSite() end
   local modes = C.resolveModes()
   local player = rd32(scan(K.AOB_PLAYER_CHOICE, "the player shields") + K.PLAYER_CHOICE.current)
   local shields = {}
